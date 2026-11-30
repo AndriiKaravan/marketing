@@ -8,6 +8,7 @@ linkedin_en_images: [images/en_01.png, images/en_02.png, images/en_03.png, image
 linkedin_ua_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png, images/ua_05.png]
 facebook_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png, images/ua_05.png]
 instagram_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png, images/ua_05.png]
+schedule: linkedin_en 2026-12-01 10:00; linkedin_ua 2026-12-02 10:00 (рішення хаба 30.11; Facebook/Instagram — після бакета й токенів Meta)
 approved:
 ---
 
