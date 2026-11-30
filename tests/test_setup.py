@@ -45,10 +45,10 @@ class MetaSetupTest(unittest.TestCase):
 
 
 class MetaPageTokenTest(unittest.TestCase):
-    def test_should_pick_karavan_studio_page_token(self):
-        transport = RecordingTransport({'data': [{'id': '1', 'name': 'Other', 'access_token': 'X'},
-                                                 {'id': '2', 'name': 'Karavan Studio',
-                                                  'access_token': 'PAGE'}]})
+    def test_should_pick_page_by_id_not_name(self):
+        transport = RecordingTransport({'data': [
+            {'id': '1', 'name': 'Karavan Studio', 'access_token': 'WRONG'},
+            {'id': '61596723076608', 'name': 'Karavan Studio', 'access_token': 'PAGE'}]})
         self.assertEqual(setup.meta_page_token(transport, 'LONG'), 'PAGE')
 
     def test_missing_page_should_raise(self):

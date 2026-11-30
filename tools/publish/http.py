@@ -78,6 +78,10 @@ class DryRunTransport:
             line += f' <{len(data)} bytes>'
         print(line, file=self.out)
         fake = f'dry-{self.count}'
+        if url.endswith('/me'):
+            from tools.publish.meta import PAGE_ID  # local: meta is the only caller of /me
+            return Response(200, {}, {'id': PAGE_ID, 'name': 'Karavan Studio',
+                                      'instagram_business_account': {'id': 'IG_ID'}})
         return Response(200, {'x-restli-id': fake, 'Location': f'https://dry-run/upload/{fake}'},
                         {'id': fake, 'sub': 'me', 'status_code': 'FINISHED', 'name': 'Karavan Studio',
                          'access_token': 'dry-token',

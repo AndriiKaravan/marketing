@@ -50,9 +50,9 @@ def meta_long_token(transport, app_id: str, app_secret: str, short_token: str) -
 def meta_page_token(transport, long_user_token: str) -> str:
     pages = transport.request('GET', f'{meta.GRAPH}/me/accounts',
                               params={'access_token': long_user_token}).body.get('data', [])
-    page = next((p for p in pages if p.get('name') == meta.PAGE_NAME), None)
+    page = next((p for p in pages if p.get('id') == meta.PAGE_ID), None)
     if page is None:
-        raise RuntimeError(f'page "{meta.PAGE_NAME}" not found for this Facebook user')
+        raise RuntimeError(f'page {meta.PAGE_NAME} ({meta.PAGE_ID}) is not managed by this Facebook user')
     return page['access_token']
 
 

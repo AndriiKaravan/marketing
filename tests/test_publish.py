@@ -74,7 +74,7 @@ class FakeTransport:
         if url.endswith('/rest/posts'):
             return http.Response(201, {'x-restli-id': 'urn:li:share:1'}, None)
         if url.endswith('/me') and 'instagram_business_account' in (params or {}).get('fields', ''):
-            return http.Response(200, {}, {'id': 'PAGE', 'name': 'Karavan Studio',
+            return http.Response(200, {}, {'id': '61596723076608', 'name': 'Karavan Studio',
                                            'instagram_business_account': {'id': 'IG'}})
         if url.endswith('/media_publish') or url.endswith('/feed'):
             return http.Response(200, {}, {'id': 'published-1'})
@@ -282,10 +282,10 @@ class MetaPublishTest(unittest.TestCase):
                 [str(make_post(tmp, approved=True)), '--network', 'facebook',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
-        photo = [c for c in transport.calls if c['url'].endswith('/PAGE/photos')][0]
+        photo = [c for c in transport.calls if c['url'].endswith('/61596723076608/photos')][0]
         self.assertEqual(photo['params']['published'], 'false')
         feed = transport.calls[-1]
-        self.assertTrue(feed['url'].endswith('/PAGE/feed'))
+        self.assertTrue(feed['url'].endswith('/61596723076608/feed'))
         self.assertEqual(feed['params']['access_token'], 'value-of-meta-page-token')
 
 
@@ -313,6 +313,21 @@ class RobustnessTest(unittest.TestCase):
         self.assertEqual((first, second, third), (0, 2, 0))
         self.assertEqual(transport.calls, [])
         self.assertIn('already published', out)
+
+    def test_token_for_another_page_should_fail_before_upload(self):
+        class OtherPage(FakeTransport):
+            def request(self, method, url, headers=None, json=None, data=None, params=None):
+                if url.endswith('/me'):
+                    self.calls.append({'url': url})
+                    return http.Response(200, {}, {'id': '999', 'name': 'Karavan Studio',
+                                                   'instagram_business_account': {'id': 'IG'}})
+                return super().request(method, url, headers, json, data, params)
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, transport, _ = run_cli(
+                [str(make_post(tmp, approved=True)), '--network', 'facebook', '--publish',
+                 '--confirm-id', '2026-12-01-demo'], transport=OtherPage())
+        self.assertEqual(code, 4)
+        self.assertEqual(len(transport.calls), 1)
 
     def test_meta_dry_runs_should_succeed(self):
         for network in ('facebook', 'instagram'):

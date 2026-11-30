@@ -7,14 +7,16 @@ GRAPH = 'https://graph.facebook.com/v23.0'
 # Page token derived once (setup) from a long-lived user token: it does not expire, the user token does.
 PAGE_TOKEN_SECRET = 'meta-page-token'
 PAGE_NAME = 'Karavan Studio'
+# facebook.com/profile.php?id=61596723076608 — names are not unique, the id is.
+PAGE_ID = '61596723076608'
 
 
 def page_context(transport, page_token: str) -> tuple[str, str, str]:
     """Returns (page id, page access token, instagram user id) for the Karavan Studio page."""
     page = transport.request('GET', f'{GRAPH}/me', params={
         'fields': 'id,name,instagram_business_account', 'access_token': page_token}).body or {}
-    if page.get('name') != PAGE_NAME:
-        raise RuntimeError(f'meta-page-token is not for the "{PAGE_NAME}" page')
+    if page.get('id') != PAGE_ID:
+        raise RuntimeError(f'meta-page-token is for page {page.get("id")}, not {PAGE_NAME} ({PAGE_ID})')
     return page['id'], page_token, page['instagram_business_account']['id']
 
 
