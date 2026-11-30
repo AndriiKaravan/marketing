@@ -10,7 +10,8 @@ description: Use whenever an image for a Karavan Studio post is needed — Insta
 ## Види (`tools/cards.py`)
 | kind | Для чого | Розмір за замовчуванням |
 |---|---|---|
-| `phone` | скрін у рамці телефона + 1 рядок великим шрифтом + чип продукту | 1080×1350 (Instagram/LinkedIn 4:5) |
+| `phone` | скрін у рамці телефона або планшета + 1 рядок великим шрифтом + чип продукту; `brand: commandvibe` — знак CommandVibe замість логотипа студії; будь-який розмір (масштаб від ширини) — і для сторів | 1080×1350 (Instagram/LinkedIn 4:5) |
+| `feature` | Google Play feature graphic: знак, слоган, телефон з нахилом | 1024×500 |
 | `quote` | число або коротка думка великим шрифтом | 1080×1080; LinkedIn — `size: [1200, 627]`; обкладинка Reels — `[1080, 1920]` |
 | `before_after` | «До → Після» (40 запитів → 1) | 1200×627; `labels: ["Before", "After"]` для EN |
 | `copy` | готовий файл без змін | — |

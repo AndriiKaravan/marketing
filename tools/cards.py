@@ -8,6 +8,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -85,8 +86,22 @@ font-weight:700;font-size:30px}}
 {body}</body></html>"""
 
 
-def _brand() -> str:
+# Material «auto_awesome» (Apache 2.0) — the mark CommandVibe shows in its own rail.
+_SPARKLE = ('M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12'
+            'l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19'
+            'l-2.75-1.25L19 15z')
+
+
+def _brand(brand: str = 'karavan') -> str:
+    if brand == 'commandvibe':
+        mark = (f'<span class="cvmark"><svg viewBox="0 0 24 24" width="28" height="28">'
+                f'<path fill="#FFFFFF" d="{_SPARKLE}"/></svg></span>')
+        return f'<div class="brand">{mark}CommandVibe</div>'
     return f'<div class="brand"><img src="{LOGO.as_uri()}">Karavan Studio</div>'
+
+
+_BRAND_CSS = (f'.cvmark{{display:inline-flex;align-items:center;justify-content:center;width:48px;'
+              f'height:48px;border-radius:12px;background:{TEXT}}}')
 
 
 def quote_html(text: str, byline: str, size: tuple[int, int]) -> str:
@@ -105,24 +120,77 @@ justify-content:space-between;box-sizing:border-box}}
     return _page(body, size, css)
 
 
-def phone_html(shot: Path, headline: str, size: tuple[int, int], product: str | None) -> str:
+def _is_tablet(shot_size: tuple[int, int]) -> bool:
+    return shot_size[0] / shot_size[1] > 0.6
+
+
+def device_box(shot_size: tuple[int, int], size: tuple[int, int]) -> tuple[int, int, int, int]:
+    """(top, screen width, screen height, bezel) of the device; leaves the bottom strip for the logo."""
     w, h = size
-    top = round(h * 0.27)
+    k = w / 1080
+    tablet = _is_tablet(shot_size)
+    # The headline block is sized by width, so the device starts right under it on any canvas.
+    top = round(380 * k)
+    bezel = round(14 * k)
+    sw, sh = screen_box(shot_size, round(w * (0.78 if tablet else 0.72)),
+                        h - top - 2 * bezel - round(110 * k))
+    return top, sw, sh, bezel
+
+
+def _keep_hyphenated_words(text: str) -> str:
+    # «фото-завдання» must not split at the hyphen; U+2011 is a non-breaking hyphen.
+    return re.sub(r'(?<=\w)-(?=\w)', '\u2011', text)
+
+
+def phone_html(shot: Path, headline: str, size: tuple[int, int], product: str | None,
+               brand: str = 'karavan') -> str:
+    w, h = size
+    k = w / 1080  # every length below is designed at 1080 px wide and scaled
     with Image.open(shot) as im:
-        sw, sh = screen_box(im.size, round(w * 0.62), h - top - 40)
-    font = fit_font_size(headline, 76, 46, w - 140, 2)
+        shot_size = im.size
+    tablet = _is_tablet(shot_size)
+    top, sw, sh, bezel = device_box(shot_size, size)
+    font = round(fit_font_size(headline, 76, 46, 940, 2) * k)
+    outer, inner = round((36 if tablet else 56) * k), round((24 if tablet else 42) * k)
+    headline = _keep_hyphenated_words(headline)
     chip = f'<span class="chip">{html.escape(product)}</span>' if product else ''
     body = f"""<div class="head">{chip}<div class="headline">{html.escape(headline)}</div></div>
 <div class="phone"><img src="{shot.resolve().as_uri()}"></div>
-<div class="logo">{_brand()}</div>"""
-    css = f""".head{{position:absolute;left:70px;right:70px;top:64px}}
-.headline{{margin-top:22px;font-size:{font}px;font-weight:800;line-height:1.12;letter-spacing:-0.5px;text-wrap:balance}}
+<div class="logo">{_brand(brand)}</div>"""
+    css = f"""{_BRAND_CSS}
+.head{{position:absolute;left:{round(70*k)}px;right:{round(70*k)}px;top:{round(64*k)}px}}
+.chip{{transform:scale({k:.3f});transform-origin:left top}}
+.headline{{margin-top:{round(22*k)}px;font-size:{font}px;font-weight:800;line-height:1.12;letter-spacing:-0.5px;text-wrap:balance}}
 .phone{{position:absolute;left:50%;transform:translateX(-50%);top:{top}px;width:{sw}px;height:{sh}px;
-padding:14px;background:#131B2E;border-radius:56px;
-box-shadow:0 4px 10px rgba(19,27,46,.15),0 40px 90px rgba(19,27,46,.28)}}
-.phone img{{width:{sw}px;height:{sh}px;border-radius:42px;display:block;object-fit:contain;background:#fff}}
-.logo{{position:absolute;right:50px;bottom:36px;transform:scale(.8);transform-origin:right bottom}}"""
+padding:{bezel}px;background:#131B2E;border-radius:{outer}px;
+box-shadow:0 4px 10px rgba(19,27,46,.15),0 {round(40*k)}px {round(90*k)}px rgba(19,27,46,.28)}}
+.phone img{{width:{sw}px;height:{sh}px;border-radius:{inner}px;display:block;object-fit:contain;background:#fff}}
+.logo{{position:absolute;right:{round(50*k)}px;bottom:{round(36*k)}px;transform:scale({0.8*k:.3f});transform-origin:right bottom}}"""
     return _page(body, size, css)
+
+
+def feature_graphic_html(tagline: str, shot: Path, brand: str = 'commandvibe') -> str:
+    """Google Play feature graphic 1024×500: brand and tagline left, a phone cropped at the bottom right."""
+    with Image.open(shot) as im:
+        sw, sh = screen_box(im.size, 260, 2000)
+    font = fit_font_size(tagline, 56, 34, 520, 2)
+    body = f"""<div class="left"><div class="big">{_brand(brand)}</div>
+<div class="tag">{html.escape(tagline)}</div></div>
+<div class="phone"><img src="{shot.resolve().as_uri()}"></div>"""
+    css = f"""{_BRAND_CSS}
+.left{{position:absolute;left:64px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;gap:26px}}
+.big .brand{{font-size:44px;gap:18px}}
+.big .cvmark{{width:72px;height:72px;border-radius:18px}}
+.big svg{{width:42px;height:42px}}
+.tag{{font-size:{font}px;font-weight:800;line-height:1.12;letter-spacing:-0.5px;text-wrap:balance}}
+.phone{{position:absolute;right:90px;top:70px;width:{sw}px;height:{sh}px;padding:10px;background:#131B2E;
+border-radius:40px;transform:rotate(-6deg);box-shadow:0 30px 70px rgba(19,27,46,.3)}}
+.phone img{{width:{sw}px;height:{sh}px;border-radius:30px;display:block}}"""
+    return _page(body, (1024, 500), css)
+
+
+def feature_graphic(tagline: str, shot: Path, out: Path, brand: str = 'commandvibe') -> Path:
+    return render_html(feature_graphic_html(tagline, Path(shot), brand), out, (1024, 500))
 
 
 def before_after_html(before: str, after: str, title: str, size: tuple[int, int],
@@ -172,8 +240,8 @@ def render_html(page: str, out: Path, size: tuple[int, int]) -> Path:
 
 
 def phone_slide(shot: Path, headline: str, out: Path, size: tuple[int, int] = (1080, 1350),
-                product: str | None = None) -> Path:
-    return render_html(phone_html(Path(shot), headline, size, product), out, size)
+                product: str | None = None, brand: str = 'karavan') -> Path:
+    return render_html(phone_html(Path(shot), headline, size, product, brand), out, size)
 
 
 def quote_card(text: str, out: Path, size: tuple[int, int] = (1080, 1080),
@@ -198,7 +266,10 @@ def render_spec(spec_path: Path) -> list[Path]:
         kind = slide['kind']
         if kind == 'phone':
             outputs.append(phone_slide((base / slide['screenshot']), slide['headline'], out, size,
-                                       slide.get('product')))
+                                       slide.get('product'), slide.get('brand', 'karavan')))
+        elif kind == 'feature':
+            outputs.append(feature_graphic(slide['tagline'], base / slide['screenshot'], out,
+                                           slide.get('brand', 'commandvibe')))
         elif kind == 'quote':
             outputs.append(quote_card(slide['text'], out, size, slide.get('byline', '')))
         elif kind == 'before_after':

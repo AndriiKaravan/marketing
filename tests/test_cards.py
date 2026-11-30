@@ -73,6 +73,53 @@ class RenderTest(unittest.TestCase):
         self.assertIn('Before', html)
         self.assertNotIn('Після', html)
 
+    def test_store_frame_should_keep_store_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = _make_screenshot(Path(tmp) / 's.png', (1320, 2868))
+            out = cards.phone_slide(shot, 'Щодня — нове фото-завдання', Path(tmp) / 'o.png',
+                                    size=(1320, 2868), brand='commandvibe')
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (1320, 2868))
+
+    def test_commandvibe_brand_should_replace_studio_logo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = _make_screenshot(Path(tmp) / 's.png', (1080, 1920))
+            html = cards.phone_html(shot, 'X', (1080, 1920), None, brand='commandvibe')
+        self.assertIn('CommandVibe', html)
+        self.assertNotIn('Karavan Studio', html)
+
+    def test_tablet_frame_should_scale_with_width(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = _make_screenshot(Path(tmp) / 's.png', (2064, 2752))
+            small = cards.phone_html(shot, 'X', (1080, 1350), None)
+            big = cards.phone_html(shot, 'X', (2064, 2752), None)
+        self.assertIn('font-size:76px', small)
+        self.assertNotIn('font-size:76px', big)
+
+    def test_device_should_leave_room_for_logo(self):
+        for shot, size in (((1600, 2560), (1600, 2560)), ((2064, 2752), (2064, 2752)),
+                           ((1200, 1920), (1200, 1920)), ((1080, 2126), (1080, 1350))):
+            top, sw, sh, bezel = cards.device_box(shot, size)
+            k = size[0] / 1080
+            self.assertLessEqual(top + sh + 2 * bezel, size[1] - round(100 * k), (shot, size))
+
+    def test_tall_canvas_should_not_leave_gap_under_headline(self):
+        top, *_ = cards.device_box((1320, 2868), (1320, 2868))
+        self.assertLessEqual(top, round(400 * 1320 / 1080))
+
+    def test_hyphen_inside_word_should_not_break(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = _make_screenshot(Path(tmp) / 's.png', (1080, 1920))
+            html = cards.phone_html(shot, 'нове фото-завдання', (1080, 1920), None)
+        self.assertIn('фото‑завдання', html)
+
+    def test_feature_graphic_should_be_1024_by_500(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = _make_screenshot(Path(tmp) / 's.png', (1080, 1920))
+            out = cards.feature_graphic('Командна гра з фото щодня', shot, Path(tmp) / 'f.png')
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (1024, 500))
+
     def test_html_should_escape_user_text(self):
         html = cards.quote_html('<script>x</script>', 'Karavan Studio', (1080, 1080))
         self.assertNotIn('<script>x', html)

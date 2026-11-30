@@ -1,0 +1,454 @@
+[
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-today.png",
+  "headline": "Щодня — нове фото-завдання для команди",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-phone/uk-play-phone-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-feed.png",
+  "headline": "Фото інших відкриваються, коли виконав сам",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-phone/uk-play-phone-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-rating.png",
+  "headline": "Бали й рейтинг оновлюються наживо",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-phone/uk-play-phone-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-days.png",
+  "headline": "Челендж на 1–4 тижні: календар гри",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-phone/uk-play-phone-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-7-today.png",
+  "headline": "Щодня — нове фото-завдання для команди",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-7/uk-play-tablet-7-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-7-feed.png",
+  "headline": "Фото інших відкриваються, коли виконав сам",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-7/uk-play-tablet-7-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-7-rating.png",
+  "headline": "Бали й рейтинг оновлюються наживо",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-7/uk-play-tablet-7-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-7-days.png",
+  "headline": "Челендж на 1–4 тижні: календар гри",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-7/uk-play-tablet-7-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-10-today.png",
+  "headline": "Щодня — нове фото-завдання для команди",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-10/uk-play-tablet-10-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-10-feed.png",
+  "headline": "Фото інших відкриваються, коли виконав сам",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-10/uk-play-tablet-10-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-10-rating.png",
+  "headline": "Бали й рейтинг оновлюються наживо",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-10/uk-play-tablet-10-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-tablet-10-days.png",
+  "headline": "Челендж на 1–4 тижні: календар гри",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "uk/play-tablet-10/uk-play-tablet-10-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-iphone-6.9-today.png",
+  "headline": "Щодня — нове фото-завдання для команди",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "uk/iphone-6.9/uk-iphone-6.9-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-iphone-6.9-feed.png",
+  "headline": "Фото інших відкриваються, коли виконав сам",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "uk/iphone-6.9/uk-iphone-6.9-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-iphone-6.9-rating.png",
+  "headline": "Бали й рейтинг оновлюються наживо",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "uk/iphone-6.9/uk-iphone-6.9-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-iphone-6.9-days.png",
+  "headline": "Челендж на 1–4 тижні: календар гри",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "uk/iphone-6.9/uk-iphone-6.9-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-ipad-13-today.png",
+  "headline": "Щодня — нове фото-завдання для команди",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "uk/ipad-13/uk-ipad-13-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-ipad-13-feed.png",
+  "headline": "Фото інших відкриваються, коли виконав сам",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "uk/ipad-13/uk-ipad-13-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-ipad-13-rating.png",
+  "headline": "Бали й рейтинг оновлюються наживо",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "uk/ipad-13/uk-ipad-13-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-ipad-13-days.png",
+  "headline": "Челендж на 1–4 тижні: календар гри",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "uk/ipad-13/uk-ipad-13-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-phone-today.png",
+  "headline": "A new photo task for your team every day",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-phone/en-play-phone-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-phone-feed.png",
+  "headline": "See others' photos once you've done yours",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-phone/en-play-phone-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-phone-rating.png",
+  "headline": "Points and a live rating",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-phone/en-play-phone-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-phone-days.png",
+  "headline": "A 1–4 week challenge, day by day",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-phone/en-play-phone-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-7-today.png",
+  "headline": "A new photo task for your team every day",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-7/en-play-tablet-7-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-7-feed.png",
+  "headline": "See others' photos once you've done yours",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-7/en-play-tablet-7-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-7-rating.png",
+  "headline": "Points and a live rating",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-7/en-play-tablet-7-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-7-days.png",
+  "headline": "A 1–4 week challenge, day by day",
+  "size": [
+   1200,
+   1920
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-7/en-play-tablet-7-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-10-today.png",
+  "headline": "A new photo task for your team every day",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-10/en-play-tablet-10-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-10-feed.png",
+  "headline": "See others' photos once you've done yours",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-10/en-play-tablet-10-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-10-rating.png",
+  "headline": "Points and a live rating",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-10/en-play-tablet-10-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-tablet-10-days.png",
+  "headline": "A 1–4 week challenge, day by day",
+  "size": [
+   1600,
+   2560
+  ],
+  "brand": "commandvibe",
+  "out": "en/play-tablet-10/en-play-tablet-10-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-iphone-6.9-today.png",
+  "headline": "A new photo task for your team every day",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "en/iphone-6.9/en-iphone-6.9-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-iphone-6.9-feed.png",
+  "headline": "See others' photos once you've done yours",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "en/iphone-6.9/en-iphone-6.9-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-iphone-6.9-rating.png",
+  "headline": "Points and a live rating",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "en/iphone-6.9/en-iphone-6.9-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-iphone-6.9-days.png",
+  "headline": "A 1–4 week challenge, day by day",
+  "size": [
+   1320,
+   2868
+  ],
+  "brand": "commandvibe",
+  "out": "en/iphone-6.9/en-iphone-6.9-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-ipad-13-today.png",
+  "headline": "A new photo task for your team every day",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "en/ipad-13/en-ipad-13-today.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-ipad-13-feed.png",
+  "headline": "See others' photos once you've done yours",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "en/ipad-13/en-ipad-13-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-ipad-13-rating.png",
+  "headline": "Points and a live rating",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "en/ipad-13/en-ipad-13-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-ipad-13-days.png",
+  "headline": "A 1–4 week challenge, day by day",
+  "size": [
+   2064,
+   2752
+  ],
+  "brand": "commandvibe",
+  "out": "en/ipad-13/en-ipad-13-days.png"
+ },
+ {
+  "kind": "feature",
+  "tagline": "Командна гра з фото щодня",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-today.png",
+  "out": "feature_graphic_uk.png"
+ },
+ {
+  "kind": "feature",
+  "tagline": "A daily photo game for teams",
+  "screenshot": "../../../commandvibe/build/store-screenshots/en-play-phone-today.png",
+  "out": "feature_graphic_en.png"
+ }
+]
