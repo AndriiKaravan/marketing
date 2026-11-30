@@ -12,7 +12,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from tools import package
+from tools import package, weekly_report
 from tools.publish import gcs, http, linkedin, meta, secrets, youtube
 
 NETWORKS = ('linkedin_en', 'linkedin_ua', 'facebook', 'instagram', 'youtube')
@@ -90,6 +90,8 @@ def main(argv=None, transport=None, get_secret=None, host=None) -> int:
     except (http.HttpError, RuntimeError, KeyError) as error:
         print(f'{args.network}: failed: {http.redact(str(error))}')
         return EXIT_API
+    if args.publish:
+        weekly_report.record(post.root, args.network, result)
     print(f'{"DRY RUN done" if not args.publish else "published"} {args.network}: {result}')
     return EXIT_OK
 

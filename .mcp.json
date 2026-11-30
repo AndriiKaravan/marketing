@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "analytics-mcp": {
+      "command": "/Users/andriikaravan/.local/share/analytics-mcp/bin/analytics-mcp",
+      "args": [],
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "/Users/andriikaravan/.config/gcloud-hub-ga/application_default_credentials.json",
+        "GOOGLE_PROJECT_ID": "ks-hub-reports"
+      }
+    }
+  }
+}

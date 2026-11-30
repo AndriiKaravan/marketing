@@ -11,6 +11,8 @@
 - `tools/cards.py` — картки HTML/CSS → PNG через headless Chrome.
 - `tools/package.py` — читання й перевірка `post.md` (ліміти мереж, файли, позначка «так»).
 - `tools/publish/` — клієнти LinkedIn, Meta (Facebook Page, Instagram), YouTube; за замовчуванням dry-run.
+- `tools/tts.py`, `tools/reels.py` — Reels/Shorts: 1080×1920, ≤ 60 с, субтитри PNG-оверлеями (у локальному ffmpeg немає libass), голос Cloud TTS uk-UA/en-US з мітками речень (`say -v Lesya` — лише чернетки), музика −20 dB.
+- `tools/weekly_report.py` — тижневий звіт (пн): `published.json` кожного поста (пише CLI після `--publish`) → охоплення з Graph API; GA4 за `utm_campaign` = id поста — агент через analytics-mcp (`.mcp.json`).
 - `assets/` — логотипи Karavan Studio.
 - `report/` — звіти після робіт.
 
@@ -23,6 +25,7 @@ Python 3 (stdlib + Pillow), тести `python3 -m unittest discover -s tests`. 
 - **Facebook Page**: `GET /me/accounts` (сторінка «Karavan Studio», інакше помилка) → `POST /{page}/photos published=false` → `POST /{page}/feed attached_media[]`. Graph v23.0. POST-параметри — у тілі форми, не в URL.
 - **Instagram**: `POST /{ig}/media` (картинки `is_carousel_item`, далі `CAROUSEL`; або `REELS` з `video_url`) → очікування `status_code=FINISHED` → `POST /{ig}/media_publish`. Картинки й відео — публічний URL `https://storage.googleapis.com/ks-hub-marketing-tmp/<post-id>/<file>` (бакет з публічним читанням, видалення через 1 день; завантаження лише перед публікацією — рішення хаба 30.11).
 - **YouTube**: refresh-токен → access-токен → resumable upload, `privacyStatus: private` до аудиту API.
+- Статистика Meta потребує в токені ще `instagram_manage_insights` і `read_insights`; особисті пости LinkedIn — без API статистики.
 - Секрети (лише Secret Manager `ks-hub-reports`): `linkedin-client-secret`, `linkedin-access-token`, `meta-app-secret`, `meta-user-token` (довгий; токен сторінки з нього не спливає), `youtube-oauth-client`, `youtube-refresh-token`. Разовий вхід: `python3 -m tools.publish.setup linkedin|meta|youtube` — лише з власником.
 
 ## Моделі даних

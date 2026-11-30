@@ -235,6 +235,18 @@ class LinkedInPublishTest(unittest.TestCase):
         self.assertIn('urn:li:share:1', out)
         self.assertNotIn('value-of-', out)
 
+    def test_publish_should_be_logged_and_dry_run_not(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_post(tmp, '2026-12-01 owner via hub')
+            run_cli([str(root), '--network', 'linkedin_en'])
+            self.assertFalse((root / 'published.json').exists())
+            run_cli([str(root), '--network', 'linkedin_en', '--publish',
+                     '--confirm-id', '2026-12-01-demo'])
+            entries = json.loads((root / 'published.json').read_text())
+        self.assertEqual(entries[0]['network'], 'linkedin_en')
+        self.assertEqual(entries[0]['id'], 'urn:li:share:1')
+
 
 class MetaPublishTest(unittest.TestCase):
     def test_instagram_should_publish_carousel_of_children(self):
