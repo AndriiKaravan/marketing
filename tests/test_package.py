@@ -58,6 +58,15 @@ class LoadPostTest(unittest.TestCase):
         self.assertIsNone(post.approved)
 
 
+    def test_linkedin_languages_should_have_own_images(self):
+        text = POST.replace('linkedin_images: [images/li.png]',
+                            'linkedin_en_images: [images/li.png]\nlinkedin_ua_images: [images/01.png]')
+        with tempfile.TemporaryDirectory() as tmp:
+            post = package.load_post(_make_post(tmp, text))
+        self.assertEqual(post.images['linkedin_en'], ['images/li.png'])
+        self.assertEqual(post.images['linkedin_ua'], ['images/01.png'])
+
+
 class ValidateTest(unittest.TestCase):
     def test_valid_post_should_have_no_errors(self):
         with tempfile.TemporaryDirectory() as tmp:

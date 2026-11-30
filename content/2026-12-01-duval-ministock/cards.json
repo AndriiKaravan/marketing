@@ -1,0 +1,72 @@
+[
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/02_stock.png",
+  "headline": "Мінісклад у телефоні: скільки зерна є просто зараз",
+  "product": "Grain Calculator",
+  "out": "images/ua_01.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/01_calculator.png",
+  "headline": "Залікова вага й вартість послуг — за секунди",
+  "product": "Grain Calculator",
+  "out": "images/ua_02.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/06_report.png",
+  "headline": "Поле → склад → елеватор в одному звіті",
+  "product": "Grain Calculator",
+  "out": "images/ua_03.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/03_contract.png",
+  "headline": "Договір: виконання й втрати рахуються самі",
+  "product": "Grain Calculator",
+  "out": "images/ua_04.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/08_offline.png",
+  "headline": "Без зв’язку на елеваторі все працює",
+  "product": "Grain Calculator",
+  "out": "images/ua_05.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/en/02_stock.png",
+  "headline": "A mini warehouse in your phone: what grain you have right now",
+  "product": "Grain Calculator",
+  "out": "images/en_01.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/en/01_calculator.png",
+  "headline": "Settlement weight and service costs in seconds",
+  "product": "Grain Calculator",
+  "out": "images/en_02.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/en/06_report.png",
+  "headline": "Field → warehouse → elevator in one report",
+  "product": "Grain Calculator",
+  "out": "images/en_03.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/en/03_contract.png",
+  "headline": "Contracts: execution and losses counted for you",
+  "product": "Grain Calculator",
+  "out": "images/en_04.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/en/08_offline.png",
+  "headline": "No signal at the elevator? It still works",
+  "product": "Grain Calculator",
+  "out": "images/en_05.png"
+ }
+]

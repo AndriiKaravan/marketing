@@ -60,8 +60,13 @@ def load_post(root: Path) -> Post:
         key = SECTIONS.get(title.strip())
         if key:
             texts[key] = body.strip()
-    images = {net: meta.get(f'{net}_images') or []
-              for net in ('linkedin', 'facebook', 'instagram')}
+    shared_linkedin = meta.get('linkedin_images') or []
+    images = {
+        'linkedin_en': meta.get('linkedin_en_images') or shared_linkedin,
+        'linkedin_ua': meta.get('linkedin_ua_images') or shared_linkedin,
+        'facebook': meta.get('facebook_images') or [],
+        'instagram': meta.get('instagram_images') or [],
+    }
     return Post(root=root, id=meta.get('id') or root.name, date=meta.get('date') or '',
                 product=meta.get('product') or '', images=images, texts=texts,
                 approved=meta.get('approved'))
