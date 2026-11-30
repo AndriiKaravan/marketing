@@ -18,7 +18,12 @@
 Python 3 (stdlib + Pillow), тести `python3 -m unittest discover -s tests`. Без зовнішніх залежностей, крім Chrome і ffmpeg.
 
 ## API
-Див. розділи нижче (заповнюються в міру готовності клієнтів).
+Публікація: `python3 -m tools.publish.cli content/<id> --network linkedin_en|linkedin_ua|facebook|instagram|youtube` — **dry-run за замовчуванням** (друкує запити, не читає секрети, нічого не надсилає). Справжня — `--publish --confirm-id <id>` і лише коли в `post.md` є `approved: YYYY-MM-DD owner via hub`. Коди виходу: 0 ок, 1 пакет невалідний, 2 відмова воріт, 3 нема секрету, 4 помилка API.
+- **LinkedIn** (особиста сторінка): `GET /v2/userinfo` → `POST /rest/images?action=initializeUpload` + `PUT` на кожну картинку → `POST /rest/posts` (multiImage), заголовок `LinkedIn-Version: 202610`; текст — little text (екранування, хештеги `{hashtag|\#|…}`). Секрет `linkedin-access-token` (60 днів).
+- **Facebook Page**: `GET /me/accounts` (сторінка «Karavan Studio», інакше помилка) → `POST /{page}/photos published=false` → `POST /{page}/feed attached_media[]`. Graph v23.0. POST-параметри — у тілі форми, не в URL.
+- **Instagram**: `POST /{ig}/media` (картинки `is_carousel_item`, далі `CAROUSEL`; або `REELS` з `video_url`) → очікування `status_code=FINISHED` → `POST /{ig}/media_publish`. Картинки — з тимчасового signed URL (`gs://ks-hub-marketing-tmp`, 1 год; `--signer <service account>`).
+- **YouTube**: refresh-токен → access-токен → resumable upload, `privacyStatus: private` до аудиту API.
+- Секрети (лише Secret Manager `ks-hub-reports`): `linkedin-client-secret`, `linkedin-access-token`, `meta-app-secret`, `meta-user-token` (довгий; токен сторінки з нього не спливає), `youtube-oauth-client`, `youtube-refresh-token`. Разовий вхід: `python3 -m tools.publish.setup linkedin|meta|youtube` — лише з власником.
 
 ## Моделі даних
-`post.md`: frontmatter (`id`, `date`, `product`, `networks`, `approved`) + секції `## LinkedIn EN`, `## LinkedIn UA / Facebook`, `## Instagram UA`.
+`post.md`: frontmatter (`id`, `date`, `product`, `linkedin_en_images`/`linkedin_ua_images`/`facebook_images`/`instagram_images`, `youtube_video`, `youtube_title`, `instagram_reel`, `approved`) + секції `## LinkedIn EN`, `## LinkedIn UA`, `## Facebook UA`, `## Instagram UA`. Перевірка: `python3 tools/package.py content/<id>`.

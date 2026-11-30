@@ -1,0 +1,57 @@
+from __future__ import annotations
+
+import unittest
+import urllib.parse
+
+from tools.publish import http, setup
+
+
+class RecordingTransport:
+    def __init__(self, body):
+        self.body = body
+        self.calls = []
+
+    def request(self, method, url, headers=None, json=None, data=None, params=None):
+        self.calls.append((method, url, params or {}))
+        return http.Response(200, {}, self.body)
+
+
+class LinkedInSetupTest(unittest.TestCase):
+    def test_auth_url_should_request_posting_scope_and_carry_state(self):
+        url = setup.linkedin_auth_url('CID', 'STATE')
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        self.assertEqual(query['client_id'], ['CID'])
+        self.assertEqual(query['state'], ['STATE'])
+        self.assertEqual(query['redirect_uri'], [setup.REDIRECT_URI])
+        self.assertIn('w_member_social', query['scope'][0].split())
+
+    def test_code_exchange_should_return_token_and_days(self):
+        transport = RecordingTransport({'access_token': 'AT', 'expires_in': 5184000})
+        token, days = setup.linkedin_exchange(transport, 'CODE', 'CID', 'SECRET')
+        self.assertEqual((token, days), ('AT', 60))
+        method, url, params = transport.calls[0]
+        self.assertEqual(params['grant_type'], 'authorization_code')
+        self.assertEqual(params['redirect_uri'], setup.REDIRECT_URI)
+
+
+class MetaSetupTest(unittest.TestCase):
+    def test_exchange_should_ask_for_long_lived_token(self):
+        transport = RecordingTransport({'access_token': 'LONG'})
+        self.assertEqual(setup.meta_long_token(transport, 'APP', 'APPSECRET', 'SHORT'), 'LONG')
+        _, url, params = transport.calls[0]
+        self.assertTrue(url.endswith('/oauth/access_token'))
+        self.assertEqual(params['grant_type'], 'fb_exchange_token')
+        self.assertEqual(params['fb_exchange_token'], 'SHORT')
+
+
+class YouTubeSetupTest(unittest.TestCase):
+    def test_auth_url_should_be_offline_with_upload_scope(self):
+        url = setup.youtube_auth_url('CID', 'STATE')
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+        self.assertEqual(query['access_type'], ['offline'])
+        self.assertEqual(query['prompt'], ['consent'])
+        self.assertEqual(query['scope'], ['https://www.googleapis.com/auth/youtube.upload'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -35,6 +35,7 @@ class Post:
     images: dict[str, list[str]] = field(default_factory=dict)
     texts: dict[str, str] = field(default_factory=dict)
     approved: str | None = None
+    meta: dict = field(default_factory=dict)
 
 
 def _parse_value(raw: str):
@@ -69,7 +70,7 @@ def load_post(root: Path) -> Post:
     }
     return Post(root=root, id=meta.get('id') or root.name, date=meta.get('date') or '',
                 product=meta.get('product') or '', images=images, texts=texts,
-                approved=meta.get('approved'))
+                approved=meta.get('approved'), meta=meta)
 
 
 def is_approved(post: Post) -> bool:
