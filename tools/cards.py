@@ -215,8 +215,8 @@ align-items:stretch;gap:24px}}
     return _page(body, size, css)
 
 
-def render_html(page: str, out: Path, size: tuple[int, int]) -> Path:
-    """Renders [page] to a PNG of exactly [size] pixels."""
+def render_html(page: str, out: Path, size: tuple[int, int], transparent: bool = False) -> Path:
+    """Renders [page] to a PNG of exactly [size] pixels; [transparent] keeps the alpha channel."""
     if not Path(CHROME).exists():
         raise RuntimeError(f'Google Chrome not found at {CHROME}')
     out = Path(out).resolve()
@@ -232,10 +232,11 @@ def render_html(page: str, out: Path, size: tuple[int, int]) -> Path:
             [CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',
              '--force-device-scale-factor=1', '--allow-file-access-from-files',
              f'--user-data-dir={tmp}/profile', f'--window-size={w},{h + 200}',
+             *(['--default-background-color=00000000'] if transparent else []),
              f'--screenshot={shot}', src.as_uri()],
             check=True, capture_output=True, timeout=60)
         with Image.open(shot) as im:
-            im.convert('RGB').crop((0, 0, w, h)).save(out)
+            im.convert('RGBA' if transparent else 'RGB').crop((0, 0, w, h)).save(out)
     return out
 
 
