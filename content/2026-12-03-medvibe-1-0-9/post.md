@@ -44,7 +44,7 @@ Android: https://play.google.com/store/apps/details?id=com.karavan.medvibe&refer
 
 Робимо застосунки для всіх платформ, сайти з інтеграцією сервісів і пристроїв, а також пристрої під ваші задачі. Є ідея? https://karavanstudio.dev/hire-me.html?utm_source=linkedin&utm_medium=social&utm_campaign=2026-12-03-medvibe-1-0-9
 
-#ЦифровеЗдоров'я #Турбота #Розробка
+#МедТех #Турбота #Розробка
 
 ## Facebook UA
 
