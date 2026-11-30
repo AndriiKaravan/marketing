@@ -52,7 +52,7 @@
 - [ ] `content/2026-12-03-medvibe-1-0-9/`: тексти з чернетки; картки — коли вікно medvibe покладе скріни в `own/medvibe/marketing/1.0.9/`; до того — LinkedIn-картка-цитата.
 
 ### Task 5: Автопостинг `tools/publish/` (фаза C)
-**Files:** `secrets.py` (`get_secret(name) -> str`, через `gcloud secrets versions access latest --project ks-hub-reports`), `linkedin.py`, `meta.py` (FB Page photo/album post, IG image/carousel/Reels через `image_url`/`video_url`), `youtube.py` (resumable upload, privacyStatus `private` до аудиту), `gcs.py` (тимчасовий signed URL, 1 год; бакет `gs://ks-hub-marketing-tmp` у `ks-hub-reports`, життєвий цикл «видаляти через 1 день», без публічного доступу — рішення хаба 30.11), `publish.py` CLI: `publish.py <post-dir> --network linkedin|facebook|instagram|youtube [--publish]`.
+**Files:** `secrets.py` (`get_secret(name) -> str`, через `gcloud secrets versions access latest --project ks-hub-reports`), `linkedin.py`, `meta.py` (FB Page photo/album post, IG image/carousel/Reels через `image_url`/`video_url`), `youtube.py` (resumable upload, privacyStatus `private` до аудиту), `gcs.py` (публічний URL `storage.googleapis.com/ks-hub-marketing-tmp/<post-id>/<file>`, бакет з публічним читанням і видаленням через 1 день, завантаження лише перед публікацією — рішення хаба 30.11, замінило signed URL), `publish.py` CLI: `publish.py <post-dir> --network linkedin|facebook|instagram|youtube [--publish]`.
 - [ ] Тести з фейковим транспортом: dry-run не викликає `get_secret` і мережу, друкує план запитів без токенів; `--publish` без `approved` → exit 2; помилка секрету — повідомлення без значення.
 - [ ] Реалізація; перевірка справжніх токенів — лише read-запитами (`/me`, `/{page-id}?fields=name`), коли власник створить секрети.
 

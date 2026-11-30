@@ -1,7 +1,7 @@
 """Publishes one post package to one network. Dry run unless --publish.
 
 python3 -m tools.publish.cli content/<id> --network linkedin_en|linkedin_ua|facebook|instagram|youtube
-    [--publish --confirm-id <id>] [--signer <service-account-email>]
+    [--publish --confirm-id <id>]
 
 --publish works only when post.md has `approved: YYYY-MM-DD owner via hub` (set after the
 owner's «так» passed on by the hub) and --confirm-id repeats the post id.
@@ -26,7 +26,6 @@ def _parse(argv):
     parser.add_argument('--network', required=True, choices=NETWORKS)
     parser.add_argument('--publish', action='store_true')
     parser.add_argument('--confirm-id')
-    parser.add_argument('--signer', help='service account for signed URLs (Instagram/Facebook)')
     return parser.parse_args(argv)
 
 
@@ -78,15 +77,11 @@ def main(argv=None, transport=None, get_secret=None, host=None) -> int:
         print(f'DRY RUN {post.id} → {args.network} (nothing is sent)')
         transport = http.DryRunTransport(sys.stdout)
         get_secret = lambda name: f'<{name}>'
-        host = gcs.DryRunHost()
+        host = gcs.DryRunHost(post.id)
     else:
         transport = transport or http.UrllibTransport()
         get_secret = get_secret or secrets.get_secret
-        if host is None:
-            if args.network in ('facebook', 'instagram') and not args.signer:
-                print('refused: --signer is required for facebook/instagram')
-                return EXIT_GATE
-            host = gcs.GcsHost(args.signer)
+        host = host or gcs.PublicHost(post.id)
     try:
         result = _run(args.network, post, transport, get_secret, host)
     except secrets.SecretError as error:
