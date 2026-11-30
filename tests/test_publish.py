@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from tools import package
 from tools.publish import cli, http, linkedin, secrets
 
 POST = """---
@@ -37,14 +38,17 @@ Grain Calculator #зерно
 """
 
 
-def make_post(tmp: str, approved: str = '') -> Path:
+def make_post(tmp: str, approved: bool = False) -> Path:
     root = Path(tmp) / '2026-12-01-demo'
     (root / 'images').mkdir(parents=True)
     (root / 'video').mkdir()
-    (root / 'post.md').write_text(POST.format(approved=approved), encoding='utf-8')
+    (root / 'post.md').write_text(POST.format(approved=''), encoding='utf-8')
     for name in ('01.png', '02.png'):
         Image.new('RGB', (1080, 1350)).save(root / 'images' / name)
     (root / 'video' / 'short.mp4').write_bytes(b'\x00' * 16)
+    if approved:
+        line = package.approval_line(package.load_post(root), '2026-12-01')
+        (root / 'post.md').write_text(POST.format(approved=line), encoding='utf-8')
     return root
 
 
@@ -69,11 +73,9 @@ class FakeTransport:
             return http.Response(201, {}, None)
         if url.endswith('/rest/posts'):
             return http.Response(201, {'x-restli-id': 'urn:li:share:1'}, None)
-        if url.endswith('/me/accounts'):
-            return http.Response(200, {}, {'data': [{'id': 'PAGE', 'name': 'Karavan Studio',
-                                                     'access_token': 'page-token'}]})
-        if url.endswith('/PAGE') and (params or {}).get('fields') == 'instagram_business_account':
-            return http.Response(200, {}, {'instagram_business_account': {'id': 'IG'}})
+        if url.endswith('/me') and 'instagram_business_account' in (params or {}).get('fields', ''):
+            return http.Response(200, {}, {'id': 'PAGE', 'name': 'Karavan Studio',
+                                           'instagram_business_account': {'id': 'IG'}})
         if url.endswith('/media_publish') or url.endswith('/feed'):
             return http.Response(200, {}, {'id': 'published-1'})
         if '/media' in url or '/photos' in url:
@@ -214,7 +216,7 @@ class GateTest(unittest.TestCase):
     def test_publish_with_wrong_id_should_refuse(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, _, transport, _ = run_cli(
-                [str(make_post(tmp, '2026-12-01 owner via hub')), '--network', 'linkedin_en',
+                [str(make_post(tmp, approved=True)), '--network', 'linkedin_en',
                  '--publish', '--confirm-id', '2026-12-03-other'])
         self.assertEqual(code, 2)
         self.assertEqual(transport.calls, [])
@@ -222,7 +224,7 @@ class GateTest(unittest.TestCase):
     def test_missing_secret_should_exit_3_without_network(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, transport, _ = run_cli(
-                [str(make_post(tmp, '2026-12-01 owner via hub')), '--network', 'linkedin_en',
+                [str(make_post(tmp, approved=True)), '--network', 'linkedin_en',
                  '--publish', '--confirm-id', '2026-12-01-demo'], secret=FakeSecrets(fail=True))
         self.assertEqual(code, 3)
         self.assertEqual(transport.calls, [])
@@ -233,7 +235,7 @@ class LinkedInPublishTest(unittest.TestCase):
     def test_should_upload_each_image_and_post_multi_image(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, transport, _ = run_cli(
-                [str(make_post(tmp, '2026-12-01 owner via hub')), '--network', 'linkedin_en',
+                [str(make_post(tmp, approved=True)), '--network', 'linkedin_en',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
         post = transport.calls[-1]
@@ -248,7 +250,7 @@ class LinkedInPublishTest(unittest.TestCase):
     def test_publish_should_be_logged_and_dry_run_not(self):
         import json
         with tempfile.TemporaryDirectory() as tmp:
-            root = make_post(tmp, '2026-12-01 owner via hub')
+            root = make_post(tmp, approved=True)
             run_cli([str(root), '--network', 'linkedin_en'])
             self.assertFalse((root / 'published.json').exists())
             run_cli([str(root), '--network', 'linkedin_en', '--publish',
@@ -262,7 +264,7 @@ class MetaPublishTest(unittest.TestCase):
     def test_instagram_should_publish_carousel_of_children(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, transport, _ = run_cli(
-                [str(make_post(tmp, '2026-12-01 owner via hub')), '--network', 'instagram',
+                [str(make_post(tmp, approved=True)), '--network', 'instagram',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
         children = [c for c in transport.calls if c['url'].endswith('/IG/media')
@@ -277,27 +279,73 @@ class MetaPublishTest(unittest.TestCase):
     def test_facebook_should_attach_unpublished_photos(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, transport, _ = run_cli(
-                [str(make_post(tmp, '2026-12-01 owner via hub')), '--network', 'facebook',
+                [str(make_post(tmp, approved=True)), '--network', 'facebook',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
         photo = [c for c in transport.calls if c['url'].endswith('/PAGE/photos')][0]
         self.assertEqual(photo['params']['published'], 'false')
         feed = transport.calls[-1]
         self.assertTrue(feed['url'].endswith('/PAGE/feed'))
-        self.assertEqual(feed['params']['access_token'], 'page-token')
+        self.assertEqual(feed['params']['access_token'], 'value-of-meta-page-token')
 
 
 class YouTubePublishTest(unittest.TestCase):
     def test_upload_should_be_private_until_audit(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, transport, _ = run_cli(
-                [str(make_post(tmp, '2026-12-01 owner via hub')), '--network', 'youtube',
+                [str(make_post(tmp, approved=True)), '--network', 'youtube',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
         meta = [c for c in transport.calls if 'uploadType=resumable' in c['url']][0]
         self.assertEqual(meta['json']['status']['privacyStatus'], 'private')
         self.assertEqual(meta['json']['snippet']['title'], 'Grain Calculator in 10 seconds')
         self.assertIn('VIDEO1', out)
+
+
+class RobustnessTest(unittest.TestCase):
+    def test_second_publish_to_same_network_should_be_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_post(tmp, approved=True)
+            args = [str(root), '--network', 'linkedin_en', '--publish', '--confirm-id', '2026-12-01-demo']
+            first, _, _, _ = run_cli(args)
+            second, out, transport, _ = run_cli(args)
+            third, _, _, _ = run_cli(args + ['--republish'])
+        self.assertEqual((first, second, third), (0, 2, 0))
+        self.assertEqual(transport.calls, [])
+        self.assertIn('already published', out)
+
+    def test_meta_dry_runs_should_succeed(self):
+        for network in ('facebook', 'instagram'):
+            with tempfile.TemporaryDirectory() as tmp:
+                code, out, _, _ = run_cli([str(make_post(tmp)), '--network', network])
+            self.assertEqual(code, 0, out)
+
+    def test_youtube_dry_run_should_succeed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, _, _ = run_cli([str(make_post(tmp)), '--network', 'youtube'])
+        self.assertEqual(code, 0, out)
+        self.assertIn('uploadType=resumable', out)
+
+    def test_network_error_should_exit_4_without_traceback(self):
+        import urllib.error
+
+        class Down:
+            def request(self, *args, **kwargs):
+                raise urllib.error.URLError('no route')
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, _, _ = run_cli([str(make_post(tmp, approved=True)), '--network', 'linkedin_en',
+                                       '--publish', '--confirm-id', '2026-12-01-demo'], transport=Down())
+        self.assertEqual(code, 4)
+        self.assertIn('URLError', out)
+
+    def test_network_without_text_should_fail_before_any_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, transport, secret = run_cli(
+                [str(make_post(tmp, approved=True)), '--network', 'linkedin_ua', '--publish',
+                 '--confirm-id', '2026-12-01-demo'])
+        self.assertEqual(code, 1)
+        self.assertEqual(transport.calls, [])
+        self.assertEqual(secret.asked, [])
 
 
 if __name__ == '__main__':

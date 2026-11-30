@@ -79,7 +79,7 @@ class DryRunTransport:
         print(line, file=self.out)
         fake = f'dry-{self.count}'
         return Response(200, {'x-restli-id': fake, 'Location': f'https://dry-run/upload/{fake}'},
-                        {'id': fake, 'sub': 'me', 'status_code': 'FINISHED',
+                        {'id': fake, 'sub': 'me', 'status_code': 'FINISHED', 'name': 'Karavan Studio',
                          'access_token': 'dry-token',
                          'value': {'uploadUrl': f'https://dry-run/upload/{fake}',
                                    'image': f'urn:li:image:{fake}'},

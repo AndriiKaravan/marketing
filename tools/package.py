@@ -4,8 +4,10 @@ CLI: python3 tools/package.py content/<id>   — prints problems, exit 1 if any.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import sys
+from datetime import datetime
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -23,7 +25,8 @@ INSTAGRAM_SLIDES = 10
 INSTAGRAM_SIZE = (1080, 1350)
 # Studio positioning (owner's rule 25.11): technologies never lead a post.
 FORBIDDEN_IN_FIRST_LINE = ('flutter', 'node.js', 'nodejs')
-APPROVAL = re.compile(r'^\d{4}-\d{2}-\d{2} owner via hub$')
+# Bound to the post id and its content: a copied folder or an edit after «так» loses it.
+APPROVAL = re.compile(r'^(\d{4}-\d{2}-\d{2}) owner via hub (\S+) sha:([0-9a-f]{12})$')
 
 
 @dataclass
@@ -73,8 +76,36 @@ def load_post(root: Path) -> Post:
                 approved=meta.get('approved'), meta=meta)
 
 
+def content_hash(post: Post) -> str:
+    digest = hashlib.sha256()
+    for key in sorted(post.texts):
+        digest.update(f'{key}\n{post.texts[key]}\n'.encode('utf-8'))
+    media = sorted({rel for paths in post.images.values() for rel in paths}
+                   | {post.meta.get(k) for k in ('youtube_video', 'instagram_reel') if post.meta.get(k)})
+    for rel in media:
+        path = post.root / rel
+        digest.update(rel.encode('utf-8'))
+        digest.update(path.read_bytes() if path.exists() else b'missing')
+    return digest.hexdigest()[:12]
+
+
+def approval_line(post: Post, day: str) -> str:
+    """The exact `approved:` value to write after the owner's «так» for this post as it is now."""
+    return f'{day} owner via hub {post.id} sha:{content_hash(post)}'
+
+
+def _valid_day(day: str) -> bool:
+    try:
+        datetime.strptime(day, '%Y-%m-%d')
+        return True
+    except ValueError:
+        return False
+
+
 def is_approved(post: Post) -> bool:
-    return bool(post.approved and APPROVAL.match(post.approved))
+    match = APPROVAL.match(post.approved or '')
+    return bool(match and _valid_day(match.group(1)) and match.group(2) == post.id
+                and match.group(3) == content_hash(post))
 
 
 def validate(post: Post) -> list[str]:
@@ -102,12 +133,20 @@ def validate(post: Post) -> list[str]:
                     if im.size != INSTAGRAM_SIZE:
                         errors.append(f'instagram: {rel} is {im.size[0]}x{im.size[1]}, '
                                       f'need {INSTAGRAM_SIZE[0]}x{INSTAGRAM_SIZE[1]}')
-    if post.approved and not is_approved(post):
-        errors.append("approved: must be 'YYYY-MM-DD owner via hub'")
+    if 'instagram' in post.texts and not post.images.get('instagram') \
+            and not post.meta.get('instagram_reel'):
+        errors.append('instagram: no media (instagram_images or instagram_reel)')
+    match = APPROVAL.match(post.approved or '')
+    if post.approved and not (match and _valid_day(match.group(1))):
+        errors.append("approved: must be 'YYYY-MM-DD owner via hub <id> sha:<hash>' "
+                      '(python3 tools/package.py <dir> --approve-line)')
     return errors
 
 
 if __name__ == '__main__':
+    if '--approve-line' in sys.argv:
+        print(approval_line(load_post(Path(sys.argv[1])), datetime.now().strftime('%Y-%m-%d')))
+        sys.exit(0)
     problems = validate(load_post(Path(sys.argv[1])))
     for problem in problems:
         print(problem)

@@ -4,21 +4,18 @@ from __future__ import annotations
 import time
 
 GRAPH = 'https://graph.facebook.com/v23.0'
-USER_TOKEN_SECRET = 'meta-user-token'  # long-lived; page tokens derived from it never expire
+# Page token derived once (setup) from a long-lived user token: it does not expire, the user token does.
+PAGE_TOKEN_SECRET = 'meta-page-token'
 PAGE_NAME = 'Karavan Studio'
 
 
-def page_context(transport, user_token: str) -> tuple[str, str, str]:
+def page_context(transport, page_token: str) -> tuple[str, str, str]:
     """Returns (page id, page access token, instagram user id) for the Karavan Studio page."""
-    pages = transport.request('GET', f'{GRAPH}/me/accounts',
-                              params={'access_token': user_token}).body['data']
-    page = next((p for p in pages if p.get('name') == PAGE_NAME), None)
-    if page is None:
-        raise RuntimeError(f'Facebook page "{PAGE_NAME}" is not among the token\'s pages')
-    ig = transport.request('GET', f'{GRAPH}/{page["id"]}',
-                           params={'fields': 'instagram_business_account',
-                                   'access_token': page['access_token']}).body
-    return page['id'], page['access_token'], ig['instagram_business_account']['id']
+    page = transport.request('GET', f'{GRAPH}/me', params={
+        'fields': 'id,name,instagram_business_account', 'access_token': page_token}).body or {}
+    if page.get('name') != PAGE_NAME:
+        raise RuntimeError(f'meta-page-token is not for the "{PAGE_NAME}" page')
+    return page['id'], page_token, page['instagram_business_account']['id']
 
 
 def publish_facebook(transport, page_id: str, token: str, text: str, image_urls: list[str]) -> str:

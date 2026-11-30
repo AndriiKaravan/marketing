@@ -9,6 +9,7 @@ owner's «так» passed on by the hub) and --confirm-id repeats the post id.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -26,6 +27,8 @@ def _parse(argv):
     parser.add_argument('--network', required=True, choices=NETWORKS)
     parser.add_argument('--publish', action='store_true')
     parser.add_argument('--confirm-id')
+    parser.add_argument('--republish', action='store_true',
+                        help='allow a second post to a network that already has this one')
     return parser.parse_args(argv)
 
 
@@ -36,6 +39,21 @@ def _gate(post, args) -> str | None:
         return "refused: post.md has no 'approved: YYYY-MM-DD owner via hub'"
     if args.confirm_id != post.id:
         return f'refused: --confirm-id must be {post.id}'
+    log = post.root / weekly_report.LOG
+    if log.exists() and not args.republish:
+        done = [e for e in json.loads(log.read_text()) if e['network'] == args.network]
+        if done:
+            return (f'refused: already published to {args.network} ({done[-1]["id"]}); '
+                    'check the network, then --republish only if it is really missing')
+    return None
+
+
+def _missing_for(post, network) -> str | None:
+    if network == 'youtube':
+        if not (post.meta.get('youtube_video') and post.meta.get('youtube_title')):
+            return 'youtube: needs youtube_video and youtube_title in post.md'
+    elif not post.texts.get(network):
+        return f'{network}: no text section in post.md'
     return None
 
 
@@ -51,8 +69,7 @@ def _run(network, post, transport, get_secret, host) -> str:
         video = post.root / post.meta['youtube_video']
         description = post.meta.get('youtube_description') or post.texts.get('instagram', '')
         return youtube.upload(transport, token, video, post.meta['youtube_title'], description)
-    user_token = get_secret(meta.USER_TOKEN_SECRET)
-    page_id, page_token, ig_id = meta.page_context(transport, user_token)
+    page_id, page_token, ig_id = meta.page_context(transport, get_secret(meta.PAGE_TOKEN_SECRET))
     urls = [host.url_for(p) for p in images]
     if network == 'facebook':
         return meta.publish_facebook(transport, page_id, page_token, post.texts['facebook'], urls)
@@ -62,10 +79,19 @@ def _run(network, post, transport, get_secret, host) -> str:
                                   video_url=video_url)
 
 
+def _dry_secret(name: str) -> str:
+    if name == youtube.CLIENT_SECRET:
+        return '{"installed": {"client_id": "<client-id>", "client_secret": "<client-secret>"}}'
+    return f'<{name}>'
+
+
 def main(argv=None, transport=None, get_secret=None, host=None) -> int:
     args = _parse(argv)
     post = package.load_post(args.post)
     problems = package.validate(post)
+    missing = _missing_for(post, args.network)
+    if missing:
+        problems.append(missing)
     if problems:
         print('invalid package:\n  ' + '\n  '.join(problems))
         return EXIT_INVALID
@@ -76,7 +102,7 @@ def main(argv=None, transport=None, get_secret=None, host=None) -> int:
     if not args.publish:
         print(f'DRY RUN {post.id} → {args.network} (nothing is sent)')
         transport = http.DryRunTransport(sys.stdout)
-        get_secret = lambda name: f'<{name}>'
+        get_secret = _dry_secret
         host = gcs.DryRunHost(post.id)
     else:
         transport = transport or http.UrllibTransport()
@@ -87,8 +113,9 @@ def main(argv=None, transport=None, get_secret=None, host=None) -> int:
     except secrets.SecretError as error:
         print(error)
         return EXIT_SECRET
-    except (http.HttpError, RuntimeError, KeyError) as error:
-        print(f'{args.network}: failed: {http.redact(str(error))}')
+    except Exception as error:  # any failure must end in an exit code, never a traceback
+        print(f'{args.network}: failed ({error.__class__.__name__}): {http.redact(str(error))}\n'
+              'Part of the post may already be sent — check the network before retrying.')
         return EXIT_API
     if args.publish:
         weekly_report.record(post.root, args.network, result)

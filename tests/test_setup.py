@@ -44,6 +44,18 @@ class MetaSetupTest(unittest.TestCase):
         self.assertEqual(params['fb_exchange_token'], 'SHORT')
 
 
+class MetaPageTokenTest(unittest.TestCase):
+    def test_should_pick_karavan_studio_page_token(self):
+        transport = RecordingTransport({'data': [{'id': '1', 'name': 'Other', 'access_token': 'X'},
+                                                 {'id': '2', 'name': 'Karavan Studio',
+                                                  'access_token': 'PAGE'}]})
+        self.assertEqual(setup.meta_page_token(transport, 'LONG'), 'PAGE')
+
+    def test_missing_page_should_raise(self):
+        with self.assertRaises(RuntimeError):
+            setup.meta_page_token(RecordingTransport({'data': []}), 'LONG')
+
+
 class YouTubeSetupTest(unittest.TestCase):
     def test_auth_url_should_be_offline_with_upload_scope(self):
         url = setup.youtube_auth_url('CID', 'STATE')

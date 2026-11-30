@@ -45,6 +45,15 @@ def meta_long_token(transport, app_id: str, app_secret: str, short_token: str) -
         'fb_exchange_token': short_token}).body['access_token']
 
 
+def meta_page_token(transport, long_user_token: str) -> str:
+    pages = transport.request('GET', f'{meta.GRAPH}/me/accounts',
+                              params={'access_token': long_user_token}).body.get('data', [])
+    page = next((p for p in pages if p.get('name') == meta.PAGE_NAME), None)
+    if page is None:
+        raise RuntimeError(f'page "{meta.PAGE_NAME}" not found for this Facebook user')
+    return page['access_token']
+
+
 def youtube_auth_url(client_id: str, state: str) -> str:
     return GOOGLE_AUTH + '?' + urllib.parse.urlencode({
         'response_type': 'code', 'client_id': client_id, 'redirect_uri': REDIRECT_URI,
@@ -105,10 +114,11 @@ def main(argv=None) -> int:
         print(f'LinkedIn token saved; valid for {days} days — renew before it ends.')
     elif args.network == 'meta':
         long_token = meta_long_token(transport, args.app_id, secrets.get_secret('meta-app-secret'),
-                                     secrets.get_secret(meta.USER_TOKEN_SECRET))
-        secrets.put_secret(meta.USER_TOKEN_SECRET, long_token)
-        page_id, _, ig_id = meta.page_context(transport, long_token)
-        print(f'Meta: long-lived token saved; page {page_id}, Instagram {ig_id}.')
+                                     secrets.get_secret('meta-user-token'))
+        page_token = meta_page_token(transport, long_token)
+        page_id, _, ig_id = meta.page_context(transport, page_token)
+        secrets.put_secret(meta.PAGE_TOKEN_SECRET, page_token)
+        print(f'Meta: non-expiring page token saved; page {page_id}, Instagram {ig_id}.')
     else:
         client = json.loads(secrets.get_secret(youtube.CLIENT_SECRET))
         client = client.get('installed') or client.get('web') or client

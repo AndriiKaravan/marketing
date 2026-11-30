@@ -82,7 +82,7 @@ if __name__ == '__main__':
     transport = http.UrllibTransport()
     token = ''
     if any(r['network'] in ('instagram', 'facebook') for r in rows):
-        _, token, _ = meta.page_context(transport, secrets.get_secret(meta.USER_TOKEN_SECRET))
+        token = secrets.get_secret(meta.PAGE_TOKEN_SECRET)
     out = ROOT / 'report' / f'weekly_{monday.isoformat()}.md'
     out.write_text(render(monday, rows, transport, token), encoding='utf-8')
     print(out)

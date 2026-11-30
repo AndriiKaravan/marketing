@@ -117,14 +117,63 @@ class ValidateTest(unittest.TestCase):
 
 
 class ApprovalTest(unittest.TestCase):
-    def test_approval_for_this_post_should_count(self):
-        text = POST.replace('approved:\n', 'approved: 2026-12-01 owner via hub\n')
+    def _approve(self, root):
+        post = package.load_post(root)
+        line = package.approval_line(post, '2026-12-01')
+        text = (root / 'post.md').read_text().replace('approved:\n', f'approved: {line}\n')
+        (root / 'post.md').write_text(text)
+
+    def test_approval_line_should_carry_id_and_hash(self):
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertTrue(package.is_approved(package.load_post(_make_post(tmp, text))))
+            line = package.approval_line(package.load_post(_make_post(tmp)), '2026-12-01')
+        self.assertRegex(line, r'^2026-12-01 owner via hub 2026-12-01-demo sha:[0-9a-f]{12}$')
+
+    def test_approval_for_this_post_should_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _make_post(tmp)
+            self._approve(root)
+            self.assertTrue(package.is_approved(package.load_post(root)))
+
+    def test_text_edited_after_approval_should_not_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _make_post(tmp)
+            self._approve(root)
+            md = root / 'post.md'
+            md.write_text(md.read_text().replace('from field to elevator', 'from field to port'))
+            self.assertFalse(package.is_approved(package.load_post(root)))
+
+    def test_image_changed_after_approval_should_not_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _make_post(tmp)
+            self._approve(root)
+            Image.new('RGB', (1080, 1350), (255, 0, 0)).save(root / 'images' / '01.png')
+            self.assertFalse(package.is_approved(package.load_post(root)))
+
+    def test_approval_copied_to_another_post_should_not_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _make_post(tmp)
+            self._approve(root)
+            md = root / 'post.md'
+            md.write_text(md.read_text().replace('id: 2026-12-01-demo', 'id: 2026-12-04-copy'))
+            self.assertFalse(package.is_approved(package.load_post(root)))
+
+    def test_impossible_date_should_be_invalid(self):
+        text = POST.replace('approved:\n', 'approved: 2026-13-99 owner via hub 2026-12-01-demo sha:0123456789ab\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            errors = package.validate(package.load_post(_make_post(tmp, text)))
+        self.assertTrue(any('approved' in e for e in errors), errors)
 
     def test_empty_approval_should_not_count(self):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertFalse(package.is_approved(package.load_post(_make_post(tmp))))
+
+
+class MediaRequiredTest(unittest.TestCase):
+    def test_instagram_text_without_media_should_fail(self):
+        text = POST.replace('instagram_images: [images/01.png, images/02.png]', 'instagram_images: []')
+        with tempfile.TemporaryDirectory() as tmp:
+            errors = package.validate(package.load_post(_make_post(tmp, text)))
+        self.assertTrue(any('instagram' in e and 'media' in e for e in errors), errors)
 
 
 if __name__ == '__main__':
