@@ -1,6 +1,6 @@
 # Marketing Karavan Studio — Project Overview
 **Дата оновлення:** 2026-11-30
-**Версія документа:** 1.1 (виправлення після рев'ю: «так» прив'язане до id і вмісту, захист від повторної публікації, токен сторінки Meta, YouTube-вхід з перевіркою каналу)
+**Версія документа:** 1.2 (рамки для сторів і feature graphic, іконки застосунків `tools/icons.py`; виправлення після рев'ю: «так» прив'язане до id і вмісту, захист від повторної публікації, токен сторінки Meta, YouTube-вхід з перевіркою каналу)
 
 ## Загальна інформація
 Вікно маркетолога Karavan Studio. Хаб `mainprojectmanagement` веде календар, план і «так» власника; цей проєкт готує пакети постів (тексти під кожну мережу + картки/каруселі/відео) і публікує через API **лише після «так» власника, переданого хабом**.
@@ -8,7 +8,8 @@
 
 ## Модулі
 - `content/YYYY-MM-DD-<slug>/` — пакет поста: `post.md`, `images/`, `video/`, `cards.json` (опис слайдів для генератора).
-- `tools/cards.py` — картки HTML/CSS → PNG через headless Chrome.
+- `tools/cards.py` — картки HTML/CSS → PNG через headless Chrome; рамки телефона/планшета під будь-який розмір стору (масштаб від ширини), `feature` — Google Play 1024×500, `brand: commandvibe`.
+- `tools/icons.py` — варіанти іконки застосунку: iOS 1024 без прозорості, Android adaptive (foreground у безпечній зоні 60 %, background, monochrome), веб 512 і maskable, превʼю домашнього екрана світле/темне.
 - `tools/package.py` — читання й перевірка `post.md` (ліміти мереж, файли, позначка «так»).
 - `tools/publish/` — клієнти LinkedIn, Meta (Facebook Page, Instagram), YouTube; за замовчуванням dry-run.
 - `tools/tts.py`, `tools/reels.py` — Reels/Shorts: 1080×1920, ≤ 60 с, субтитри PNG-оверлеями (у локальному ffmpeg немає libass), голос Cloud TTS uk-UA/en-US з мітками речень (`say -v Lesya` — лише чернетки), музика −20 dB.
