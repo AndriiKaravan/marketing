@@ -1,0 +1,67 @@
+"""Voice-over for Reels/Shorts: Google Cloud Text-to-Speech (ks-hub-reports) with sentence timing.
+
+Final voice — Cloud TTS (uk-UA, en-US); `say -v Lesya` only for drafts.
+"""
+from __future__ import annotations
+
+import base64
+import html
+import subprocess
+from pathlib import Path
+
+ENDPOINT = 'https://texttospeech.googleapis.com/v1beta1/text:synthesize'
+PROJECT = 'ks-hub-reports'
+VOICES = {'uk': ('uk-UA', 'uk-UA-Standard-A'), 'en': ('en-US', 'en-US-Neural2-F')}
+
+
+def build_ssml(sentences: list[str]) -> str:
+    body = ''.join(f'<mark name="s{i}"/>{html.escape(s, quote=False)} '
+                   for i, s in enumerate(sentences))
+    return f'<speak>{body}</speak>'
+
+
+def cues_from_timepoints(sentences: list[str], timepoints: list[tuple[str, float]],
+                         total: float) -> list[tuple[float, float, str]]:
+    starts = dict(timepoints)
+    times = [starts[f's{i}'] for i in range(len(sentences))] + [total]
+    return [(times[i], times[i + 1], s) for i, s in enumerate(sentences)]
+
+
+def estimate_cues(sentences: list[str], total: float) -> list[tuple[float, float, str]]:
+    """Timing by text length, for draft voices that give no marks."""
+    weights = [len(s) for s in sentences]
+    cues, start = [], 0.0
+    for sentence, weight in zip(sentences, weights):
+        end = round(start + total * weight / sum(weights), 3)
+        cues.append((round(start, 3), end, sentence))
+        start = end
+    return cues
+
+
+def _access_token(runner=subprocess.run) -> str:
+    result = runner(['gcloud', 'auth', 'print-access-token'], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError('gcloud auth print-access-token failed')
+    return result.stdout.strip()
+
+
+def synthesize(transport, sentences: list[str], lang: str, out: Path,
+               token: str | None = None) -> list[tuple[str, float]]:
+    """Writes an MP3 to [out]; returns sentence marks with their start seconds."""
+    language, voice = VOICES[lang]
+    body = transport.request('POST', ENDPOINT, headers={
+        'Authorization': f'Bearer {token or _access_token()}', 'x-goog-user-project': PROJECT},
+        json={'input': {'ssml': build_ssml(sentences)},
+              'voice': {'languageCode': language, 'name': voice},
+              'audioConfig': {'audioEncoding': 'MP3', 'speakingRate': 1.05},
+              'enableTimePointing': ['SSML_MARK']}).body
+    Path(out).write_bytes(base64.b64decode(body['audioContent']))
+    return [(p['markName'], float(p['timeSeconds'])) for p in body.get('timepoints', [])]
+
+
+def draft_voice(sentences: list[str], out: Path, voice: str = 'Lesya') -> Path:
+    aiff = Path(out).with_suffix('.aiff')
+    subprocess.run(['say', '-v', voice, '-o', str(aiff), ' '.join(sentences)], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(aiff), str(out)], check=True)
+    aiff.unlink()
+    return Path(out)
