@@ -20,7 +20,10 @@ REDIRECT_URI = 'http://localhost:8765/callback'
 LINKEDIN_AUTH = 'https://www.linkedin.com/oauth/v2/authorization'
 LINKEDIN_TOKEN = 'https://www.linkedin.com/oauth/v2/accessToken'
 GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth'
-YOUTUBE_SCOPE = 'https://www.googleapis.com/auth/youtube.upload'
+# readonly only so setup can confirm which channel it signed into (channels?mine=true).
+YOUTUBE_SCOPE = ('https://www.googleapis.com/auth/youtube.upload '
+                 'https://www.googleapis.com/auth/youtube.readonly')
+YOUTUBE_CHANNELS = 'https://www.googleapis.com/youtube/v3/channels'
 
 
 def linkedin_auth_url(client_id: str, state: str) -> str:
@@ -46,6 +49,15 @@ def youtube_auth_url(client_id: str, state: str) -> str:
     return GOOGLE_AUTH + '?' + urllib.parse.urlencode({
         'response_type': 'code', 'client_id': client_id, 'redirect_uri': REDIRECT_URI,
         'state': state, 'scope': YOUTUBE_SCOPE, 'access_type': 'offline', 'prompt': 'consent'})
+
+
+def youtube_channel(transport, access_token: str) -> tuple[str, str]:
+    items = transport.request('GET', YOUTUBE_CHANNELS, headers={
+        'Authorization': f'Bearer {access_token}'}, params={'part': 'snippet', 'mine': 'true'}).body
+    items = (items or {}).get('items') or []
+    if not items:
+        raise RuntimeError('the signed-in Google account has no YouTube channel')
+    return items[0]['id'], items[0]['snippet']['title']
 
 
 def _wait_for_code(auth_url: str, state: str) -> str:
@@ -80,6 +92,8 @@ def main(argv=None) -> int:
     parser.add_argument('network', choices=('linkedin', 'meta', 'youtube'))
     parser.add_argument('--client-id')
     parser.add_argument('--app-id')
+    parser.add_argument('--check-only', action='store_true',
+                        help='youtube: sign in and show the channel without saving the token')
     args = parser.parse_args(argv)
     transport = http.UrllibTransport()
     state = pysecrets.token_urlsafe(16)
@@ -102,8 +116,12 @@ def main(argv=None) -> int:
         body = transport.request('POST', youtube.TOKEN_URL, params={
             'grant_type': 'authorization_code', 'code': code, 'redirect_uri': REDIRECT_URI,
             'client_id': client['client_id'], 'client_secret': client['client_secret']}).body
+        channel_id, title = youtube_channel(transport, body['access_token'])
+        if args.check_only:
+            print(f'YouTube: signed in as channel "{title}" ({channel_id}); token NOT saved.')
+            return 0
         secrets.put_secret(youtube.REFRESH_SECRET, body['refresh_token'])
-        print('YouTube refresh token saved.')
+        print(f'YouTube refresh token saved for channel "{title}" ({channel_id}).')
     return 0
 
 

@@ -9,6 +9,8 @@ import html
 import subprocess
 from pathlib import Path
 
+from tools.publish.secrets import gcloud_env
+
 ENDPOINT = 'https://texttospeech.googleapis.com/v1beta1/text:synthesize'
 PROJECT = 'ks-hub-reports'
 VOICES = {'uk': ('uk-UA', 'uk-UA-Standard-A'), 'en': ('en-US', 'en-US-Neural2-F')}
@@ -39,7 +41,8 @@ def estimate_cues(sentences: list[str], total: float) -> list[tuple[float, float
 
 
 def _access_token(runner=subprocess.run) -> str:
-    result = runner(['gcloud', 'auth', 'print-access-token'], capture_output=True, text=True)
+    result = runner(['gcloud', 'auth', 'print-access-token'], capture_output=True, text=True,
+                    env=gcloud_env())
     if result.returncode != 0:
         raise RuntimeError('gcloud auth print-access-token failed')
     return result.stdout.strip()

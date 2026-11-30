@@ -50,7 +50,21 @@ class YouTubeSetupTest(unittest.TestCase):
         query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
         self.assertEqual(query['access_type'], ['offline'])
         self.assertEqual(query['prompt'], ['consent'])
-        self.assertEqual(query['scope'], ['https://www.googleapis.com/auth/youtube.upload'])
+        self.assertEqual(query['scope'][0].split(),
+                         ['https://www.googleapis.com/auth/youtube.upload',
+                          'https://www.googleapis.com/auth/youtube.readonly'])
+
+    def test_channel_check_should_be_read_only_mine(self):
+        transport = RecordingTransport({'items': [{'id': 'UC1', 'snippet': {'title': 'Karavan Studio'}}]})
+        self.assertEqual(setup.youtube_channel(transport, 'AT'), ('UC1', 'Karavan Studio'))
+        method, url, params = transport.calls[0]
+        self.assertEqual(method, 'GET')
+        self.assertTrue(url.endswith('/youtube/v3/channels'))
+        self.assertEqual(params, {'part': 'snippet', 'mine': 'true'})
+
+    def test_no_channel_should_raise(self):
+        with self.assertRaises(RuntimeError):
+            setup.youtube_channel(RecordingTransport({'items': []}), 'AT')
 
 
 if __name__ == '__main__':

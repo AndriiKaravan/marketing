@@ -8,6 +8,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from tools.publish.secrets import gcloud_env
+
 BUCKET = 'ks-hub-marketing-tmp'
 PUBLIC = f'https://storage.googleapis.com/{BUCKET}'
 
@@ -21,7 +23,7 @@ class PublicHost:
         path = Path(path)
         target = f'gs://{BUCKET}/{self.post_id}/{path.name}'
         result = self.runner(['gcloud', 'storage', 'cp', str(path), target],
-                             capture_output=True, text=True, timeout=300)
+                             capture_output=True, text=True, timeout=300, env=gcloud_env())
         if result.returncode != 0:
             raise RuntimeError(f'upload {path.name}: {(result.stderr or "").strip()[:300]}')
         return f'{PUBLIC}/{self.post_id}/{path.name}'

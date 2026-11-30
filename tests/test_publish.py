@@ -173,6 +173,16 @@ class SecretsTest(unittest.TestCase):
         self.assertEqual(stdin, 'SECRET-VALUE')
         self.assertFalse(any('SECRET-VALUE' in part for cmd, _ in calls for part in cmd))
 
+    def test_gcloud_should_run_with_python_312_when_available(self):
+        seen = {}
+
+        def runner(cmd, **kwargs):
+            seen.update(kwargs.get('env') or {})
+            return subprocess.CompletedProcess(cmd, 0, stdout='tok', stderr='')
+        secrets.get_secret('x', runner=runner)
+        if Path(secrets.GCLOUD_PYTHON).exists():
+            self.assertEqual(seen.get('CLOUDSDK_PYTHON'), secrets.GCLOUD_PYTHON)
+
     def test_secret_value_should_be_stripped(self):
         def runner(cmd, **kwargs):
             self.assertIn('--project=ks-hub-reports', cmd)
