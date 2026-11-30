@@ -24,6 +24,8 @@ GOOGLE_AUTH = 'https://accounts.google.com/o/oauth2/v2/auth'
 YOUTUBE_SCOPE = ('https://www.googleapis.com/auth/youtube.upload '
                  'https://www.googleapis.com/auth/youtube.readonly')
 YOUTUBE_CHANNELS = 'https://www.googleapis.com/youtube/v3/channels'
+# @KaravanStudioDev — a token for any other channel (e.g. a personal one) must not be saved.
+YOUTUBE_CHANNEL_ID = 'UCbKvTSXV5owWKFo9v-mtZ1A'
 
 
 def linkedin_auth_url(client_id: str, state: str) -> str:
@@ -67,6 +69,16 @@ def youtube_channel(transport, access_token: str) -> tuple[str, str]:
     if not items:
         raise RuntimeError('the signed-in Google account has no YouTube channel')
     return items[0]['id'], items[0]['snippet']['title']
+
+
+def save_youtube_token(transport, token_body: dict, save=secrets.put_secret) -> str:
+    """Saves the refresh token only when it belongs to the Karavan Studio channel."""
+    channel_id, title = youtube_channel(transport, token_body['access_token'])
+    if channel_id != YOUTUBE_CHANNEL_ID:
+        raise RuntimeError(f'signed into "{title}" ({channel_id}), expected Karavan Studio '
+                           f'({YOUTUBE_CHANNEL_ID}); token NOT saved — sign in again and pick the brand channel')
+    save(youtube.REFRESH_SECRET, token_body['refresh_token'])
+    return title
 
 
 def _wait_for_code(auth_url: str, state: str) -> str:
@@ -126,12 +138,16 @@ def main(argv=None) -> int:
         body = transport.request('POST', youtube.TOKEN_URL, params={
             'grant_type': 'authorization_code', 'code': code, 'redirect_uri': REDIRECT_URI,
             'client_id': client['client_id'], 'client_secret': client['client_secret']}).body
-        channel_id, title = youtube_channel(transport, body['access_token'])
         if args.check_only:
+            channel_id, title = youtube_channel(transport, body['access_token'])
             print(f'YouTube: signed in as channel "{title}" ({channel_id}); token NOT saved.')
             return 0
-        secrets.put_secret(youtube.REFRESH_SECRET, body['refresh_token'])
-        print(f'YouTube refresh token saved for channel "{title}" ({channel_id}).')
+        try:
+            title = save_youtube_token(transport, body)
+        except RuntimeError as error:
+            print(error)
+            return 2
+        print(f'YouTube refresh token saved for channel "{title}" ({YOUTUBE_CHANNEL_ID}).')
     return 0
 
 

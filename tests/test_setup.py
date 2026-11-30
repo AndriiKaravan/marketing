@@ -74,6 +74,25 @@ class YouTubeSetupTest(unittest.TestCase):
         self.assertTrue(url.endswith('/youtube/v3/channels'))
         self.assertEqual(params, {'part': 'snippet', 'mine': 'true'})
 
+    def test_expected_channel_should_be_karavan_studio(self):
+        self.assertEqual(setup.YOUTUBE_CHANNEL_ID, 'UCbKvTSXV5owWKFo9v-mtZ1A')
+
+    def test_wrong_channel_should_not_save_token(self):
+        saved = []
+        transport = RecordingTransport({'items': [{'id': 'UCother', 'snippet': {'title': 'Personal'}}]})
+        with self.assertRaises(RuntimeError):
+            setup.save_youtube_token(transport, {'access_token': 'AT', 'refresh_token': 'RT'},
+                                     save=lambda name, value: saved.append(name))
+        self.assertEqual(saved, [])
+
+    def test_right_channel_should_save_token(self):
+        saved = []
+        transport = RecordingTransport({'items': [{'id': 'UCbKvTSXV5owWKFo9v-mtZ1A',
+                                                   'snippet': {'title': 'Karavan Studio'}}]})
+        setup.save_youtube_token(transport, {'access_token': 'AT', 'refresh_token': 'RT'},
+                                 save=lambda name, value: saved.append((name, value)))
+        self.assertEqual(saved, [('youtube-refresh-token', 'RT')])
+
     def test_no_channel_should_raise(self):
         with self.assertRaises(RuntimeError):
             setup.youtube_channel(RecordingTransport({'items': []}), 'AT')
