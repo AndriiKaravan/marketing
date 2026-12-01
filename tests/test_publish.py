@@ -325,6 +325,24 @@ class YouTubePublishTest(unittest.TestCase):
         self.assertEqual(transport.calls, [])
         self.assertIn('--youtube-upload', out)
 
+    def test_allow_private_should_upload_private_before_audit(self):
+        # One-off end-to-end demo for the audit screencast; the video stays private.
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, transport, _ = run_cli(
+                [str(make_post(tmp, approved=True)), '--network', 'youtube', '--publish',
+                 '--confirm-id', '2026-12-01-demo', '--allow-private-before-audit'])
+        self.assertEqual(code, 0, out)
+        meta = [c for c in transport.calls if 'uploadType=resumable' in c['url']][0]
+        self.assertEqual(meta['json']['status']['privacyStatus'], 'private')
+
+    def test_allow_private_should_not_apply_to_other_networks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, _, _ = run_cli(
+                [str(make_post(tmp, approved=True)), '--network', 'linkedin_en', '--publish',
+                 '--confirm-id', '2026-12-01-demo', '--allow-private-before-audit'])
+        self.assertEqual(code, 2)
+        self.assertIn('youtube only', out)
+
     def test_dry_run_before_audit_should_still_work(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, _, _ = run_cli([str(make_post(tmp)), '--network', 'youtube'])

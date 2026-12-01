@@ -176,7 +176,7 @@ allows commercial use. Videos are marked as not made for kids
    **Як записати (вікно Claude не має дозволу на запис екрана):**
    1. Закрий зайві вікна й увімкни «Не турбувати».
    2. Cmd+Shift+5 → «Записати весь екран» → «Записати».
-   3. У Terminal: `bash ~/Documents/project/own/marketing/content/youtube-audit/demo.sh`.
+   3. У Terminal: `bash ~/Documents/project/own/marketing/content/youtube-audit/demo-b.sh`.
    4. На екрані згоди Google натисни «Дозволити». Скрипт сам покаже рядок `token NOT saved` і пробний прогін.
    5. Зупини запис у рядку меню й збережи файл як `content/youtube-audit/screencast.mov`. Скрін екрана згоди вікно Claude виріже з відео.
 

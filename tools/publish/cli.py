@@ -29,6 +29,8 @@ def _parse(argv):
     parser.add_argument('--confirm-id')
     parser.add_argument('--republish', action='store_true',
                         help='allow a second post to a network that already has this one')
+    parser.add_argument('--allow-private-before-audit', action='store_true',
+                        help='youtube only: upload anyway; the video stays private for good')
     return parser.parse_args(argv)
 
 
@@ -39,7 +41,9 @@ def _gate(post, args) -> str | None:
         return "refused: post.md has no 'approved: YYYY-MM-DD owner via hub'"
     if args.confirm_id != post.id:
         return f'refused: --confirm-id must be {post.id}'
-    if args.network == 'youtube' and not youtube.AUDIT_PASSED:
+    if args.allow_private_before_audit and args.network != 'youtube':
+        return 'refused: --allow-private-before-audit is for youtube only'
+    if args.network == 'youtube' and not youtube.AUDIT_PASSED and not args.allow_private_before_audit:
         return ('refused: before the YouTube API audit, API uploads stay private for good. '
                 f'Make the manual upload sheet: python3 tools/package.py {post.root} --youtube-upload')
     log = post.root / weekly_report.LOG
