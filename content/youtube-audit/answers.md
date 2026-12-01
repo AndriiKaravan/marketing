@@ -2,6 +2,18 @@
 
 Форма: https://support.google.com/youtube/contact/yt_api_form. Заповнює власник сам. Тексти англійською, поле → що вписати. Назви полів у формі можуть трохи відрізнятися — бери за змістом.
 
+**Готово до подання (01.12):** скринкаст https://youtu.be/Ex7rhKOR70I; відео, завантажене інструментом у скринкасті, — id `-BTg98OnRJg` (приватне; видалити після рішення за аудитом). Файли в `content/youtube-audit/`:
+
+| Поле форми | Файл |
+|---|---|
+| Architecture Diagram | `architecture-diagram.png` |
+| User Flow Diagrams | `user-flow-diagram.png` |
+| Other Supporting Materials (Section 6) | `upload-script.pdf` (повний код + посилання на скринкаст) |
+| Homepage Screenshot | `homepage-footer-privacy-youtube.png` |
+| Terms of Service Documentation | `terms-of-service.pdf` |
+| Conditional evidence | `oauth-and-upload-evidence.pdf` (скринкаст, id відео, де відкликати доступ) |
+| Privacy Policy Screenshots | `privacy-policy-youtube-section.png` |
+
 **Навіщо аудит:** без нього кожне відео, завантажене через API з неперевіреного проєкту, назавжди лишається приватним (довідка YouTube 7300965). Тому до аудиту `--network youtube --publish` відмовляє, а Shorts власник вантажить вручну за `upload.md`. Квоту збільшувати не просимо: стандартних 10 000 одиниць на день вистачає (одне завантаження — 1 600 одиниць, у нас 2–3 відео на тиждень).
 
 ## Перед заповненням — що перевірити

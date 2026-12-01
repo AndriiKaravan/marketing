@@ -156,22 +156,30 @@ def terms_pdf(out: Path) -> Path:
     return _print_pdf(page, out)
 
 
-def conditional_pdf(out: Path, screencast: str) -> Path:
+def conditional_pdf(out: Path, screencast: str, video_id: str = '') -> Path:
     shots = sorted((OUT / 'shots').glob('*.png')) if (OUT / 'shots').exists() else []
     figures = ''.join(f'<h2>{html.escape(p.stem.replace("-", " "))}</h2><img src="{p.as_uri()}">'
                       for p in shots)
     link = (f'<p><b>End-to-end screencast:</b> <a href="{html.escape(screencast)}">'
-            f'{html.escape(screencast)}</a></p>' if screencast else '')
+            f'{html.escape(screencast)}</a> — sign-in on the Google consent screen, channel check, '
+            'dry run, real upload of a demo Short, and the uploaded video in YouTube Studio.</p>'
+            if screencast else '')
+    if video_id:
+        link += (f'<p><b>Video uploaded by the tool in the screencast:</b> id {html.escape(video_id)} '
+                 '(private, because the project is not audited yet).</p>')
     page = (f'<!doctype html><html><head><meta charset="utf-8"><style>{DOC_CSS}</style></head><body>'
             '<h1>Karavan Studio Publisher — OAuth flow and upload evidence</h1>'
-            f'{link}<p>Screenshots below: OAuth consent screen with scopes, the tool confirming '
-            'the channel, and where access can be revoked. The complete upload script is in '
-            'upload-script.pdf.</p>'
+            f'{link}'
+            + ('<p>Screenshots below: OAuth consent screen with scopes, the tool confirming the '
+               'channel, and where access can be revoked.</p>' if shots else '')
+            + '<p>Access can be revoked at any time at '
+            'https://security.google.com/settings/security/permissions. '
+            'The complete upload script is in upload-script.pdf.</p>'
             f'{figures}</body></html>')
     return _print_pdf(page, out)
 
 
-def source_pdf(out: Path) -> Path:
+def source_pdf(out: Path, screencast: str = '') -> Path:
     parts = []
     for rel in SOURCES:
         code = html.escape((ROOT / rel).read_text(encoding='utf-8'))
@@ -186,6 +194,8 @@ def source_pdf(out: Path) -> Path:
             '--publish --confirm-id &lt;post id&gt;</code>. One-time sign-in: '
             '<code>python3 -m tools.publish.setup youtube</code>. Secrets are read from Google '
             'Cloud Secret Manager at run time; none are in this code.</p>'
+            + (f'<p><b>End-to-end screencast:</b> <a href="{html.escape(screencast)}">'
+               f'{html.escape(screencast)}</a></p>' if screencast else '')
             + ''.join(parts) + '</body></html>')
     return _print_pdf(page, out)
 
@@ -193,7 +203,8 @@ def source_pdf(out: Path) -> Path:
 if __name__ == '__main__':
     print(render_html(architecture(), OUT / 'architecture-diagram.png', SIZE))
     print(render_html(user_flow(), OUT / 'user-flow-diagram.png', SIZE))
-    print(source_pdf(OUT / 'upload-script.pdf'))
+    print(source_pdf(OUT / 'upload-script.pdf', sys.argv[1] if len(sys.argv) > 1 else ''))
     print(terms_pdf(OUT / 'terms-of-service.pdf'))
     # Pass the unlisted screencast URL as the first argument once it exists.
-    print(conditional_pdf(OUT / 'oauth-and-upload-evidence.pdf', sys.argv[1] if len(sys.argv) > 1 else ''))
+    print(conditional_pdf(OUT / 'oauth-and-upload-evidence.pdf', sys.argv[1] if len(sys.argv) > 1 else '',
+                          sys.argv[2] if len(sys.argv) > 2 else ''))
