@@ -60,6 +60,30 @@ without manual copying mistakes.
   - *Other Supporting Materials* → `content/youtube-audit/upload-script.pdf` — варіант (a) «complete, working upload script»: повний код інструмента без секретів. Варіант (b), скринкаст аж до живого відео на YouTube, потребував би завантаження через API до аудиту, а таке відео назавжди лишається приватним.
 - **Section 7:** відмітити всі прапорці. *Demo Account Terms Waiver* обов'язковий у формі; демо-акаунта ми не даємо, тож прапорець ні до чого не зобов'язує.
 
+## Project #1 (Section 5)
+
+- *Google Cloud Project Number:* `304660520525`.
+- *Use Case Category:* `Video Uploading & Account Management` + `Internal Company Tool`.
+- *Sign in with Google Account (OAuth 2.0):* Yes.
+- *Expected API Usage Volume:* найменший варіант у списку (у нас ~1 600–4 800 одиниць на тиждень).
+- *Endpoints:* відмітити прапорець; із переліку — `videos.insert` і `channels.list`.
+- *Total quota:* `No change / Default quota (10k quota points)`.
+
+### Файли для Project #1 (усе генерує `python3 content/youtube-audit/evidence.py [посилання-на-скринкаст]`)
+
+| Поле | Файл | Хто робить |
+|---|---|---|
+| Privacy Policy Screenshots (PNG) | скрін розділу 11 «YouTube API Services» на https://karavanstudio.dev/en/site-privacy.html з адресним рядком | власник, **після деплою sitelanding** (зараз розділ є лише в репозиторії, на живому сайті його ще немає) |
+| Homepage Screenshot (PNG) | головна https://karavanstudio.dev/en/ з посиланням на Privacy Policy **і з видимим YouTube** (посилання чи іконка каналу) | власник; **на головній зараз немає YouTube** — потрібна задача sitelanding: посилання на канал у футері поруч із Privacy Policy |
+| Terms of Service Documentation | `terms-of-service.pdf` | готово |
+| Conditional evidence | `oauth-and-upload-evidence.pdf` — посилання на скринкаст і скріни з теки `shots/` | власник кладе PNG у `content/youtube-audit/shots/`, потім перегенерувати з посиланням на скринкаст |
+
+Скріни в `shots/` (назва файла стає підписом у PDF):
+- `1-consent-screen-and-scopes.png` — екран згоди Google з обома скоупами (під час `setup youtube --check-only`);
+- `2-channel-confirmed.png` — термінал із рядком `signed in as channel "Karavan Studio" … token NOT saved`;
+- `3-revoke-access.png` — https://myaccount.google.com/permissions зі застосунком у списку («Remove access»);
+- `4-uploaded-video-in-studio.png` — якщо обрано варіант A з реальним завантаженням.
+
 ## Поля
 
 | Поле | Відповідь |

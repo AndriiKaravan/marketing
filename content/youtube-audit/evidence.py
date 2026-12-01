@@ -117,6 +117,60 @@ def user_flow() -> str:
             f'{_svg(lines)}{boxes}{setup}</body></html>')
 
 
+def _print_pdf(page: str, out: Path) -> Path:
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / 'page.html'
+        src.write_text(page, encoding='utf-8')
+        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
+                        '--allow-file-access-from-files', f'--user-data-dir={tmp}/profile',
+                        f'--print-to-pdf={out}', src.as_uri()],
+                       check=True, capture_output=True, timeout=120)
+    return out
+
+
+DOC_CSS = ('body{font-family:-apple-system,Helvetica,sans-serif;margin:40px;color:#131B2E;'
+           'font-size:14px;line-height:1.5}h1{font-size:22px}h2{font-size:16px;margin-top:24px}'
+           'img{max-width:100%;border:1px solid #C9CEDA;margin:8px 0;page-break-inside:avoid}')
+
+
+def terms_pdf(out: Path) -> Path:
+    page = (f'<!doctype html><html><head><meta charset="utf-8"><style>{DOC_CSS}</style></head><body>'
+            '<h1>Karavan Studio Publisher — terms of use</h1>'
+            '<p>Karavan Studio Publisher is an internal command-line tool of Karavan Studio '
+            '(https://karavanstudio.dev). It is used only by the owner of the Karavan Studio YouTube '
+            'channel (@KaravanStudioDev, UCbKvTSXV5owWKFo9v-mtZ1A) to upload the studio\'s own videos '
+            'to that channel. It is not distributed, sold or offered to anyone else, so it has no '
+            'end users and no separate end-user terms of service.</p>'
+            '<h2>Rules the tool follows</h2><ul>'
+            '<li>Use of YouTube API Services is subject to the YouTube API Services Terms of Service '
+            '(https://developers.google.com/youtube/terms/api-services-terms-of-service) and the YouTube '
+            'Terms of Service (https://www.youtube.com/t/terms).</li>'
+            '<li>Only videos we own are uploaded, and only after the channel owner approves each one.</li>'
+            '<li>No data of other YouTube users, videos or channels is accessed or stored.</li>'
+            '<li>Personal data handling is described in our privacy policy: '
+            'https://karavanstudio.dev/en/site-privacy.html (section 11, YouTube API Services), which '
+            'links to the Google Privacy Policy (https://policies.google.com/privacy).</li>'
+            '<li>Access can be revoked at any time at '
+            'https://security.google.com/settings/security/permissions.</li></ul>'
+            '</body></html>')
+    return _print_pdf(page, out)
+
+
+def conditional_pdf(out: Path, screencast: str) -> Path:
+    shots = sorted((OUT / 'shots').glob('*.png')) if (OUT / 'shots').exists() else []
+    figures = ''.join(f'<h2>{html.escape(p.stem.replace("-", " "))}</h2><img src="{p.as_uri()}">'
+                      for p in shots)
+    link = (f'<p><b>End-to-end screencast:</b> <a href="{html.escape(screencast)}">'
+            f'{html.escape(screencast)}</a></p>' if screencast else '')
+    page = (f'<!doctype html><html><head><meta charset="utf-8"><style>{DOC_CSS}</style></head><body>'
+            '<h1>Karavan Studio Publisher — OAuth flow and upload evidence</h1>'
+            f'{link}<p>Screenshots below: OAuth consent screen with scopes, the tool confirming '
+            'the channel, and where access can be revoked. The complete upload script is in '
+            'upload-script.pdf.</p>'
+            f'{figures}</body></html>')
+    return _print_pdf(page, out)
+
+
 def source_pdf(out: Path) -> Path:
     parts = []
     for rel in SOURCES:
@@ -133,16 +187,13 @@ def source_pdf(out: Path) -> Path:
             '<code>python3 -m tools.publish.setup youtube</code>. Secrets are read from Google '
             'Cloud Secret Manager at run time; none are in this code.</p>'
             + ''.join(parts) + '</body></html>')
-    with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / 'source.html'
-        src.write_text(page, encoding='utf-8')
-        subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
-                        f'--user-data-dir={tmp}/profile', f'--print-to-pdf={out}', src.as_uri()],
-                       check=True, capture_output=True, timeout=120)
-    return out
+    return _print_pdf(page, out)
 
 
 if __name__ == '__main__':
     print(render_html(architecture(), OUT / 'architecture-diagram.png', SIZE))
     print(render_html(user_flow(), OUT / 'user-flow-diagram.png', SIZE))
     print(source_pdf(OUT / 'upload-script.pdf'))
+    print(terms_pdf(OUT / 'terms-of-service.pdf'))
+    # Pass the unlisted screencast URL as the first argument once it exists.
+    print(conditional_pdf(OUT / 'oauth-and-upload-evidence.pdf', sys.argv[1] if len(sys.argv) > 1 else ''))
