@@ -1,0 +1,115 @@
+# YouTube API Services — Audit form answers
+
+Форма: https://support.google.com/youtube/contact/yt_api_form. Заповнює власник сам. Тексти англійською, поле → що вписати. Назви полів у формі можуть трохи відрізнятися — бери за змістом.
+
+**Навіщо аудит:** без нього YouTube лишає кожне відео, завантажене через API з неперевіреного проєкту, приватним. Тому `tools/publish/youtube.py` зараз і ставить `privacyStatus: private`. Квоту збільшувати не просимо: стандартних 10 000 одиниць на день вистачає (одне завантаження — 1 600 одиниць, у нас 2–3 відео на тиждень).
+
+## Перед заповненням — що перевірити
+
+1. **Політика конфіденційності.** Сторінка https://karavanstudio.dev/en/site-privacy.html є, але YouTube в ній не згадано. Рев'юер може попросити розділ про YouTube API Services з посиланнями на YouTube ToS і Google Privacy Policy. Це правка в проєкті sitelanding, рішення хаба або власника. Готовий текст розділу — у кінці файла.
+2. **Відео-демо.** Форма зазвичай просить показати OAuth-потік і використання API (див. розділ «Що прикласти»).
+3. **Скоупи.** Ми просимо не лише `youtube.upload`, а й `youtube.readonly`. Другий потрібен тільки для одного запиту `channels.list?mine=true`: setup так перевіряє, що вхід зроблено саме в канал Karavan Studio. Про нього треба написати чесно, бо рев'юер бачить усі скоупи на екрані згоди.
+
+## Поля
+
+| Поле | Відповідь |
+|---|---|
+| Contact name / email | Andrii Karavan, email власника акаунта Google, який володіє проєктом |
+| Organization / company | Karavan Studio (individual developer studio) |
+| Organization website | https://karavanstudio.dev/en/ |
+| Country | Ukraine |
+| Google Cloud project ID | `ks-hub-reports` |
+| Google Cloud project number | `304660520525` |
+| YouTube channel(s) the client acts on | Karavan Studio — @KaravanStudioDev, `UCbKvTSXV5owWKFo9v-mtZ1A` (our own channel only) |
+| Reason for request | Audit / compliance review, so that videos uploaded by our internal tool are not locked as private. No quota increase needed. |
+| API services used | YouTube Data API v3 only: `videos.insert` (resumable upload) and `channels.list` (`mine=true`) |
+| OAuth scopes | `https://www.googleapis.com/auth/youtube.upload`, `https://www.googleapis.com/auth/youtube.readonly` |
+| Is the client public / used by other people? | No. It is an internal command-line tool used only by the channel owner. It is not distributed, has no web front end and no other users. |
+| Expected usage / quota | 2–3 uploads per week (about 1 600–4 800 units per week). The default 10 000 units/day quota is sufficient. |
+
+### Describe your API client and how it uses YouTube API Services
+```
+Karavan Studio is a small software studio. We publish short product videos
+(YouTube Shorts, up to 60 seconds) about our own apps on our own channel,
+Karavan Studio (@KaravanStudioDev, UCbKvTSXV5owWKFo9v-mtZ1A).
+
+Our API client is an internal command-line tool run by the channel owner on
+his own computer. It does one thing: it uploads a finished video file of ours,
+with its title and description, to our own channel via videos.insert
+(resumable upload). It does not read, list, edit, delete or analyse any other
+videos, comments, playlists or channels, and it never accesses data of other
+YouTube users.
+
+Every upload is manual: a post package (video, title, description) is
+prepared, the channel owner reviews it and approves it explicitly, and only
+then is the upload command run. There is no automated or scheduled posting
+and no bulk uploading.
+```
+
+### How do users authorize your client? (OAuth flow)
+```
+The channel owner signs in once with the standard Google OAuth 2.0 consent
+screen (installed-app flow, loopback redirect to http://localhost:8765/callback,
+access_type=offline). Before the refresh token is stored, the tool calls
+channels.list?mine=true (the only use of the youtube.readonly scope) and
+refuses to save the token unless the signed-in channel is
+UCbKvTSXV5owWKFo9v-mtZ1A. This prevents uploading to a wrong channel by
+mistake.
+```
+
+### What data do you store and for how long?
+```
+We store only the OAuth refresh token for our own channel and the OAuth client
+secret, both in Google Cloud Secret Manager (project ks-hub-reports), never in
+files, source code or logs. We keep a local record of the IDs of videos we
+uploaded ourselves, used to avoid uploading the same video twice. We do not
+store, cache or display any YouTube API data about other users, videos or
+channels.
+```
+
+### Do you display YouTube data or embed the player?
+```
+No. The client does not display any YouTube data to anyone and has no user
+interface beyond the command line.
+```
+
+### Do you use YouTube data for advertising, analytics or sharing with third parties?
+```
+No. No YouTube API data is sold, shared, or used for advertising or analytics.
+```
+
+### Uploaded content
+```
+Only original content we own: screen recordings of our own apps, our own
+voice-over (Google Cloud Text-to-Speech) and music under a free licence that
+allows commercial use. Videos are marked as not made for kids
+(selfDeclaredMadeForKids=false), category Science & Technology.
+```
+
+### Links (якщо форма просить)
+- Website: https://karavanstudio.dev/en/
+- Privacy policy: https://karavanstudio.dev/en/site-privacy.html (бажано спершу додати розділ про YouTube, див. нижче)
+- Terms of service: окремої сторінки немає; для внутрішнього інструмента зазвичай досить написати «Internal tool, not offered to the public».
+
+## Що прикласти
+
+1. **Скринкаст на 1–2 хв (unlisted-відео на YouTube або файл), якщо форма просить демо:**
+   - термінал: `python3 -m tools.publish.setup youtube --check-only`;
+   - відкривається екран згоди Google, видно назву застосунку й обидва скоупи;
+   - вхід, згода, у терміналі рядок `signed in as channel "Karavan Studio" (UCbKvTSXV5owWKFo9v-mtZ1A); token NOT saved`;
+   - потім пробний прогін без відправки: `python3 -m tools.publish.cli <пакет> --network youtube`, де видно, що відправляється лише один запит `videos.insert`;
+   - і, якщо є, Studio з уже завантаженим приватним Shorts.
+
+   Токени в кадр не потрапляють: `--check-only` нічого не зберігає, а логи інструмента ховають токени.
+2. **Скрін екрана згоди OAuth** (Google Cloud Console → APIs & Services → OAuth consent screen) з назвою застосунку, email підтримки і скоупами.
+3. Цей опис, якщо у формі є поле для вкладення документа.
+
+## Розділ для політики конфіденційності (пропозиція для sitelanding)
+```
+YouTube API Services
+Karavan Studio uses YouTube API Services only to upload our own videos to our
+own YouTube channel. We do not access, collect or store data about other
+YouTube users. By watching our videos on YouTube you are subject to the
+YouTube Terms of Service (https://www.youtube.com/t/terms) and the Google
+Privacy Policy (https://policies.google.com/privacy).
+```
