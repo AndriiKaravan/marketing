@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -49,6 +50,9 @@ def build(lang: str = 'uk') -> Path:
     quote_card(HOOK, images / 'cover_ua.png', (1080, 1920), 'Grain Calculator', palette=PALETTE)
     end = end_card('Grain Calculator', ROOT / 'assets' / 'app-icons' / 'duval.png',
                    images / 'end_ua.png', palette=PALETTE)
+    voice_length = float(subprocess.run(
+        ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
+         str(HERE / 'audio' / f'voice_{lang}.mp3')], capture_output=True, text=True, check=True).stdout)
     cues = []
     for n, sentence in enumerate(sentences):
         first = say_at[n]
@@ -56,8 +60,11 @@ def build(lang: str = 'uk') -> Path:
             continue  # the end card already carries the name and the stores
         last = say_at.get(n + 1, len(SEGMENTS)) - 1
         span_end = seg_starts[last] + SEGMENTS[last][4] - 0.15
-        text = HOOK if n == 0 else sentence
-        cues += reels.caption_chunks(text, voice_starts[n] if n else 0.0, span_end, max_words=5)
+        # Captions repeat exactly what is said, timed to the speech; the last phrase stays up.
+        spoken = (marks[n + 1] if n + 1 < len(marks) else voice_length) - marks[n]
+        chunks = reels.caption_chunks(sentence, voice_starts[n], voice_starts[n] + spoken, max_words=5)
+        chunks[-1] = (chunks[-1][0], max(chunks[-1][1], span_end), chunks[-1][2])
+        cues += chunks
     with tempfile.TemporaryDirectory() as tmp:
         parts = []
         for i, (kind, src, start, length, dur, crop, _) in enumerate(SEGMENTS):

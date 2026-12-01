@@ -141,7 +141,10 @@ def caption_chunks(text: str, start: float, end: float,
                    max_words: int = 5) -> list[tuple[float, float, str]]:
     """Splits one spoken sentence into short on-screen phrases timed by their length."""
     words = text.split()
-    groups = [' '.join(words[i:i + max_words]) for i in range(0, len(words), max_words)]
+    count = -(-len(words) // max_words)
+    # Even groups: 6 words read as 3 + 3, never 5 + a lonely last word.
+    bounds = [round(i * len(words) / count) for i in range(count + 1)]
+    groups = [' '.join(words[a:b]) for a, b in zip(bounds, bounds[1:])]
     total = sum(len(g) for g in groups)
     cues, t = [], start
     for i, group in enumerate(groups):

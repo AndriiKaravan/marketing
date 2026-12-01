@@ -124,6 +124,10 @@ class CaptionChunksTest(unittest.TestCase):
         for (_, end, _), (start, _, _) in zip(chunks, chunks[1:]):
             self.assertAlmostEqual(end, start)
 
+    def test_phrases_should_be_even_not_a_lonely_last_word(self):
+        chunks = reels.caption_chunks('Розрахунок залікової ваги за кілька секунд.', 0.0, 3.0)
+        self.assertEqual([t for _, _, t in chunks], ['Розрахунок залікової ваги', 'за кілька секунд.'])
+
     def test_short_sentence_should_stay_whole(self):
         self.assertEqual(reels.caption_chunks('Без інтернету.', 1.0, 2.0), [(1.0, 2.0, 'Без інтернету.')])
 
