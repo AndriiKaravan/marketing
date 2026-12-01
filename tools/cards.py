@@ -124,6 +124,32 @@ justify-content:space-between;box-sizing:border-box}}
     return _page(body, size, css)
 
 
+def end_card_html(name: str, icon: Path, size: tuple[int, int],
+                  stores: str = 'Google Play · App Store') -> str:
+    """Closing frame of a Short: the real app icon helps people find the app in the store."""
+    w, h = size
+    pad = round(w * 0.08)
+    side = round(w * 0.42)
+    font = fit_font_size(name, round(w * 0.11), round(w * 0.06), w - pad * 4, 2)
+    body = f"""<div class="glass card">
+<div class="mid"><img class="icon" src="{Path(icon).resolve().as_uri()}">
+<div class="name">{html.escape(name)}</div><div class="stores">{html.escape(stores)}</div></div>
+<div class="foot">{_brand()}</div></div>"""
+    css = f""".card{{position:absolute;inset:{pad}px;padding:{pad}px;display:flex;flex-direction:column;
+justify-content:space-between;box-sizing:border-box}}
+.mid{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:{round(w * 0.04)}px}}
+.icon{{width:{side}px;height:{side}px;border-radius:22%;object-fit:cover;
+box-shadow:0 {round(w * 0.02)}px {round(w * 0.06)}px rgba(19,27,46,.22)}}
+.name{{font-size:{font}px;font-weight:800;letter-spacing:-0.5px;text-align:center}}
+.stores{{font-size:{round(w * 0.04)}px;color:{TEXT_SECONDARY}}}
+.foot{{display:flex;justify-content:center}}"""
+    return _page(body, size, css)
+
+
+def end_card(name: str, icon: Path, out: Path, size: tuple[int, int] = (1080, 1920)) -> Path:
+    return render_html(end_card_html(name, icon, size), out, size)
+
+
 def _is_tablet(shot_size: tuple[int, int]) -> bool:
     return shot_size[0] / shot_size[1] > 0.6
 

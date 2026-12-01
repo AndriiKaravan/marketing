@@ -16,6 +16,8 @@ description: Use whenever an image for a Karavan Studio post is needed — Insta
 | `before_after` | «До → Після» (40 запитів → 1) | 1200×627; `labels: ["Before", "After"]` для EN |
 | `copy` | готовий файл без змін | — |
 
+Кінцевий кадр ролика — `cards.end_card(назва, іконка, out)` (1080×1920): іконка застосунку з `assets/app-icons/`, назва, сторі. Правило власника 01.12: на останньому кадрі завжди іконка.
+
 `cards.json` — список слайдів, шляхи відносно файла:
 ```json
 [{"kind": "phone", "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/02_stock.png",

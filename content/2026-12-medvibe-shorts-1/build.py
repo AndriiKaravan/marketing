@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from tools import reels  # noqa: E402
-from tools.cards import quote_card  # noqa: E402
+from tools.cards import end_card, quote_card  # noqa: E402
 
 RAW = HERE / 'raw'
 CROP = 90  # status bar shows the real time of recording
@@ -36,7 +36,8 @@ def build(lang: str) -> Path:
         ends.append(t)
     images = HERE / 'images'
     cover = quote_card(COVER[lang], images / f'cover_{lang}.png', (1080, 1920), 'MedVibe')
-    end = quote_card('MedVibe', images / f'end_{lang}.png', (1080, 1920), 'Google Play · App Store')
+    end = end_card('MedVibe', HERE.parents[1] / 'assets' / 'app-icons' / 'medvibe.png',
+                   images / f'end_{lang}.png')
     with tempfile.TemporaryDirectory() as tmp:
         parts = []
         for i, (kind, src, start, length, dur) in enumerate(SEGMENTS):

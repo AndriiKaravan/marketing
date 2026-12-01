@@ -15,6 +15,7 @@ description: Use whenever a short vertical video for Instagram Reels, YouTube Sh
    - UA і EN — окремі файли й окремі ролики.
 3. **Музика:** лише з вільною ліцензією (YouTube Audio Library, Pixabay Music); запиши джерело й ліцензію в `post.md`. Гучність −20 dB під голосом.
 4. **Монтаж:** `reels.cut(src, out, cues, voice=..., music=..., max_s=30)` → 1080×1920, ≤ 60 с (Reels краще 15–30 с). Субтитри — PNG-оверлеї (у локальному ffmpeg немає libass).
-5. **Обкладинка:** `cards.quote_card('Мама забула ліки?', out, size=(1080, 1920))`.
-6. **Перевірка:** `ffprobe` — розмір 1080×1920, тривалість, є аудіо; переглянь 3 кадри (початок, середина, кінець) — субтитри не перекривають важливе на екрані.
-7. У `post.md`: `instagram_reel: video/<file>.mp4`, `youtube_video`, `youtube_title`, `youtube_description`, `youtube_tags: [..]`. Далі — `publish` (YouTube вантажиться приватним, власник відкриває в Studio; запасний шлях — `--youtube-upload` → `upload.md`).
+5. **Кінцевий кадр (правило власника 01.12):** завжди з іконкою застосунку — `cards.end_card('Grain Calculator', Path('assets/app-icons/duval.png'), out)`: велика іконка, назва, «Google Play · App Store». Іконку люди запам'ятовують і шукають у сторі. Іконки — `assets/app-icons/<product>.png` (1024, з репо продукту); нового продукту немає — скопіюй його AppIcon 1024.
+6. **Обкладинка:** `cards.quote_card('Мама забула ліки?', out, size=(1080, 1920))`.
+7. **Перевірка:** `ffprobe` — розмір 1080×1920, тривалість, є аудіо; переглянь 3 кадри (початок, середина, кінець) — субтитри не перекривають важливе на екрані.
+8. У `post.md`: `instagram_reel: video/<file>.mp4`, `youtube_video`, `youtube_title`, `youtube_description`, `youtube_tags: [..]`. Далі — `publish` (YouTube вантажиться приватним, власник відкриває в Studio; запасний шлях — `--youtube-upload` → `upload.md`).

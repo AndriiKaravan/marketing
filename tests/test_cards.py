@@ -124,6 +124,22 @@ class RenderTest(unittest.TestCase):
             with Image.open(out) as im:
                 self.assertEqual(im.size, (1024, 500))
 
+    def test_end_card_should_show_app_icon_in_the_middle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            icon = Path(tmp) / 'icon.png'
+            Image.new('RGB', (1024, 1024), (230, 40, 40)).save(icon)
+            out = cards.end_card('Grain Calculator', icon, Path(tmp) / 'end.png', (1080, 1920))
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (1080, 1920))
+                r, g, b = im.convert('RGB').getpixel((540, round(1920 * 0.38)))
+            self.assertGreater(r, 180)
+            self.assertLess(g, 90)
+
+    def test_end_card_should_list_both_stores(self):
+        page = cards.end_card_html('MedVibe', Path('/tmp/i.png'), (1080, 1920))
+        self.assertIn('Google Play', page)
+        self.assertIn('App Store', page)
+
     def test_html_should_escape_user_text(self):
         html = cards.quote_html('<script>x</script>', 'Karavan Studio', (1080, 1080))
         self.assertNotIn('<script>x', html)
