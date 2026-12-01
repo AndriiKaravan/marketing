@@ -17,3 +17,6 @@ video/raw/
 *.mov
 *.mkv
 *.wav
+
+content/youtube-audit/demo/
+content/youtube-audit/*.png
