@@ -113,6 +113,21 @@ def duration(path: Path) -> float:
     return float(probe(path)['format']['duration'])
 
 
+class CaptionChunksTest(unittest.TestCase):
+    def test_long_sentence_should_split_into_short_timed_phrases(self):
+        chunks = reels.caption_chunks('Grain Calculator одразу рахує залікову вагу за формулою Дюваля.',
+                                      2.0, 6.0, max_words=4)
+        self.assertTrue(all(len(text.split()) <= 4 for _, _, text in chunks))
+        self.assertEqual(' '.join(t for _, _, t in chunks),
+                         'Grain Calculator одразу рахує залікову вагу за формулою Дюваля.')
+        self.assertEqual((chunks[0][0], chunks[-1][1]), (2.0, 6.0))
+        for (_, end, _), (start, _, _) in zip(chunks, chunks[1:]):
+            self.assertAlmostEqual(end, start)
+
+    def test_short_sentence_should_stay_whole(self):
+        self.assertEqual(reels.caption_chunks('Без інтернету.', 1.0, 2.0), [(1.0, 2.0, 'Без інтернету.')])
+
+
 class JoinedCaptionTest(unittest.TestCase):
     def test_caption_should_survive_the_join_between_still_and_clip(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -151,6 +166,18 @@ class TimelineTest(unittest.TestCase):
             Image.new('RGB', (1080, 1920), 'white').save(image)
             self.assertAlmostEqual(duration(reels.still(image, Path(tmp) / 's.mp4', 2.5)), 2.5,
                                    delta=0.15)
+
+    def test_still_padding_should_use_product_colour(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / 'small.png'
+            Image.new('RGB', (540, 540), 'black').save(image)
+            out = reels.still(image, Path(tmp) / 's.mp4', 1, pad='FBF6EC')
+            frame = Path(tmp) / 'f.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(out), '-frames:v', '1',
+                            str(frame)], check=True)
+            with Image.open(frame) as im:
+                r, g, b = im.convert('RGB').getpixel((10, 10))
+        self.assertGreater(r - b, 8)
 
     def test_concat_should_join_parts_in_order(self):
         with tempfile.TemporaryDirectory() as tmp:

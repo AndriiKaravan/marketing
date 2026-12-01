@@ -200,3 +200,19 @@ class YouTubeUploadSheetTest(unittest.TestCase):
             post = package.load_post(_make_post(tmp))
             with self.assertRaises(ValueError):
                 package.youtube_upload_sheet(post)
+
+
+class AiTellsTest(unittest.TestCase):
+    def test_dash_contrast_and_bait_should_be_flagged(self):
+        text = ('MedVibe — це не просто нагадування, а турбота.\n'
+                'Що думаєте?')
+        tells = package.ai_tells(text)
+        self.assertTrue(any('—' in t for t in tells))
+        self.assertTrue(any('не X, а Y' in t for t in tells))
+        self.assertTrue(any('питання' in t for t in tells))
+
+    def test_plain_text_should_pass(self):
+        self.assertEqual(package.ai_tells('Опікун додає ліки й бачить, що мама їх прийняла.'), [])
+
+    def test_hyphen_in_word_and_numeric_range_should_not_count(self):
+        self.assertEqual(package.ai_tells('Опікун-редактор, 15–30 секунд.'), [])

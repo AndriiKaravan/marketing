@@ -81,9 +81,9 @@ def cut(src: Path, out: Path, cues: list[tuple[float, float, str]], voice: Path 
     return Path(out)
 
 
-def _vertical(extra: str = '') -> str:
+def _vertical(extra: str = '', pad: str = 'F4F6FA') -> str:
     return (f'{extra}scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,'
-            f'pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=0xF4F6FA,setsar=1,fps=30')
+            f'pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=0x{pad},setsar=1,fps=30')
 
 
 def _encode(args: list[str], out: Path) -> Path:
@@ -97,16 +97,17 @@ def _encode(args: list[str], out: Path) -> Path:
 
 
 def clip(src: Path, out: Path, start: float, length: float, duration: float,
-         crop_top: int = 0) -> Path:
+         crop_top: int = 0, pad: str = 'F4F6FA') -> Path:
     """[length] seconds of [src] from [start], retimed to last [duration]; status bar cropped."""
     crop = f'crop=iw:ih-{crop_top}:0:{crop_top},' if crop_top else ''
     return _encode(['-ss', str(start), '-t', str(length), '-i', str(src), '-vf',
-                    _vertical(f'setpts={duration / length:.5f}*PTS,{crop}'), '-t', str(duration)],
+                    _vertical(f'setpts={duration / length:.5f}*PTS,{crop}', pad), '-t', str(duration)],
                    out)
 
 
-def still(image: Path, out: Path, duration: float) -> Path:
-    return _encode(['-loop', '1', '-t', str(duration), '-i', str(image), '-vf', _vertical()], out)
+def still(image: Path, out: Path, duration: float, pad: str = 'F4F6FA') -> Path:
+    return _encode(['-loop', '1', '-t', str(duration), '-i', str(image), '-vf',
+                    _vertical(pad=pad)], out)
 
 
 def concat(parts: list[Path], out: Path) -> Path:
@@ -132,3 +133,17 @@ def place_voice(voice: Path, marks: list[float], starts: list[float], out: Path)
                     ';'.join(graph), '-map', '[a]', '-c:a', 'aac', '-b:a', '160k', str(out)],
                    check=True, capture_output=True)
     return Path(out)
+
+
+def caption_chunks(text: str, start: float, end: float,
+                   max_words: int = 5) -> list[tuple[float, float, str]]:
+    """Splits one spoken sentence into short on-screen phrases timed by their length."""
+    words = text.split()
+    groups = [' '.join(words[i:i + max_words]) for i in range(0, len(words), max_words)]
+    total = sum(len(g) for g in groups)
+    cues, t = [], start
+    for i, group in enumerate(groups):
+        nxt = end if i == len(groups) - 1 else t + (end - start) * len(group) / total
+        cues.append((t, nxt, group))
+        t = nxt
+    return cues

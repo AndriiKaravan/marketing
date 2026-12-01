@@ -140,6 +140,31 @@ class RenderTest(unittest.TestCase):
         self.assertIn('Google Play', page)
         self.assertIn('App Store', page)
 
+    def test_product_palette_should_tint_the_background(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            warm = cards.quote_card('Тест', Path(tmp) / 'd.png', (1080, 1920), palette='duval')
+            cool = cards.quote_card('Тест', Path(tmp) / 'k.png', (1080, 1920))
+            with Image.open(warm) as a, Image.open(cool) as b:
+                r1, _, b1 = a.convert('RGB').getpixel((20, 960))
+                r2, _, b2 = b.convert('RGB').getpixel((20, 960))
+        self.assertGreater(r1 - b1, 10)
+        self.assertGreaterEqual(b2, r2)
+
+    def test_cards_json_palette_should_reach_phone_slides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = _make_screenshot(Path(tmp) / 'shot.png', (1080, 2340))
+            spec = Path(tmp) / 'cards.json'
+            spec.write_text('[{"kind": "phone", "screenshot": "shot.png", "headline": "Тест", '
+                            '"palette": "duval", "out": "o.png"}]', encoding='utf-8')
+            out = cards.render_spec(spec)[0]
+            with Image.open(out) as im:
+                r, _, b = im.convert('RGB').getpixel((10, 700))
+        self.assertGreater(r - b, 10)
+
+    def test_every_product_should_have_a_palette(self):
+        for product in ('karavan', 'duval', 'medvibe', 'commandvibe'):
+            self.assertEqual(set(cards.PALETTES[product]), {'background', 'blobs', 'accent'})
+
     def test_html_should_escape_user_text(self):
         html = cards.quote_html('<script>x</script>', 'Karavan Studio', (1080, 1080))
         self.assertNotIn('<script>x', html)

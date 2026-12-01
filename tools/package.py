@@ -143,6 +143,21 @@ def validate(post: Post) -> list[str]:
     return errors
 
 
+_AI_TELLS = (
+    (re.compile(r'\s—\s'), 'тире «—» між словами (у постах читається як ШІ; кома, крапка або двокрапка)'),
+    (re.compile(r'\bне\b[^.!?\n]{1,60},\s*а\b|\bnot\b[^.!?\n]{1,60},\s*(?:it|but)\b', re.I),
+     'контраст «не X, а Y» — скажіть прямо, що це'),
+    (re.compile(r'(Що думаєте|А ви|Thoughts|What do you think)\??\s*$', re.I | re.M),
+     'питання-приманка в кінці'),
+    (re.compile(r'^\s*[\u2705\u2714\u27a1\U0001F449\U0001F525\u2b50]', re.M), 'емодзі замість маркерів списку'),
+)
+
+
+def ai_tells(text: str) -> list[str]:
+    """Phrasing that makes a post read as machine-written; advisory, not a validation error."""
+    return [message for pattern, message in _AI_TELLS if pattern.search(text)]
+
+
 def youtube_upload_sheet(post: Post) -> str:
     """Markdown the owner copies from when uploading a Short by hand in YouTube Studio."""
     video = post.meta.get('youtube_video')
@@ -170,7 +185,11 @@ if __name__ == '__main__':
     if '--approve-line' in sys.argv:
         print(approval_line(load_post(Path(sys.argv[1])), datetime.now().strftime('%Y-%m-%d')))
         sys.exit(0)
-    problems = validate(load_post(Path(sys.argv[1])))
+    post = load_post(Path(sys.argv[1]))
+    for key, body in post.texts.items():
+        for tell in ai_tells(body):
+            print(f'warning {key}: {tell}')
+    problems = validate(post)
     for problem in problems:
         print(problem)
     print('OK' if not problems else f'{len(problems)} problem(s)')

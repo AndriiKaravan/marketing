@@ -24,6 +24,13 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 BACKGROUND = '#F4F6FA'
 BLOBS = ('#F6B8D4', '#B7DDF5', '#FBD98B')
 ACCENT = '#4B39C9'
+# Same studio layout everywhere; colours follow the product so each app is recognisable (owner, 01.12).
+PALETTES = {
+    'karavan': {'background': BACKGROUND, 'blobs': BLOBS, 'accent': ACCENT},
+    'commandvibe': {'background': BACKGROUND, 'blobs': BLOBS, 'accent': ACCENT},
+    'duval': {'background': '#FBF6EC', 'blobs': ('#F6C77D', '#F3DFB0', '#E8B25A'), 'accent': '#D9822B'},
+    'medvibe': {'background': '#EEF8F6', 'blobs': ('#9FE3D6', '#C8EEE6', '#7FD1C4'), 'accent': '#2FA89A'},
+}
 TEXT = '#131B2E'
 TEXT_SECONDARY = '#475169'
 FONT = "-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
@@ -69,12 +76,13 @@ def screen_box(shot_size: tuple[int, int], max_w: int, max_h: int) -> tuple[int,
     return round(w * scale), round(h * scale)
 
 
-def _page(body: str, size: tuple[int, int], extra_css: str = '') -> str:
+def _page(body: str, size: tuple[int, int], extra_css: str = '', palette: str = 'karavan') -> str:
     w, h = size
-    b1, b2, b3 = BLOBS
+    colours = PALETTES[palette]
+    b1, b2, b3 = colours['blobs']
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{{margin:0;width:{w}px;height:{h}px;overflow:hidden}}
-body{{background:{BACKGROUND};font-family:{FONT};color:{TEXT};position:relative}}
+body{{background:{colours['background']};font-family:{FONT};color:{TEXT};position:relative}}
 .blob{{position:absolute;border-radius:50%;filter:blur(90px);opacity:.85}}
 .b1{{background:{b1};width:{w*0.7:.0f}px;height:{w*0.7:.0f}px;left:-{w*0.2:.0f}px;top:-{w*0.15:.0f}px}}
 .b2{{background:{b2};width:{w*0.75:.0f}px;height:{w*0.75:.0f}px;right:-{w*0.25:.0f}px;top:{h*0.3:.0f}px}}
@@ -108,7 +116,7 @@ _BRAND_CSS = (f'.cvmark{{display:inline-flex;align-items:center;justify-content:
               f'height:48px;border-radius:12px;background:{TEXT}}}')
 
 
-def quote_html(text: str, byline: str, size: tuple[int, int]) -> str:
+def quote_html(text: str, byline: str, size: tuple[int, int], palette: str = 'karavan') -> str:
     w, h = size
     pad = round(w * 0.08)
     font = fit_font_size(text, round(h * 0.12), round(h * 0.06), w - pad * 4, 4)
@@ -121,11 +129,11 @@ justify-content:space-between;box-sizing:border-box}}
 .quote{{font-size:{font}px;font-weight:800;line-height:1.15;letter-spacing:-0.5px;text-wrap:balance}}
 .foot{{display:flex;justify-content:space-between;align-items:center}}
 .by{{color:{TEXT_SECONDARY};font-size:24px}}"""
-    return _page(body, size, css)
+    return _page(body, size, css, palette)
 
 
 def end_card_html(name: str, icon: Path, size: tuple[int, int],
-                  stores: str = 'Google Play · App Store') -> str:
+                  stores: str = 'Google Play · App Store', palette: str = 'karavan') -> str:
     """Closing frame of a Short: the real app icon helps people find the app in the store."""
     w, h = size
     pad = round(w * 0.08)
@@ -143,11 +151,12 @@ box-shadow:0 {round(w * 0.02)}px {round(w * 0.06)}px rgba(19,27,46,.22)}}
 .name{{font-size:{font}px;font-weight:800;letter-spacing:-0.5px;text-align:center}}
 .stores{{font-size:{round(w * 0.04)}px;color:{TEXT_SECONDARY}}}
 .foot{{display:flex;justify-content:center}}"""
-    return _page(body, size, css)
+    return _page(body, size, css, palette)
 
 
-def end_card(name: str, icon: Path, out: Path, size: tuple[int, int] = (1080, 1920)) -> Path:
-    return render_html(end_card_html(name, icon, size), out, size)
+def end_card(name: str, icon: Path, out: Path, size: tuple[int, int] = (1080, 1920),
+             palette: str = 'karavan') -> Path:
+    return render_html(end_card_html(name, icon, size, palette=palette), out, size)
 
 
 def _is_tablet(shot_size: tuple[int, int]) -> bool:
@@ -173,7 +182,7 @@ def _keep_hyphenated_words(text: str) -> str:
 
 
 def phone_html(shot: Path, headline: str, size: tuple[int, int], product: str | None,
-               brand: str = 'karavan') -> str:
+               brand: str = 'karavan', palette: str = 'karavan') -> str:
     w, h = size
     k = w / 1080  # every length below is designed at 1080 px wide and scaled
     with Image.open(shot) as im:
@@ -196,7 +205,7 @@ padding:{bezel}px;background:#131B2E;border-radius:{outer}px;
 box-shadow:0 4px 10px rgba(19,27,46,.15),0 {round(40*k)}px {round(90*k)}px rgba(19,27,46,.28)}}
 .phone img{{width:{sw}px;height:{sh}px;border-radius:{inner}px;display:block;object-fit:contain;background:#fff}}
 .logo{{position:absolute;right:{round(50*k)}px;bottom:{round(36*k)}px;transform:scale({0.8*k:.3f});transform-origin:right bottom}}"""
-    return _page(body, size, css)
+    return _page(body, size, css, palette)
 
 
 def feature_graphic_html(tagline: str, shot: Path, brand: str = 'commandvibe') -> str:
@@ -271,13 +280,13 @@ def render_html(page: str, out: Path, size: tuple[int, int], transparent: bool =
 
 
 def phone_slide(shot: Path, headline: str, out: Path, size: tuple[int, int] = (1080, 1350),
-                product: str | None = None, brand: str = 'karavan') -> Path:
-    return render_html(phone_html(Path(shot), headline, size, product, brand), out, size)
+                product: str | None = None, brand: str = 'karavan', palette: str = 'karavan') -> Path:
+    return render_html(phone_html(Path(shot), headline, size, product, brand, palette), out, size)
 
 
 def quote_card(text: str, out: Path, size: tuple[int, int] = (1080, 1080),
-               byline: str = '') -> Path:
-    return render_html(quote_html(text, byline, size), out, size)
+               byline: str = '', palette: str = 'karavan') -> Path:
+    return render_html(quote_html(text, byline, size, palette), out, size)
 
 
 def before_after(before: str, after: str, title: str, out: Path,
@@ -297,12 +306,14 @@ def render_spec(spec_path: Path) -> list[Path]:
         kind = slide['kind']
         if kind == 'phone':
             outputs.append(phone_slide((base / slide['screenshot']), slide['headline'], out, size,
-                                       slide.get('product'), slide.get('brand', 'karavan')))
+                                       slide.get('product'), slide.get('brand', 'karavan'),
+                                       slide.get('palette', 'karavan')))
         elif kind == 'feature':
             outputs.append(feature_graphic(slide['tagline'], base / slide['screenshot'], out,
                                            slide.get('brand', 'commandvibe')))
         elif kind == 'quote':
-            outputs.append(quote_card(slide['text'], out, size, slide.get('byline', '')))
+            outputs.append(quote_card(slide['text'], out, size, slide.get('byline', ''),
+                                      slide.get('palette', 'karavan')))
         elif kind == 'before_after':
             outputs.append(before_after(slide['before'], slide['after'], slide['title'], out, size,
                                         tuple(slide.get('labels', ('До', 'Після')))))
