@@ -1,7 +1,7 @@
 """YouTube Shorts upload (Data API v3).
 
-Uploads are private; the owner opens each video to the public in YouTube Studio
-(checked 01.12: an API upload from the unaudited project could be made public).
+Uploads go out public (owner, 01.12: YouTube API Services confirmed public uploads need no audit);
+the owner's approved line on the package is the gate.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def access_token(transport, client_json: str, refresh_token: str) -> str:
 def upload(transport, token: str, video: Path, title: str, description: str) -> str:
     meta = {
         'snippet': {'title': title[:100], 'description': description, 'categoryId': '28'},
-        'status': {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False},
+        'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False},
     }
     session = transport.request('POST', UPLOAD_URL, json=meta, headers={
         'Authorization': f'Bearer {token}', 'X-Upload-Content-Type': 'video/mp4'})

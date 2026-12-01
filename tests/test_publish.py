@@ -314,15 +314,15 @@ class MetaPublishTest(unittest.TestCase):
 
 
 class YouTubePublishTest(unittest.TestCase):
-    def test_approved_publish_should_upload_private_for_owner_to_open(self):
-        # The owner flips the video to public in Studio; the tool never publishes it publicly itself.
+    def test_approved_publish_should_upload_public(self):
+        # Owner, 01.12: Shorts go out public; the approval gate is the only check.
         with tempfile.TemporaryDirectory() as tmp:
             code, out, transport, _ = run_cli(
                 [str(make_post(tmp, approved=True)), '--network', 'youtube',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
         meta = [c for c in transport.calls if 'uploadType=resumable' in c['url']][0]
-        self.assertEqual(meta['json']['status']['privacyStatus'], 'private')
+        self.assertEqual(meta['json']['status']['privacyStatus'], 'public')
         self.assertEqual(meta['json']['snippet']['title'], 'Grain Calculator in 10 seconds')
         self.assertIn('VIDEO1', out)
 
