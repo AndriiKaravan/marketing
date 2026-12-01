@@ -3,13 +3,13 @@ id: 2026-12-01-duval-ministock
 date: 2026-12-01
 product: duval
 source: mainprojectmanagement/marketing/drafts/2026-11-27-duval-1-1-1-product.md
-facts-checked: 2026-11-30 — 1.1.1+30 у App Store і Google Play з 27.11; 1.1.2+31 на перевірці (лише виправлення), тож номер версії в тексті не згадуємо
+facts-checked: 2026-12-01 — 1.1.2 у всіх сторах (за хабом); номер версії в тексті не згадується, усі описані функції є в 1.1.2
 linkedin_en_images: [images/en_01.png, images/en_02.png, images/en_03.png, images/en_04.png, images/en_05.png]
 linkedin_ua_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png, images/ua_05.png]
 facebook_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png, images/ua_05.png]
 instagram_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png, images/ua_05.png]
-schedule: linkedin_en 2026-12-01 10:00; linkedin_ua 2026-12-02 10:00 (рішення хаба 30.11; Facebook/Instagram — після бакета й токенів Meta)
-approved:
+schedule: linkedin_en, facebook, instagram 2026-12-01 одразу після «так»; linkedin_ua 2026-12-02 10:00 (хаб 01.12)
+approved: 2026-12-01 owner via hub 2026-12-01-duval-ministock sha:03343eef3b12
 ---
 
 ## LinkedIn EN
