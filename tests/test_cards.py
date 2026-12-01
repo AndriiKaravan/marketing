@@ -165,6 +165,22 @@ class RenderTest(unittest.TestCase):
         for product in ('karavan', 'duval', 'medvibe', 'commandvibe'):
             self.assertEqual(set(cards.PALETTES[product]), {'background', 'blobs', 'accent'})
 
+    def test_og_card_should_be_1200_by_630_with_icon_on_the_right(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            icon = Path(tmp) / 'icon.png'
+            Image.new('RGB', (1024, 1024), (230, 40, 40)).save(icon)
+            out = cards.og_card('Grain Calculator', 'Залікова вага за формулою Дюваля',
+                                Path(tmp) / 'og.png', icon=icon, palette='duval')
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (1200, 630))
+                r, g, _ = im.convert('RGB').getpixel((930, 315))
+        self.assertGreater(r, 180)
+        self.assertLess(g, 90)
+
+    def test_og_card_without_icon_should_use_studio_mark(self):
+        page = cards.og_card_html('Karavan Studio', 'Застосунки для всіх платформ', None)
+        self.assertIn(cards.LOGO.as_uri(), page)
+
     def test_html_should_escape_user_text(self):
         html = cards.quote_html('<script>x</script>', 'Karavan Studio', (1080, 1080))
         self.assertNotIn('<script>x', html)

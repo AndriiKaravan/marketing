@@ -159,6 +159,30 @@ def end_card(name: str, icon: Path, out: Path, size: tuple[int, int] = (1080, 19
     return render_html(end_card_html(name, icon, size, palette=palette), out, size)
 
 
+def og_card_html(title: str, subtitle: str, icon: Path | None, palette: str = 'karavan') -> str:
+    """Link preview 1200x630 for LinkedIn/Facebook/Telegram: headline left, app icon right."""
+    w, h = 1200, 630
+    mark = Path(icon).resolve().as_uri() if icon else LOGO.as_uri()
+    font = fit_font_size(title, 84, 52, 640, 2)
+    body = f"""<div class="glass card"><div class="text">
+<div class="title">{html.escape(title)}</div><div class="sub">{html.escape(subtitle)}</div>
+<div class="foot">{_brand()}</div></div><img class="mark" src="{mark}"></div>"""
+    css = f""".card{{position:absolute;inset:40px;padding:56px;display:flex;align-items:center;
+justify-content:space-between;box-sizing:border-box;gap:48px}}
+.text{{display:flex;flex-direction:column;gap:22px;max-width:640px}}
+.title{{font-size:{font}px;font-weight:800;line-height:1.08;letter-spacing:-0.5px}}
+.sub{{font-size:34px;line-height:1.25;color:{TEXT_SECONDARY}}}
+.foot{{margin-top:12px}}
+.mark{{width:300px;height:300px;border-radius:22%;object-fit:cover;flex-shrink:0;
+box-shadow:0 12px 36px rgba(19,27,46,.22)}}"""
+    return _page(body, (w, h), css, palette)
+
+
+def og_card(title: str, subtitle: str, out: Path, icon: Path | None = None,
+            palette: str = 'karavan') -> Path:
+    return render_html(og_card_html(title, subtitle, icon, palette), out, (1200, 630))
+
+
 def _is_tablet(shot_size: tuple[int, int]) -> bool:
     return shot_size[0] / shot_size[1] > 0.6
 
