@@ -3,3 +3,17 @@ __pycache__/
 *.pyc
 .DS_Store
 content/*/video/raw/
+# secrets never live in the repo: tokens are only in Secret Manager ks-hub-reports
+.env
+.env.*
+*client_secret*.json
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+.claude/settings.local.json
+# raw recordings and large media
+video/raw/
+*.mov
+*.mkv
+*.wav
