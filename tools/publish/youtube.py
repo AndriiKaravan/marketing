@@ -1,7 +1,7 @@
 """YouTube Shorts upload (Data API v3).
 
-Until the API audit passes, every API upload is locked private and cannot be made public later
-(YouTube help 7300965), so publishing is refused and the owner uploads by hand from upload.md.
+Uploads are private; the owner opens each video to the public in YouTube Studio
+(checked 01.12: an API upload from the unaudited project could be made public).
 """
 from __future__ import annotations
 
@@ -10,8 +10,6 @@ from pathlib import Path
 
 REFRESH_SECRET = 'youtube-refresh-token'
 CLIENT_SECRET = 'youtube-oauth-client'  # the AdMob OAuth client JSON, stored in Secret Manager
-# Flip only after Google confirms the audit for project ks-hub-reports.
-AUDIT_PASSED = False
 TOKEN_URL = 'https://oauth2.googleapis.com/token'
 UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status'
 
