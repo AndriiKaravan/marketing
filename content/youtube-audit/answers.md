@@ -10,6 +10,37 @@
 2. **Відео-демо.** Форма зазвичай просить показати OAuth-потік і використання API (див. розділ «Що прикласти»).
 3. **Скоупи.** Ми просимо не лише `youtube.upload`, а й `youtube.readonly`. Другий потрібен тільки для одного запиту `channels.list?mine=true`: setup так перевіряє, що вхід зроблено саме в канал Karavan Studio. Про нього треба написати чесно, бо рев'юер бачить усі скоупи на екрані згоди.
 
+## Розділи 1–3 справжньої форми (за скрінами власника 01.12)
+
+- **Section 1 — Request Type:** `Complete a compliance audit to request for additional quota`. Другий варіант — лише для повторного аудиту на вимогу Google. У полі про квоту пізніше: no additional quota needed.
+- **Section 2 — Are you applying:** `As an individual user`, якщо Karavan Studio не зареєстрована (ФОП чи компанія). Якщо ФОП є — `As an organization` і дані ФОП. Рев'юер звіряє ці дані.
+- **Section 3:**
+  - *Describe your organization's work as it relates to YouTube* — текст нижче.
+  - *Target audience* — лише `Internal Users`.
+  - *Monetization* — `Other (please specify)`: `Not monetized. Internal tool that uploads only our own videos to our own channel; no users are charged and no ads are shown.`
+  - *Google Partner Manager* — `No, I do not have a Google representative`.
+  - *How did you first learn about the YouTube Data API* — `Google Developers documentation` (або найближчий пункт списку).
+  - *Content Owner ID(s), Google Ads Customer ID(s)* — порожньо: Content Manager і рекламних кабінетів для інших немає.
+
+```
+Karavan Studio is a small independent software studio that builds mobile and
+web apps (for example Grain Calculator for grain logistics, MedVibe, CommandVibe).
+On YouTube we run one channel, Karavan Studio (@KaravanStudioDev,
+UCbKvTSXV5owWKFo9v-mtZ1A), where we publish short videos (Shorts, up to 60
+seconds) that show what our own apps do: screen recordings with captions and a
+voice-over.
+
+Our API client is an internal command-line tool, used only by the channel
+owner. Its only job is to upload a finished video of ours, with its title and
+description, to our own channel with videos.insert, after the owner has
+reviewed and approved that video by hand. About 2-3 uploads per week. It has no
+other users, is not distributed, does not read or display any YouTube data,
+and never accesses other channels or other users' data. The value for our
+viewers is short, practical demos of apps they can use; the value of the tool
+for us is publishing the same approved post package to all our channels
+without manual copying mistakes.
+```
+
 ## Поля
 
 | Поле | Відповідь |
