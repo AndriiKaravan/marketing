@@ -79,3 +79,56 @@ def cut(src: Path, out: Path, cues: list[tuple[float, float, str]], voice: Path 
                '-b:a', '160k', '-movflags', '+faststart', str(out)]
         subprocess.run(cmd, check=True, capture_output=True)
     return Path(out)
+
+
+def _vertical(extra: str = '') -> str:
+    return (f'{extra}scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,'
+            f'pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=0xF4F6FA,setsar=1,fps=30')
+
+
+def _encode(args: list[str], out: Path) -> Path:
+    # Parts must share colour tags: a change at a join re-inits filters and drops still captions.
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *args, '-an', '-c:v', 'libx264',
+                    '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709',
+                    '-color_primaries', 'bt709', '-color_trc', 'bt709',
+                    '-preset', 'medium', '-crf', '18', str(out)],
+                   check=True, capture_output=True)
+    return Path(out)
+
+
+def clip(src: Path, out: Path, start: float, length: float, duration: float,
+         crop_top: int = 0) -> Path:
+    """[length] seconds of [src] from [start], retimed to last [duration]; status bar cropped."""
+    crop = f'crop=iw:ih-{crop_top}:0:{crop_top},' if crop_top else ''
+    return _encode(['-ss', str(start), '-t', str(length), '-i', str(src), '-vf',
+                    _vertical(f'setpts={duration / length:.5f}*PTS,{crop}'), '-t', str(duration)],
+                   out)
+
+
+def still(image: Path, out: Path, duration: float) -> Path:
+    return _encode(['-loop', '1', '-t', str(duration), '-i', str(image), '-vf', _vertical()], out)
+
+
+def concat(parts: list[Path], out: Path) -> Path:
+    with tempfile.TemporaryDirectory() as tmp:
+        listing = Path(tmp) / 'parts.txt'
+        listing.write_text(''.join(f"file '{Path(p).resolve()}'\n" for p in parts))
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i',
+                        str(listing), '-c', 'copy', str(out)], check=True, capture_output=True)
+    return Path(out)
+
+
+def place_voice(voice: Path, marks: list[float], starts: list[float], out: Path) -> Path:
+    """Cuts [voice] at sentence [marks] and moves each sentence to its timeline [starts]."""
+    graph, labels = [], []
+    for i, mark in enumerate(marks):
+        end = f':end={marks[i + 1]}' if i + 1 < len(marks) else ''
+        delay = round(starts[i] * 1000)
+        graph.append(f'[0:a]atrim=start={mark}{end},asetpts=PTS-STARTPTS,'
+                     f'adelay={delay}|{delay}[s{i}]')
+        labels.append(f'[s{i}]')
+    graph.append(f'{"".join(labels)}amix=inputs={len(marks)}:duration=longest:normalize=0[a]')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(voice), '-filter_complex',
+                    ';'.join(graph), '-map', '[a]', '-c:a', 'aac', '-b:a', '160k', str(out)],
+                   check=True, capture_output=True)
+    return Path(out)

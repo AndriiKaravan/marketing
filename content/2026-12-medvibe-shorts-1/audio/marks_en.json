@@ -1,0 +1,31 @@
+{
+ "sentences": [
+  "Does Mom forget her medicine?",
+  "Add the medicine and the time in MedVibe.",
+  "The reminder arrives right on time.",
+  "One tap marks the dose, and you see it on your own phone.",
+  "MedVibe — on Google Play and the App Store."
+ ],
+ "marks": [
+  [
+   "s0",
+   0.014999999664723873
+  ],
+  [
+   "s1",
+   1.788124918937683
+  ],
+  [
+   "s2",
+   4.166082859039307
+  ],
+  [
+   "s3",
+   6.366333484649658
+  ],
+  [
+   "s4",
+   10.085875511169434
+  ]
+ ]
+}

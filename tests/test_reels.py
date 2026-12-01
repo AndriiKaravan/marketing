@@ -104,5 +104,65 @@ class CutTest(unittest.TestCase):
             reels.cut(Path('x.mp4'), Path('y.mp4'), cues=[], max_s=61)
 
 
+
+def duration(path: Path) -> float:
+    return float(probe(path)['format']['duration'])
+
+
+class JoinedCaptionTest(unittest.TestCase):
+    def test_caption_should_survive_the_join_between_still_and_clip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            card = Path(tmp) / 'card.png'
+            Image.new('RGB', (1080, 1920), 'white').save(card)
+            # Phone recordings carry bt709/tv colour tags; the still card does not.
+            raw = Path(tmp) / 'raw.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
+                            'testsrc=size=1080x2340:rate=30:duration=4', '-pix_fmt', 'yuv420p',
+                            '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries',
+                            'bt709', '-color_trc', 'bt709', str(raw)], check=True)
+            joined = reels.concat([reels.still(card, Path(tmp) / 'a.mp4', 2),
+                                   reels.clip(raw, Path(tmp) / 'b.mp4', 0, 3, 3)],
+                                  Path(tmp) / 'ab.mp4')
+            out = reels.cut(joined, Path(tmp) / 'o.mp4', [(1.0, 4.5, 'Caption')], max_s=5)
+            frame = Path(tmp) / 'f.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '3.5', '-i', str(out),
+                            '-frames:v', '1', str(frame)], check=True)
+            with Image.open(frame) as im:
+                # x=80 is light padding unless the dark caption box covers it; 3.5 s is after the join.
+                self.assertLess(im.convert("L").getpixel((80, 1382)), 150)
+
+
+class TimelineTest(unittest.TestCase):
+    def test_clip_should_be_vertical_cropped_and_retimed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = synth_video(Path(tmp) / 'raw.mp4', 10, '1080x2340')
+            out = reels.clip(src, Path(tmp) / 'c.mp4', start=2, length=6, duration=3, crop_top=80)
+            video = probe(out)['streams'][0]
+            self.assertEqual((video['width'], video['height']), (1080, 1920))
+            self.assertAlmostEqual(duration(out), 3, delta=0.15)
+
+    def test_still_should_last_given_seconds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / 'card.png'
+            Image.new('RGB', (1080, 1920), 'white').save(image)
+            self.assertAlmostEqual(duration(reels.still(image, Path(tmp) / 's.mp4', 2.5)), 2.5,
+                                   delta=0.15)
+
+    def test_concat_should_join_parts_in_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / 'card.png'
+            Image.new('RGB', (1080, 1920), 'white').save(image)
+            parts = [reels.still(image, Path(tmp) / f's{i}.mp4', 1.5) for i in range(3)]
+            self.assertAlmostEqual(duration(reels.concat(parts, Path(tmp) / 'all.mp4')), 4.5,
+                                   delta=0.2)
+
+    def test_placed_voice_should_start_each_sentence_at_its_slot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            voice = synth_audio(Path(tmp) / 'v.mp3', 4)
+            out = reels.place_voice(voice, [0.0, 2.0], [0.5, 6.0], Path(tmp) / 'placed.m4a')
+            # The second sentence (2 s long) now starts at 6 s, so the track ends near 8 s.
+            self.assertAlmostEqual(duration(out), 8, delta=0.2)
+
+
 if __name__ == '__main__':
     unittest.main()
