@@ -1,0 +1,31 @@
+{
+ "sentences": [
+  "Still working out net grain weight by hand?",
+  "Enter the weight, moisture and dockage.",
+  "Grain Calculator does the Duval formula instantly.",
+  "It works offline, right at the grain yard.",
+  "Grain Calculator — on Google Play and the App Store."
+ ],
+ "marks": [
+  [
+   "s0",
+   0.014999999664723873
+  ],
+  [
+   "s1",
+   2.518000364303589
+  ],
+  [
+   "s2",
+   4.988417148590088
+  ],
+  [
+   "s3",
+   8.205876350402832
+  ],
+  [
+   "s4",
+   10.927000999450684
+  ]
+ ]
+}

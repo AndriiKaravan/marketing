@@ -24,6 +24,10 @@ class FitFontSizeTest(unittest.TestCase):
         self.assertLess(size, 96)
         self.assertGreaterEqual(size, 48)
 
+    def test_long_word_should_shrink_until_it_fits_one_line(self):
+        size = cards.fit_font_size('Grain Calculator', 230, 115, 734, 4)
+        self.assertLessEqual(len('Calculator') * size * cards._CHAR_WIDTH, 734)
+
     def test_impossible_text_should_return_min(self):
         self.assertEqual(cards.fit_font_size('слово ' * 200, 96, 48, 900, 2), 48)
 

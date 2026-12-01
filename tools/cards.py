@@ -43,9 +43,13 @@ def fit_font_size(text: str, max_px: int, min_px: int, box_w: int, lines: int) -
 
 def _wrapped_lines(text: str, px: int, box_w: int) -> int:
     chars_per_line = max(1, int(box_w / (px * _CHAR_WIDTH)))
+    lines_overflow = 10 ** 6
     count, current = 1, 0
     for word in text.split():
         length = len(word)
+        if length > chars_per_line:
+            # A word wider than the box would overflow, so this size must not fit.
+            return lines_overflow
         if current == 0:
             current = length
         elif current + 1 + length <= chars_per_line:
