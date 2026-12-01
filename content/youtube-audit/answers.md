@@ -49,6 +49,10 @@ without manual copying mistakes.
   - *Privacy Policy URL:* `https://karavanstudio.dev/en/site-privacy.html`. Подавати після того, як sitelanding додасть розділ про YouTube.
   - *Terms of Service URL:* порожньо.
   - *Publicly accessible:* No.
+  - *Demo Account Username/Password, Login URL:* порожньо. Демо-акаунта немає: це внутрішній інструмент командного рядка без входу.
+  - *Special Instructions for Access:* `Internal command-line tool with no login or web UI, so there is no demo account. An end-to-end screencast link and the complete upload script are provided in Section 6 (Other Supporting Materials).`
+  - *Acknowledgment Required:* відмітити (обов'язковий).
+  - **Увага:** форма прямо каже, що для внутрішнього інструмента без демо-акаунта в Section 6 *обов'язкове* посилання на наскрізний скринкаст. Тому в *Other Supporting Materials* іде один PDF з посиланням на скринкаст (unlisted-відео) і повним кодом.
 - **Section 5:** *How many project numbers:* `1` → `304660520525` (ks-hub-reports). Якщо питають квоту — стандартної 10 000 на день досить.
 - **Section 6** (кожне поле — один файл до 10 МБ; перегенерувати: `python3 content/youtube-audit/evidence.py`):
   - *Architecture Diagram* → `content/youtube-audit/architecture-diagram.png`;
