@@ -16,9 +16,15 @@ PROJECT = 'ks-hub-reports'
 VOICES = {'uk': ('uk-UA', 'uk-UA-Standard-A'), 'en': ('en-US', 'en-US-Neural2-F')}
 
 
-def build_ssml(sentences: list[str]) -> str:
-    body = ''.join(f'<mark name="s{i}"/>{html.escape(s, quote=False)} '
-                   for i, s in enumerate(sentences))
+def build_ssml(sentences: list[str], aliases: dict[str, str] | None = None) -> str:
+    """SSML with a mark per sentence; [aliases] fix how a word is read (MedVibe → «Медвайб»)."""
+    def speak(text: str) -> str:
+        text = html.escape(text, quote=False)
+        for word, alias in (aliases or {}).items():
+            text = text.replace(html.escape(word, quote=False),
+                                f'<sub alias="{html.escape(alias)}">{html.escape(word, quote=False)}</sub>')
+        return text
+    body = ''.join(f'<mark name="s{i}"/>{speak(s)} ' for i, s in enumerate(sentences))
     return f'<speak>{body}</speak>'
 
 
@@ -49,12 +55,13 @@ def _access_token(runner=subprocess.run) -> str:
 
 
 def synthesize(transport, sentences: list[str], lang: str, out: Path,
-               token: str | None = None) -> list[tuple[str, float]]:
+               token: str | None = None, aliases: dict[str, str] | None = None
+               ) -> list[tuple[str, float]]:
     """Writes an MP3 to [out]; returns sentence marks with their start seconds."""
     language, voice = VOICES[lang]
     body = transport.request('POST', ENDPOINT, headers={
         'Authorization': f'Bearer {token or _access_token()}', 'x-goog-user-project': PROJECT},
-        json={'input': {'ssml': build_ssml(sentences)},
+        json={'input': {'ssml': build_ssml(sentences, aliases)},
               'voice': {'languageCode': language, 'name': voice},
               'audioConfig': {'audioEncoding': 'MP3', 'speakingRate': 1.05},
               'enableTimePointing': ['SSML_MARK']}).body

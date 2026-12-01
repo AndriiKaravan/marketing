@@ -10,7 +10,7 @@ description: Use whenever a short vertical video for Instagram Reels, YouTube Sh
 ## Кроки
 1. **Вхід:** запис екрана від власника → `content/<id>/video/raw/` (не комітиться). Сценарій розбий на речення — одне речення = один субтитр.
 2. **Голос** (`tools/tts.py`):
-   - фінальний — `tts.synthesize(UrllibTransport(), sentences, 'uk'|'en', out)` → MP3 + мітки речень; `tts.cues_from_timepoints(...)` дає точний таймінг субтитрів. Це платні запити Cloud TTS у `ks-hub-reports` (копійки, але не ганяй у циклі).
+   - фінальний — `tts.synthesize(UrllibTransport(), sentences, 'uk'|'en', out, aliases={'MedVibe': 'Медвайб'})` (aliases — як читати назви в UA: субтитри лишаються латиницею) → MP3 + мітки речень; `tts.cues_from_timepoints(...)` дає точний таймінг субтитрів. Це платні запити Cloud TTS у `ks-hub-reports` (копійки, але не ганяй у циклі).
    - чернетка для показу — `tts.draft_voice(sentences, out)` (`say -v Lesya`) + `tts.estimate_cues`. У публікацію чернеткий голос не йде.
    - UA і EN — окремі файли й окремі ролики.
 3. **Музика:** лише з вільною ліцензією (YouTube Audio Library, Pixabay Music); запиши джерело й ліцензію в `post.md`. Гучність −20 dB під голосом.

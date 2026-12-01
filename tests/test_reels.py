@@ -37,6 +37,10 @@ class SsmlTest(unittest.TestCase):
         self.assertEqual(ssml, '<speak><mark name="s0"/>Мама забула ліки? '
                                '<mark name="s1"/>A &amp; B &lt;ok&gt; </speak>')
 
+    def test_alias_should_change_pronunciation_but_keep_the_written_word(self):
+        ssml = tts.build_ssml(['Додайте ліки в MedVibe.'], aliases={'MedVibe': 'Медвайб'})
+        self.assertIn('<sub alias="Медвайб">MedVibe</sub>', ssml)
+
 
 class CuesTest(unittest.TestCase):
     def test_cues_should_run_from_mark_to_next_mark_and_last_to_end(self):

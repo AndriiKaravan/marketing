@@ -57,5 +57,5 @@ def build(lang: str) -> Path:
 
 
 if __name__ == '__main__':
-    for language in ('uk', 'en'):
+    for language in sys.argv[1:] or ('uk', 'en'):
         print(build(language))

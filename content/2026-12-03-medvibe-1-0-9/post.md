@@ -9,7 +9,8 @@ linkedin_en_images: [images/en_01.png, images/en_02.png, images/en_03.png]
 linkedin_ua_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
 facebook_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
 instagram_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
-approved:
+schedule: linkedin_en, facebook, instagram 2026-12-03 10:00; linkedin_ua 2026-12-04 10:00 (як duval; хаб нагадує)
+approved: 2026-12-01 owner via hub 2026-12-03-medvibe-1-0-9 sha:d2b3e2b5440d
 ---
 
 ## LinkedIn EN
