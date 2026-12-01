@@ -1,21 +1,56 @@
 ---
 name: reels-cut
-description: Use whenever a short vertical video for Instagram Reels, YouTube Shorts or Facebook is needed from the owner's screen recording or a script — "зроби рілс", "шортс", "ролик з запису екрана", "озвуч сценарій", files dropped into video/. Produces 1080×1920 ≤60 s MP4 with burned-in UA/EN captions, Cloud TTS voice-over and quiet free-licence music, plus a cover.
+description: Use whenever a short vertical video for Instagram Reels, YouTube Shorts or Facebook is needed from screen recordings of our apps or a script — "зроби рілс", "шортс", "ролик", "озвуч сценарій", raw clips dropped into content/<id>/raw/. Covers the script, hooks, voice-over, captions, product colours, the end card and the post package.
 ---
 
-# Reels / Shorts
+# Shorts / Reels
 
-Люди дивляться без звуку, тому субтитри вшиті й великі; перший кадр — проблема («Мама забула ліки?»), не логотип. Сценарії — `mainprojectmanagement/marketing/drafts/*-shorts.md`.
+Ролик 15–30 с з запису екрана нашого застосунку: голос Cloud TTS, вшиті субтитри, тиха музика, кінцевий кадр з іконкою. Більшість дивиться **без звуку** і вирішує за 1–3 с, гортати далі чи ні.
 
-## Кроки
-1. **Вхід:** запис екрана від власника → `content/<id>/video/raw/` (не комітиться). Сценарій розбий на речення — одне речення = один субтитр.
-2. **Голос** (`tools/tts.py`):
-   - фінальний — `tts.synthesize(UrllibTransport(), sentences, 'uk'|'en', out, aliases={'MedVibe': 'Медвайб'})` (aliases — як читати назви в UA: субтитри лишаються латиницею) → MP3 + мітки речень; `tts.cues_from_timepoints(...)` дає точний таймінг субтитрів. Це платні запити Cloud TTS у `ks-hub-reports` (копійки, але не ганяй у циклі).
-   - чернетка для показу — `tts.draft_voice(sentences, out)` (`say -v Lesya`) + `tts.estimate_cues`. У публікацію чернеткий голос не йде.
-   - UA і EN — окремі файли й окремі ролики.
-3. **Музика:** лише з вільною ліцензією (YouTube Audio Library, Pixabay Music); запиши джерело й ліцензію в `post.md`. Гучність −20 dB під голосом.
-4. **Монтаж:** `reels.cut(src, out, cues, voice=..., music=..., max_s=30)` → 1080×1920, ≤ 60 с (Reels краще 15–30 с). Субтитри — PNG-оверлеї (у локальному ffmpeg немає libass).
-5. **Кінцевий кадр (правило власника 01.12):** завжди з іконкою застосунку — `cards.end_card('Grain Calculator', Path('assets/app-icons/duval.png'), out)`: велика іконка, назва, «Google Play · App Store». Іконку люди запам'ятовують і шукають у сторі. Іконки — `assets/app-icons/<product>.png` (1024, з репо продукту); нового продукту немає — скопіюй його AppIcon 1024.
-6. **Обкладинка:** `cards.quote_card('Мама забула ліки?', out, size=(1080, 1920))`.
-7. **Перевірка:** `ffprobe` — розмір 1080×1920, тривалість, є аудіо; переглянь 3 кадри (початок, середина, кінець) — субтитри не перекривають важливе на екрані.
-8. У `post.md`: `instagram_reel: video/<file>.mp4`, `youtube_video`, `youtube_title`, `youtube_description`, `youtube_tags: [..]`. Далі — `publish` (YouTube вантажиться приватним, власник відкриває в Studio; запасний шлях — `--youtube-upload` → `upload.md`).
+Еталон: `content/2026-12-duval-shorts-1/` (`script.md`, `build.py`, `post.md`).
+
+## 1. Сценарій (`content/<id>/script.md`) — до монтажу, на «так» хабу
+Таблиця, рядок на кожен сегмент:
+
+| Час | Картинка (файл, від–до, наближення) | Голос (речення) | Текст на екрані |
+|---|---|---|---|
+
+Обов'язкові частини:
+- **Гачок 0–3 с у трьох доріжках:** перший кадр — найсильніший кадр застосунку (готовий результат, «Прийом відмічено»), поверх — 3–7 слів, голос з 0,0 с. Не логотип і не порожня текстова картка.
+- **5 варіантів гачка** різних типів (питання-біль, число з екрана, «до/після», заперечення, конкретний результат), кожен ≤12 слів. Власник обирає; решту — для наступних роликів.
+- **Одна думка** на ролик; гачок обіцяє рівно те, що ролик показує.
+- **Слова з застосунку:** підписи полів і кнопок дослівно з екрана; назва — як у сторі, латиницею.
+- **Числа:** на екрані — точно як у застосунку; голосом довгі дробові не читати («двадцять дві тисячі дев'ятсот кілограмів» або «майже двадцять три тонни»), щоб TTS не помилився в частках.
+- **Фінал:** кінцевий кадр з іконкою (правило власника) і одна дія голосом ≈2 с («Grain Calculator — у Google Play і App Store»). Без «лайк і підписка».
+
+## 2. Голос (`tools/tts.py`)
+- `tts.synthesize(UrllibTransport(), sentences, 'uk', out, aliases={...})` → MP3 + мітки речень. Платні запити в `ks-hub-reports`: синтезуй один раз, мітки збережи в `audio/marks_<lang>.json`.
+- `aliases` — як читати латиницю в UA: `{'MedVibe': 'Медвайб', 'Grain Calculator': 'Грейн Калькулятор'}`. Субтитри лишаються латиницею. Нова назва — спитай хаб, як її вимовляти.
+- UA і EN — окремі ролики; EN лише якщо запис зроблено з англійським інтерфейсом.
+
+## 3. Монтаж (`tools/reels.py`, `content/<id>/build.py`)
+- Сегменти: `reels.clip(raw, out, start, length, duration, crop_top=90, pad=<фон продукту>)`, `reels.still(image, out, duration, pad=...)`, `reels.concat(parts, out)`. Статус-бар (`crop_top=90`) прибирай, крім кадру, де він — доказ (значок «у літаку»).
+- **Картинка міняється кожні 2–4 с:** сегмент довший за 4 с розбий або додай наближення на поле/результат.
+- Голос у слоти сегментів: `reels.place_voice(voice, marks, starts, out)`.
+- **Субтитри короткими фразами:** `reels.caption_chunks(sentence, start, end, max_words=5)` для кожного речення → ≤2 рядки по 3–5 слів. На обкладинці й кінцевому кадрі субтитрів немає (текст уже на картці).
+- Збирання: `reels.cut(video, out, cues, voice=..., music=..., max_s=<довжина>)`.
+
+## 4. Кольори продукту
+Тло, плями й поля — палітра продукту з `cards.PALETTES` (`duval` — бурштин, `medvibe` — бірюза, `commandvibe`/`karavan` — студійна). Розкладка, скло і логотип Karavan Studio — однакові для всіх.
+
+## 5. Обкладинка і кінцевий кадр
+- Обкладинка (окремий файл для Instagram/YouTube): `cards.quote_card(гачок, out, (1080, 1920), 'Grain Calculator', palette='duval')`.
+- Кінцевий кадр: `cards.end_card('Grain Calculator', Path('assets/app-icons/duval.png'), out, palette='duval')`. Нового продукту немає в `assets/app-icons/` — скопіюй його AppIcon 1024.
+
+## 6. Музика
+Лише з вільною ліцензією або власна (`audio/music_pad.m4a` — синтез ffmpeg). Джерело — у `post.md`. −20 dB під голосом.
+
+## 7. Перевірка перед показом
+- `ffprobe`: 1080×1920, тривалість, є аудіо.
+- Кадри на межах сегментів і посередині кожного: субтитр є, не закриває результат, немає реклами, чужих сповіщень, реальних даних людей.
+- Перегляд без звуку: історію зрозуміло з картинки й тексту.
+
+## 8. Пакет
+`post.md`: `instagram_reel`, `youtube_video`, `youtube_title` (запит, яким шукають + назва + #Shorts), `youtube_description` (з посиланням на сторінку продукту), `youtube_tags`, `music`, `voice`, секція `## Instagram UA` (правила тексту — скіл `post-package`). `python3 tools/package.py content/<id>` → `OK`, пробні прогони `--network instagram|youtube`, рядок хабу на «так».
+
+Публікація — скіл `publish`; YouTube вантажиться приватним, власник відкриває в Studio.
