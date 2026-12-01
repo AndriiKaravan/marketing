@@ -48,8 +48,15 @@ class MetaPageTokenTest(unittest.TestCase):
     def test_should_pick_page_by_id_not_name(self):
         transport = RecordingTransport({'data': [
             {'id': '1', 'name': 'Karavan Studio', 'access_token': 'WRONG'},
-            {'id': '61596723076608', 'name': 'Karavan Studio', 'access_token': 'PAGE'}]})
+            {'id': '1481507348377938', 'name': 'Karavan Studio', 'access_token': 'PAGE'}]})
         self.assertEqual(setup.meta_page_token(transport, 'LONG'), 'PAGE')
+
+    def test_profile_php_id_should_not_match_graph_page(self):
+        # facebook.com/profile.php?id=61596723076608 is not the id Graph returns for the page.
+        transport = RecordingTransport({'data': [
+            {'id': '61596723076608', 'name': 'Karavan Studio', 'access_token': 'WRONG'}]})
+        with self.assertRaises(RuntimeError):
+            setup.meta_page_token(transport, 'LONG')
 
     def test_missing_page_should_raise(self):
         with self.assertRaises(RuntimeError):

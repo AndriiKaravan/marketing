@@ -1,6 +1,6 @@
 # Marketing Karavan Studio — Project Overview
-**Дата оновлення:** 2026-11-30
-**Версія документа:** 1.2 (рамки для сторів і feature graphic, іконки застосунків `tools/icons.py`; виправлення після рев'ю: «так» прив'язане до id і вмісту, захист від повторної публікації, токен сторінки Meta, YouTube-вхід з перевіркою каналу)
+**Дата оновлення:** 2026-12-01
+**Версія документа:** 1.3 (Meta: Graph id сторінки 1481507348377938 замість profile.php id, перевірка Instagram 17841407322028866; meta-page-token збережено)
 
 ## Загальна інформація
 Вікно маркетолога Karavan Studio. Хаб `mainprojectmanagement` веде календар, план і «так» власника; цей проєкт готує пакети постів (тексти під кожну мережу + картки/каруселі/відео) і публікує через API **лише після «так» власника, переданого хабом**.
@@ -23,7 +23,7 @@ Python 3 (stdlib + Pillow), тести `python3 -m unittest discover -s tests`. 
 ## API
 Публікація: `python3 -m tools.publish.cli content/<id> --network linkedin_en|linkedin_ua|facebook|instagram|youtube` — **dry-run за замовчуванням** (друкує запити, не читає секрети, нічого не надсилає). Справжня — `--publish --confirm-id <id>` і лише коли в `post.md` є `approved: YYYY-MM-DD owner via hub <id> sha:<hash>` (`python3 tools/package.py <dir> --approve-line`; хеш текстів і медіа — правка після «так» знімає дозвіл); повторна публікація в ту саму мережу — лише з `--republish`. Коди виходу: 0 ок, 1 пакет невалідний, 2 відмова воріт, 3 нема секрету, 4 помилка API.
 - **LinkedIn** (особиста сторінка): `GET /v2/userinfo` → `POST /rest/images?action=initializeUpload` + `PUT` на кожну картинку → `POST /rest/posts` (multiImage), заголовок `LinkedIn-Version: 202610`; текст — little text (екранування, хештеги `{hashtag|\#|…}`). Секрет `linkedin-access-token` (60 днів).
-- **Facebook Page**: `GET /me?fields=id,name,instagram_business_account` з токеном сторінки (сторінка Karavan Studio, id 61596723076608 — інша сторінка → помилка до завантаження) → `POST /{page}/photos published=false` → `POST /{page}/feed attached_media[]`. Graph v23.0. POST-параметри — у тілі форми, не в URL.
+- **Facebook Page**: `GET /me?fields=id,name,instagram_business_account` з токеном сторінки (сторінка Karavan Studio, Graph id 1481507348377938 (не profile.php?id=61596723076608), Instagram @karavanstudio.dev 17841407322028866 — інша сторінка чи інший Instagram → помилка до завантаження) → `POST /{page}/photos published=false` → `POST /{page}/feed attached_media[]`. Graph v23.0. POST-параметри — у тілі форми, не в URL.
 - **Instagram**: `POST /{ig}/media` (картинки `is_carousel_item`, далі `CAROUSEL`; або `REELS` з `video_url`) → очікування `status_code=FINISHED` → `POST /{ig}/media_publish`. Картинки й відео — публічний URL `https://storage.googleapis.com/ks-hub-marketing-tmp/<post-id>/<file>` (бакет з публічним читанням, видалення через 1 день; завантаження лише перед публікацією — рішення хаба 30.11).
 - **YouTube**: refresh-токен → access-токен → resumable upload, `privacyStatus: private` до аудиту API.
 - Статистика Meta потребує в токені ще `instagram_manage_insights` і `read_insights`; особисті пости LinkedIn — без API статистики.

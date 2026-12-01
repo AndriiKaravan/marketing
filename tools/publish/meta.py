@@ -7,8 +7,11 @@ GRAPH = 'https://graph.facebook.com/v23.0'
 # Page token derived once (setup) from a long-lived user token: it does not expire, the user token does.
 PAGE_TOKEN_SECRET = 'meta-page-token'
 PAGE_NAME = 'Karavan Studio'
-# facebook.com/profile.php?id=61596723076608 — names are not unique, the id is.
-PAGE_ID = '61596723076608'
+# Graph page id from /me/accounts. Not the profile.php?id=61596723076608 from the page URL:
+# that is the page's profile id and never matches what Graph returns. Names are not unique, ids are.
+PAGE_ID = '1481507348377938'
+# @karavanstudio.dev, linked to the page; checked so a relinked account never gets our posts.
+INSTAGRAM_ID = '17841407322028866'
 
 
 def page_context(transport, page_token: str) -> tuple[str, str, str]:
@@ -17,7 +20,10 @@ def page_context(transport, page_token: str) -> tuple[str, str, str]:
         'fields': 'id,name,instagram_business_account', 'access_token': page_token}).body or {}
     if page.get('id') != PAGE_ID:
         raise RuntimeError(f'meta-page-token is for page {page.get("id")}, not {PAGE_NAME} ({PAGE_ID})')
-    return page['id'], page_token, page['instagram_business_account']['id']
+    instagram = (page.get('instagram_business_account') or {}).get('id')
+    if instagram != INSTAGRAM_ID:
+        raise RuntimeError(f'page {PAGE_NAME} is linked to Instagram {instagram}, not {INSTAGRAM_ID}')
+    return page['id'], page_token, instagram
 
 
 def publish_facebook(transport, page_id: str, token: str, text: str, image_urls: list[str]) -> str:

@@ -74,8 +74,8 @@ class FakeTransport:
         if url.endswith('/rest/posts'):
             return http.Response(201, {'x-restli-id': 'urn:li:share:1'}, None)
         if url.endswith('/me') and 'instagram_business_account' in (params or {}).get('fields', ''):
-            return http.Response(200, {}, {'id': '61596723076608', 'name': 'Karavan Studio',
-                                           'instagram_business_account': {'id': 'IG'}})
+            return http.Response(200, {}, {'id': '1481507348377938', 'name': 'Karavan Studio',
+                                           'instagram_business_account': {'id': '17841407322028866'}})
         if url.endswith('/media_publish') or url.endswith('/feed'):
             return http.Response(200, {}, {'id': 'published-1'})
         if '/media' in url or '/photos' in url:
@@ -267,13 +267,13 @@ class MetaPublishTest(unittest.TestCase):
                 [str(make_post(tmp, approved=True)), '--network', 'instagram',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
-        children = [c for c in transport.calls if c['url'].endswith('/IG/media')
+        children = [c for c in transport.calls if c['url'].endswith('/17841407322028866/media')
                     and c['params'].get('is_carousel_item') == 'true']
         self.assertEqual([c['params']['image_url'] for c in children],
                          ['https://signed/01.png', 'https://signed/02.png'])
         carousel = [c for c in transport.calls if c['params'].get('media_type') == 'CAROUSEL'][0]
         self.assertEqual(carousel['params']['caption'], 'Grain Calculator #зерно')
-        self.assertTrue(transport.calls[-1]['url'].endswith('/IG/media_publish'))
+        self.assertTrue(transport.calls[-1]['url'].endswith('/17841407322028866/media_publish'))
         self.assertNotIn('value-of-', out)
 
     def test_facebook_should_attach_unpublished_photos(self):
@@ -282,10 +282,10 @@ class MetaPublishTest(unittest.TestCase):
                 [str(make_post(tmp, approved=True)), '--network', 'facebook',
                  '--publish', '--confirm-id', '2026-12-01-demo'])
         self.assertEqual(code, 0, out)
-        photo = [c for c in transport.calls if c['url'].endswith('/61596723076608/photos')][0]
+        photo = [c for c in transport.calls if c['url'].endswith('/1481507348377938/photos')][0]
         self.assertEqual(photo['params']['published'], 'false')
         feed = transport.calls[-1]
-        self.assertTrue(feed['url'].endswith('/61596723076608/feed'))
+        self.assertTrue(feed['url'].endswith('/1481507348377938/feed'))
         self.assertEqual(feed['params']['access_token'], 'value-of-meta-page-token')
 
 
@@ -326,6 +326,21 @@ class RobustnessTest(unittest.TestCase):
             code, out, transport, _ = run_cli(
                 [str(make_post(tmp, approved=True)), '--network', 'facebook', '--publish',
                  '--confirm-id', '2026-12-01-demo'], transport=OtherPage())
+        self.assertEqual(code, 4)
+        self.assertEqual(len(transport.calls), 1)
+
+    def test_page_linked_to_another_instagram_should_fail_before_upload(self):
+        class OtherInstagram(FakeTransport):
+            def request(self, method, url, headers=None, json=None, data=None, params=None):
+                if url.endswith('/me'):
+                    self.calls.append({'url': url})
+                    return http.Response(200, {}, {'id': '1481507348377938', 'name': 'Karavan Studio',
+                                                   'instagram_business_account': {'id': '42'}})
+                return super().request(method, url, headers, json, data, params)
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, transport, _ = run_cli(
+                [str(make_post(tmp, approved=True)), '--network', 'instagram', '--publish',
+                 '--confirm-id', '2026-12-01-demo'], transport=OtherInstagram())
         self.assertEqual(code, 4)
         self.assertEqual(len(transport.calls), 1)
 
