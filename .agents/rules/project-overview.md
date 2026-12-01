@@ -1,6 +1,6 @@
 # Marketing Karavan Studio — Project Overview
 **Дата оновлення:** 2026-12-01
-**Версія документа:** 1.7 (ролики: монтаж за таймлайном reels.clip/still/concat/place_voice, TTS-aliases для назв, кінцевий кадр з іконкою застосунку cards.end_card — правило власника; YouTube знову вантажить автоматично приватним, власник відкриває в Studio; гейт AUDIT_PASSED і прапорець --allow-private-before-audit прибрано; upload.md — запасний шлях)
+**Версія документа:** 1.8 (набір скілів: reels-cut переписано — гачок-результат, 5 гачків, короткі субтитри caption_chunks, палітри продуктів cards.PALETTES; post-package — правила тексту й ai_tells; нові aso, studio-posts, site-seo; reels.clip заповнює прогалини кадрів запису телефона; ролики: монтаж за таймлайном reels.clip/still/concat/place_voice, TTS-aliases для назв, кінцевий кадр з іконкою застосунку cards.end_card — правило власника; YouTube знову вантажить автоматично приватним, власник відкриває в Studio; гейт AUDIT_PASSED і прапорець --allow-private-before-audit прибрано; upload.md — запасний шлях)
 
 ## Загальна інформація
 Вікно маркетолога Karavan Studio. Хаб `mainprojectmanagement` веде календар, план і «так» власника; цей проєкт готує пакети постів (тексти під кожну мережу + картки/каруселі/відео) і публікує через API **лише після «так» власника, переданого хабом**.

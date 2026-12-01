@@ -160,6 +160,17 @@ class TimelineTest(unittest.TestCase):
             self.assertEqual((video['width'], video['height']), (1080, 1920))
             self.assertAlmostEqual(duration(out), 3, delta=0.15)
 
+    def test_clip_over_a_frame_gap_should_still_last_full_duration(self):
+        # Phone recordings write no frames while the screen is still, e.g. right after a cut point.
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'gap.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
+                            'testsrc=size=1080x2340:rate=30:duration=5', '-vf',
+                            "select='lt(t,0.02)+gt(t,1.7)'", '-fps_mode', 'passthrough',
+                            '-pix_fmt', 'yuv420p', str(src)], check=True)
+            out = reels.clip(src, Path(tmp) / 'c.mp4', start=1.0, length=2, duration=2)
+            self.assertAlmostEqual(duration(out), 2, delta=0.1)
+
     def test_still_should_last_given_seconds(self):
         with tempfile.TemporaryDirectory() as tmp:
             image = Path(tmp) / 'card.png'

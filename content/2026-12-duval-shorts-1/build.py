@@ -1,4 +1,4 @@
-"""duval Shorts #1 «Залікова вага за 10 секунд»: python3 content/2026-12-duval-shorts-1/build.py"""
+"""duval Shorts #1 «Залікова вага за секунди» (see script.md): python3 content/2026-12-duval-shorts-1/build.py"""
 from __future__ import annotations
 
 import json
@@ -7,50 +7,72 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT))
 from tools import reels  # noqa: E402
+from tools.cards import PALETTES, end_card, quote_card  # noqa: E402
 
+PALETTE = 'duval'
+PAD = PALETTES[PALETTE]['background'].lstrip('#')
+HOOK = '25 000 кг ріпаку → 22 892,64 кг залікової'
 RAW = HERE / 'raw'
-# (kind, source, start, length, duration on the timeline, cropped top px)
+# (kind, source, start, length, duration, crop_top, index of the sentence that starts here or None)
 SEGMENTS = [
-    ('cover', None, 0, 0, 2.5, 0),
-    # The first second shows the red required-field frame.
-    ('clip', '02_calc_input_result.mp4', 1.0, 16.0, 8.0, 90),
-    ('clip', '02_calc_input_result.mp4', 17.0, 5.0, 5.0, 90),
-    # Status bar kept: the airplane-mode icon is the proof of «без інтернету».
-    ('clip', '03_offline_airplane.mp4', 0.0, 8.0, 6.0, 0),
-    ('end', None, 0, 0, 3.0, 0),
+    ('clip', '02_calc_input_result.mp4', 18.0, 3.0, 3.6, 90, 0),
+    ('clip', '02_calc_input_result.mp4', 3.0, 2.0, 2.0, 90, 1),
+    ('clip', '02_calc_input_result.mp4', 5.0, 10.0, 3.5, 90, None),
+    ('clip', '02_calc_input_result.mp4', 15.0, 2.5, 2.5, 90, 2),
+    ('clip', '02_calc_input_result.mp4', 17.5, 3.0, 3.6, 90, 3),
+    # Status bar kept: the airplane icon is the proof of «без інтернету».
+    ('clip', '03_offline_airplane.mp4', 0.0, 3.0, 3.0, 0, 4),
+    ('clip', '03_offline_airplane.mp4', 3.0, 3.0, 3.0, 0, None),
+    ('end', None, 0, 0, 3.2, 0, 5),
 ]
-VOICE_LEAD = 0.2
+VOICE_LEAD = 0.15
+
+
+def _timeline():
+    starts, t = [], 0.0
+    for seg in SEGMENTS:
+        starts.append(t)
+        t += seg[4]
+    return starts, t
 
 
 def build(lang: str = 'uk') -> Path:
     data = json.loads((HERE / 'audio' / f'marks_{lang}.json').read_text())
-    marks = [m[1] for m in data['marks']]
-    starts, ends, t = [], [], 0.0
-    for seg in SEGMENTS:
-        starts.append(t + VOICE_LEAD)
-        t += seg[4]
-        ends.append(t)
-    suffix = 'ua' if lang == 'uk' else lang
-    cover, end = HERE / 'images' / f'cover_{suffix}.png', HERE / 'images' / f'end_{suffix}.png'
+    marks, sentences = [m[1] for m in data['marks']], data['sentences']
+    seg_starts, total = _timeline()
+    say_at = {seg[6]: i for i, seg in enumerate(SEGMENTS) if seg[6] is not None}
+    voice_starts = [seg_starts[say_at[n]] + VOICE_LEAD for n in range(len(sentences))]
+    images = HERE / 'images'
+    quote_card(HOOK, images / 'cover_ua.png', (1080, 1920), 'Grain Calculator', palette=PALETTE)
+    end = end_card('Grain Calculator', ROOT / 'assets' / 'app-icons' / 'duval.png',
+                   images / 'end_ua.png', palette=PALETTE)
+    cues = []
+    for n, sentence in enumerate(sentences):
+        first = say_at[n]
+        if SEGMENTS[first][0] == 'end':
+            continue  # the end card already carries the name and the stores
+        last = say_at.get(n + 1, len(SEGMENTS)) - 1
+        span_end = seg_starts[last] + SEGMENTS[last][4] - 0.15
+        text = HOOK if n == 0 else sentence
+        cues += reels.caption_chunks(text, voice_starts[n] if n else 0.0, span_end, max_words=5)
     with tempfile.TemporaryDirectory() as tmp:
         parts = []
-        for i, (kind, src, start, length, dur, crop) in enumerate(SEGMENTS):
+        for i, (kind, src, start, length, dur, crop, _) in enumerate(SEGMENTS):
             out = Path(tmp) / f'p{i}.mp4'
             if kind == 'clip':
-                parts.append(reels.clip(RAW / src, out, start, length, dur, crop_top=crop))
+                parts.append(reels.clip(RAW / src, out, start, length, dur, crop_top=crop, pad=PAD))
             else:
-                parts.append(reels.still(cover if kind == 'cover' else end, out, dur))
+                parts.append(reels.still(end, out, dur, pad=PAD))
         video = reels.concat(parts, Path(tmp) / 'video.mp4')
-        voice = reels.place_voice(HERE / 'audio' / f'voice_{lang}.mp3', marks, starts,
+        voice = reels.place_voice(HERE / 'audio' / f'voice_{lang}.mp3', marks, voice_starts,
                                   Path(tmp) / 'voice.m4a')
-        # Cover and end cards already carry their sentence as text.
-        cues = [(starts[i], ends[i] - 0.2, data['sentences'][i]) for i in range(1, len(SEGMENTS) - 1)]
         out = HERE / 'video' / f'duval_short1_{lang}.mp4'
         out.parent.mkdir(exist_ok=True)
         return reels.cut(video, out, cues, voice=voice, music=HERE / 'audio' / 'music_pad.m4a',
-                         max_s=ends[-1])
+                         max_s=total)
 
 
 if __name__ == '__main__':

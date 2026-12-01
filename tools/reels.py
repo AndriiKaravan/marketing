@@ -100,9 +100,11 @@ def clip(src: Path, out: Path, start: float, length: float, duration: float,
          crop_top: int = 0, pad: str = 'F4F6FA') -> Path:
     """[length] seconds of [src] from [start], retimed to last [duration]; status bar cropped."""
     crop = f'crop=iw:ih-{crop_top}:0:{crop_top},' if crop_top else ''
-    return _encode(['-ss', str(start), '-t', str(length), '-i', str(src), '-vf',
-                    _vertical(f'setpts={duration / length:.5f}*PTS,{crop}', pad), '-t', str(duration)],
-                   out)
+    # Phone recordings skip frames while the screen is still; constant fps from the stream
+    # start fills those gaps with the previous frame before the cut, so no time is lost.
+    timing = (f'fps=30,trim=start={start}:duration={length},setpts=PTS-STARTPTS,'
+              f'setpts={duration / length:.5f}*PTS,')
+    return _encode(['-i', str(src), '-vf', _vertical(timing + crop, pad), '-t', str(duration)], out)
 
 
 def still(image: Path, out: Path, duration: float, pad: str = 'F4F6FA') -> Path:
