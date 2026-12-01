@@ -41,6 +41,21 @@ for us is publishing the same approved post package to all our channels
 without manual copying mistakes.
 ```
 
+## Розділи 4–7
+
+- **Section 4:**
+  - *API Client Name:* `Karavan Studio Publisher`; *contains "YouTube":* No.
+  - *Primary Access URL:* `https://karavanstudio.dev/en/` (інструмент внутрішній, публічної сторінки в нього немає).
+  - *Privacy Policy URL:* `https://karavanstudio.dev/en/site-privacy.html`. Подавати після того, як sitelanding додасть розділ про YouTube.
+  - *Terms of Service URL:* порожньо.
+  - *Publicly accessible:* No.
+- **Section 5:** *How many project numbers:* `1` → `304660520525` (ks-hub-reports). Якщо питають квоту — стандартної 10 000 на день досить.
+- **Section 6** (кожне поле — один файл до 10 МБ; перегенерувати: `python3 content/youtube-audit/evidence.py`):
+  - *Architecture Diagram* → `content/youtube-audit/architecture-diagram.png`;
+  - *User Flow Diagrams* → `content/youtube-audit/user-flow-diagram.png`;
+  - *Other Supporting Materials* → `content/youtube-audit/upload-script.pdf` — варіант (a) «complete, working upload script»: повний код інструмента без секретів. Варіант (b), скринкаст аж до живого відео на YouTube, потребував би завантаження через API до аудиту, а таке відео назавжди лишається приватним.
+- **Section 7:** відмітити всі прапорці. *Demo Account Terms Waiver* обов'язковий у формі; демо-акаунта ми не даємо, тож прапорець ні до чого не зобов'язує.
+
 ## Поля
 
 | Поле | Відповідь |
