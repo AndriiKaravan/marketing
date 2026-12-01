@@ -3,12 +3,12 @@ id: 2026-12-03-medvibe-1-0-9
 date: 2026-12-03
 product: medvibe
 source: mainprojectmanagement/marketing/drafts/2026-11-30-medvibe-1-0-9-product.md
-facts-checked: 2026-11-30 — 1.0.9+46 випущено власником 30.11; перед публікацією перевірити, що 1.0.9 доступна в App Store і Google Play
-images-status: чекаю скріни від вікна medvibe (tasks/medvibe/2026-11-30-marketing-screens.md, own/medvibe/marketing/1.0.9/) — каруселі UA/EN 1080×1350 зробить tools/cards.py
-linkedin_en_images: []
-linkedin_ua_images: []
-facebook_images: []
-instagram_images: []
+facts-checked: 2026-12-01 — App Store: 1.0.9(46) від 30.11 (iTunes lookup); Google Play — випущено власником 30.11
+images-source: own/medvibe/marketing/1.0.9/cards/{uk,en} (вікно medvibe 01.12, демо-профіль «Марія»; EN без сповіщення — замість нього картка розкладів)
+linkedin_en_images: [images/en_01.png, images/en_02.png, images/en_03.png]
+linkedin_ua_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
+facebook_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
+instagram_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
 approved:
 ---
 
