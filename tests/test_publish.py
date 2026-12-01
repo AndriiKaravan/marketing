@@ -154,6 +154,30 @@ class UrllibTransportTest(unittest.TestCase):
         self.assertEqual(seen['path'], '/feed')
         self.assertIn('access_token=tok', seen['body'])
 
+    def test_binary_upload_should_not_be_labelled_as_form(self):
+        # urllib labels any body as a form by default; LinkedIn's image upload URL rejects that with 400.
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        seen = {}
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_PUT(self):
+                seen['type'] = self.headers['Content-Type']
+                seen['body'] = self.rfile.read(int(self.headers['Content-Length']))
+                self.send_response(201)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=server.handle_request, daemon=True).start()
+        http.UrllibTransport().request('PUT', f'http://127.0.0.1:{server.server_port}/upload',
+                                       data=b'\x89PNG')
+        server.server_close()
+        self.assertEqual(seen['type'], 'application/octet-stream')
+        self.assertEqual(seen['body'], b'\x89PNG')
+
 
 class SecretsTest(unittest.TestCase):
     def test_missing_secret_should_raise_without_value(self):

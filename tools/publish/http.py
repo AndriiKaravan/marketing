@@ -39,6 +39,9 @@ class UrllibTransport:
         if json is not None:
             payload = jsonlib.dumps(json).encode('utf-8')
             headers.setdefault('Content-Type', 'application/json')
+        elif data is not None:
+            # urllib would label raw bytes as a form; upload endpoints reject that.
+            headers.setdefault('Content-Type', 'application/octet-stream')
         req = urllib.request.Request(url, data=payload, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=300) as resp:
