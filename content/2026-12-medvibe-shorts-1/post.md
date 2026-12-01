@@ -11,7 +11,7 @@ youtube_title: Мама забуває пити ліки? MedVibe нагадає
 youtube_description: Додайте ліки й час прийому — MedVibe нагадає вчасно, а прийом відмічається одним дотиком. Рідні бачать це зі свого телефона. Google Play і App Store: https://karavanstudio.dev/medvibe.html #ліки #турбота #батьки
 youtube_tags: [MedVibe, нагадування про ліки, турбота про батьків, ліки]
 en_video: video/medvibe_short1_en.mp4
-approved:
+approved: 2026-12-01 owner via hub 2026-12-medvibe-shorts-1 sha:6bac64c7c9be
 ---
 
 ## Instagram UA
