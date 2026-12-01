@@ -17,4 +17,4 @@ description: Use whenever a short vertical video for Instagram Reels, YouTube Sh
 4. **Монтаж:** `reels.cut(src, out, cues, voice=..., music=..., max_s=30)` → 1080×1920, ≤ 60 с (Reels краще 15–30 с). Субтитри — PNG-оверлеї (у локальному ffmpeg немає libass).
 5. **Обкладинка:** `cards.quote_card('Мама забула ліки?', out, size=(1080, 1920))`.
 6. **Перевірка:** `ffprobe` — розмір 1080×1920, тривалість, є аудіо; переглянь 3 кадри (початок, середина, кінець) — субтитри не перекривають важливе на екрані.
-7. У `post.md`: `instagram_reel: video/<file>.mp4`, `youtube_video`, `youtube_title`. Далі — `publish`.
+7. У `post.md`: `instagram_reel: video/<file>.mp4`, `youtube_video`, `youtube_title`, `youtube_description`, `youtube_tags: [..]`. Далі — `publish` для Instagram. YouTube до аудиту API вантажить власник вручну: `python3 tools/package.py content/<id> --youtube-upload` → `upload.md`.

@@ -39,6 +39,9 @@ def _gate(post, args) -> str | None:
         return "refused: post.md has no 'approved: YYYY-MM-DD owner via hub'"
     if args.confirm_id != post.id:
         return f'refused: --confirm-id must be {post.id}'
+    if args.network == 'youtube' and not youtube.AUDIT_PASSED:
+        return ('refused: before the YouTube API audit, API uploads stay private for good. '
+                f'Make the manual upload sheet: python3 tools/package.py {post.root} --youtube-upload')
     log = post.root / weekly_report.LOG
     if log.exists() and not args.republish:
         done = [e for e in json.loads(log.read_text()) if e['network'] == args.network]

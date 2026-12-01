@@ -143,7 +143,30 @@ def validate(post: Post) -> list[str]:
     return errors
 
 
+def youtube_upload_sheet(post: Post) -> str:
+    """Markdown the owner copies from when uploading a Short by hand in YouTube Studio."""
+    video = post.meta.get('youtube_video')
+    if not video or not post.meta.get('youtube_title'):
+        raise ValueError(f'{post.id}: needs youtube_video and youtube_title in post.md')
+    tags = post.meta.get('youtube_tags') or []
+    description = post.meta.get('youtube_description') or post.texts.get('instagram', '')
+    return '\n'.join([
+        f'# YouTube Short — {post.id}', '',
+        'Upload by hand in YouTube Studio (API uploads stay private until the audit).', '',
+        f'**File:** `{(post.root / video).resolve()}`', '',
+        '**Title**', '```', post.meta['youtube_title'], '```', '',
+        '**Description**', '```', description, '```', '',
+        '**Tags**', '```', ', '.join(tags if isinstance(tags, list) else [tags]), '```', '',
+        '**Settings:** Audience — not made for kids; Category — Science & Technology; '
+        'Visibility — Public.', ''])
+
+
 if __name__ == '__main__':
+    if '--youtube-upload' in sys.argv:
+        target = Path(sys.argv[1]) / 'upload.md'
+        target.write_text(youtube_upload_sheet(load_post(Path(sys.argv[1]))), encoding='utf-8')
+        print(target)
+        sys.exit(0)
     if '--approve-line' in sys.argv:
         print(approval_line(load_post(Path(sys.argv[1])), datetime.now().strftime('%Y-%m-%d')))
         sys.exit(0)

@@ -4,13 +4,14 @@ import io
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stdout
 from pathlib import Path
 
 from PIL import Image
 
 from tools import package
-from tools.publish import cli, http, linkedin, secrets
+from tools.publish import cli, http, linkedin, secrets, youtube
 
 POST = """---
 id: 2026-12-01-demo
@@ -314,7 +315,23 @@ class MetaPublishTest(unittest.TestCase):
 
 
 class YouTubePublishTest(unittest.TestCase):
-    def test_upload_should_be_private_until_audit(self):
+    def test_publish_before_audit_should_refuse_without_network(self):
+        # Unaudited API uploads are locked private for good (help 7300965); the owner uploads by hand.
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, transport, _ = run_cli(
+                [str(make_post(tmp, approved=True)), '--network', 'youtube',
+                 '--publish', '--confirm-id', '2026-12-01-demo'])
+        self.assertEqual(code, 2)
+        self.assertEqual(transport.calls, [])
+        self.assertIn('--youtube-upload', out)
+
+    def test_dry_run_before_audit_should_still_work(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, _, _ = run_cli([str(make_post(tmp)), '--network', 'youtube'])
+        self.assertEqual(code, 0, out)
+
+    @mock.patch.object(youtube, 'AUDIT_PASSED', True)
+    def test_upload_after_audit_should_be_private(self):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, transport, _ = run_cli(
                 [str(make_post(tmp, approved=True)), '--network', 'youtube',

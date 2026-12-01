@@ -178,3 +178,25 @@ class MediaRequiredTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class YouTubeUploadSheetTest(unittest.TestCase):
+    TEXT = POST.replace('approved:\n', 'youtube_video: video/short.mp4\n'
+                        'youtube_title: Grain Calculator in 10 seconds\n'
+                        'youtube_description: Field to elevator. #Shorts\n'
+                        'youtube_tags: [grain, agtech]\napproved:\n')
+
+    def test_sheet_should_carry_file_title_description_and_tags(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            post = package.load_post(_make_post(tmp, self.TEXT))
+            sheet = package.youtube_upload_sheet(post)
+        self.assertIn(str(post.root / 'video/short.mp4'), sheet)
+        self.assertIn('Grain Calculator in 10 seconds', sheet)
+        self.assertIn('Field to elevator. #Shorts', sheet)
+        self.assertIn('grain, agtech', sheet)
+
+    def test_sheet_without_video_should_raise(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            post = package.load_post(_make_post(tmp))
+            with self.assertRaises(ValueError):
+                package.youtube_upload_sheet(post)
