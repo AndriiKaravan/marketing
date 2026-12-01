@@ -32,6 +32,10 @@ PAGES = [
     ('en-cases-medvibe', 'Case study: MedVibe', 'Family medication care: roles, permissions, offline reminders', 'medvibe', 'medvibe'),
     ('cases-smartfuel', 'Кейс: SmartFuel', 'Власний пристрій і CRM для заправки техніки', 'smartfuel', 'karavan'),
     ('en-cases-smartfuel', 'Case study: SmartFuel', 'A custom device and CRM for fueling company vehicles', 'smartfuel', 'karavan'),
+    ('formula-duvalya', 'Формула Дюваля', 'Як порахувати залікову вагу зерна: приклад і калькулятор', 'duval', 'duval'),
+    ('en-duval-formula', 'Duval formula', 'How to calculate net grain weight: example and calculator', 'duval', 'duval'),
+    ('liky-dlya-batkiv', 'Ліки для батьків', 'Як допомогти не забувати: список, нагадування, рідні поруч', 'medvibe', 'medvibe'),
+    ('en-medication-reminders-for-parents', 'Medication for parents', 'Help them remember: one list, reminders, family in the loop', 'medvibe', 'medvibe'),
 ]
 
 
