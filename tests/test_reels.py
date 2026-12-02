@@ -177,6 +177,13 @@ class PhoneLayoutTest(unittest.TestCase):
         self.assertGreater(top[0] - top[2], 8)     # product background above the header
         self.assertNotEqual(screen, top)
 
+    def test_header_caption_should_be_centered_over_the_phone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = reels.render_caption('Нагадування прийде вчасно.', Path(tmp) / 'c.png', position='header')
+            with Image.open(out) as im:
+                left, _, right, _ = im.getchannel('A').getbbox()
+        self.assertAlmostEqual((left + right) / 2, 540, delta=6)
+
     def test_header_caption_should_sit_between_chip_and_phone(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = reels.render_caption('Вводите вагу, вологість і сміттєву домішку.', Path(tmp) / 'c.png',
