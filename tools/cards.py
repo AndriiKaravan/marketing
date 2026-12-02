@@ -201,8 +201,8 @@ def device_box(shot_size: tuple[int, int], size: tuple[int, int]) -> tuple[int, 
 
 
 # Screenshots whose real status bar (time of shooting, Samsung/USB icons) and Android button bar
-# are replaced by a clean bar, as in the Shorts (owner, 02.12): size -> (status bar, button bar) px.
-_STATUS_BARS = {(1080, 2340): (90, 135)}
+# are replaced by a clean bar, as in the Shorts (owner, 02.12): size -> (status bar, bottom bar to crop) px.
+_STATUS_BARS = {(1080, 2340): (90, 0)}   # gesture navigation since 02.12: nothing to crop below
 _CLEAN_CACHE = ROOT / '.cache' / 'clean'
 _BOLD = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
 

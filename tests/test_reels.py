@@ -249,9 +249,11 @@ class PhoneFillTest(unittest.TestCase):
 
 
 class PhoneGeometryTest(unittest.TestCase):
-    def test_screen_should_match_recording_without_nav_bar(self):
+    def test_screen_should_match_the_whole_gesture_nav_recording(self):
+        # Owner 02.12: the Samsung now uses gesture navigation; its thin bar stays in frame.
         x, y, w, h = reels.PHONE_SCREEN
-        self.assertAlmostEqual(w / h, 1080 / (2340 - 135), places=3)
+        self.assertAlmostEqual(w / h, 1080 / 2340, places=3)
+        self.assertEqual(reels.NAV_BAR, 0)
 
     def test_header_should_start_at_the_iphone_safe_area(self):
         self.assertLessEqual(reels.HEADER_Y[0], 140)

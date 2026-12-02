@@ -199,14 +199,13 @@ def _samsung_shot(path: Path) -> Path:
 
 
 class CleanStatusBarTest(unittest.TestCase):
-    def test_samsung_screenshot_should_get_clean_bar_and_lose_button_bar(self):
+    def test_samsung_screenshot_should_get_clean_bar_and_keep_full_height(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = cards.clean_status_bar(_samsung_shot(Path(tmp) / 's.png'), Path(tmp))
             with Image.open(out) as im:
                 rgb = im.convert('RGB')
-                self.assertEqual(rgb.size, (1080, 2205))
+                self.assertEqual(rgb.size, (1080, 2340))                       # gesture bar stays
                 self.assertEqual(rgb.getpixel((540, 45)), (200, 200, 200))   # app colour, not the red bar
-                self.assertEqual(rgb.getpixel((540, 2200)), (200, 200, 200))  # no button bar
                 dark = [rgb.getpixel((x, 45)) for x in range(40, 200)]
                 self.assertTrue(any(max(px) < 80 for px in dark))             # «9:41» drawn
 

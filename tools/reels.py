@@ -30,9 +30,10 @@ ICON_CENTER = (68, 200)     # app icon 68 px at x 34
 MARK_CENTER = (1012, 200)   # studio mark 56 px
 BEZEL = 16
 SCREEN_RADIUS = 64
-NAV_BAR = 135               # Android button bar at the bottom of SM-A256B recordings
-# x, y, w, h (even for yuv420p); 770/1572 = 1080/2205 (recording minus the button bar).
-PHONE_SCREEN = (155, 301, 770, 1572)
+# Owner 02.12: the Samsung switched to gesture navigation; its thin bar stays in frame (was 135 px of buttons).
+NAV_BAR = 0
+# x, y, w, h (even for yuv420p); 726/1572 ≈ 1080/2340 = the whole gesture-nav recording.
+PHONE_SCREEN = (177, 301, 726, 1572)
 STATUS_H = 64               # 90 source px of status bar scaled to the screen width
 
 
