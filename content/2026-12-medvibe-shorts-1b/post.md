@@ -8,7 +8,7 @@ music: власний фон (ffmpeg, синтез акордів) — без л
 voice: Google Cloud TTS uk-UA-Standard-A; «MedVibe» читається «Медвайб»
 instagram_reel: video/medvibe_short1b_uk.mp4
 facebook_reel: video/medvibe_short1b_uk.mp4
-approved:
+approved: 2026-12-02 owner via hub 2026-12-medvibe-shorts-1b sha:17dd90a7b869
 ---
 
 ## Instagram UA
