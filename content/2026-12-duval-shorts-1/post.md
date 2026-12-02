@@ -12,7 +12,7 @@ youtube_title: Залікова вага зерна за формулою Дюв
 youtube_description: Вага, вологість і сміттєва домішка, «Розрахувати», і залікова вага за формулою Дюваля одразу. Працює без інтернету, прямо на току. Google Play і App Store: https://karavanstudio.dev/duval.html #зерно #елеватор #агро
 youtube_tags: [Grain Calculator, залікова вага, формула Дюваля, зерно, елеватор]
 schedule: instagram, youtube 2026-12-02 12:00 (власник через хаб)
-approved: 2026-12-01 owner via hub 2026-12-duval-shorts-1 sha:5e0d60a52bbe
+approved: 2026-12-02 owner via hub 2026-12-duval-shorts-1 sha:2a9c9d90743a
 ---
 
 ## Instagram UA
