@@ -215,13 +215,12 @@ def phone_layers(product: str, palette: str, out_dir: Path) -> tuple[Path, Path]
     x, y, w, h = PHONE_SCREEN
     ox, oy, ow, oh = x - BEZEL, y - BEZEL, w + 2 * BEZEL, h + 2 * BEZEL
     accent = cards.PALETTES[palette]['accent']
-    bg_body = (f'<div class="head"><img class="mark" src="{cards.LOGO.as_uri()}">'
-               f'<div class="chip">{product}</div></div><div class="shadow"></div>')
-    bg_css = (f'.head{{position:absolute;left:0;right:0;top:{CHIP_Y}px;display:flex;justify-content:center;'
-              f'align-items:center;gap:14px}}'
-              f'.chip{{padding:10px 24px;border-radius:999px;'
+    # Owner 02.12: chip left, studio mark right (only the headline is centred).
+    bg_body = (f'<div class="chip">{product}</div><img class="mark" src="{cards.LOGO.as_uri()}">'
+               f'<div class="shadow"></div>')
+    bg_css = (f'.chip{{position:absolute;left:70px;top:{CHIP_Y}px;padding:10px 24px;border-radius:999px;'
               f'background:rgba(255,255,255,.75);color:{accent};font-weight:800;font-size:32px}}'
-              f'.mark{{width:52px;height:52px}}'
+              f'.mark{{position:absolute;right:70px;top:{CHIP_Y}px;width:52px;height:52px}}'
               f'.shadow{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;border-radius:{SCREEN_RADIUS + BEZEL}px;'
               f'box-shadow:0 30px 80px rgba(19,27,46,.35)}}')
     bezel_page = ('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;'
