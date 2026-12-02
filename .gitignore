@@ -22,3 +22,4 @@ content/youtube-audit/demo/
 content/youtube-audit/*.png
 content/youtube-audit/*.pdf
 content/*/raw/
+.cache/

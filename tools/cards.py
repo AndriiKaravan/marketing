@@ -200,6 +200,50 @@ def device_box(shot_size: tuple[int, int], size: tuple[int, int]) -> tuple[int, 
     return top, sw, sh, bezel
 
 
+# Screenshots whose real status bar (time of shooting, Samsung/USB icons) and Android button bar
+# are replaced by a clean bar, as in the Shorts (owner, 02.12): size -> (status bar, button bar) px.
+_STATUS_BARS = {(1080, 2340): (90, 135)}
+_CLEAN_CACHE = ROOT / '.cache' / 'clean'
+_BOLD = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
+
+
+def clean_status_bar(shot: Path, out_dir: Path = _CLEAN_CACHE) -> Path:
+    """A copy of a known phone screenshot with a clean «9:41» status bar and no button bar."""
+    from PIL import ImageDraw, ImageFont
+    shot = Path(shot)
+    with Image.open(shot) as im:
+        bars = _STATUS_BARS.get(im.size)
+        if not bars:
+            return shot
+        status, nav = bars
+        w, h = im.size
+        image = im.convert('RGB').crop((0, 0, w, h - nav))
+    background = image.getpixel((w // 2, status + 12))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, w, status - 1), fill=background)
+    ink = (19, 27, 46)
+    font = ImageFont.truetype(_BOLD, round(status * 0.44))
+    draw.text((round(w * 0.07), status // 2), '9:41', font=font, fill=ink, anchor='lm')
+    right, mid = w - round(w * 0.06), status // 2
+    # battery
+    draw.rounded_rectangle((right - 50, mid - 12, right - 6, mid + 12), radius=6, outline=ink, width=3)
+    draw.rounded_rectangle((right - 45, mid - 7, right - 11, mid + 7), radius=3, fill=ink)
+    draw.rectangle((right - 4, mid - 5, right, mid + 5), fill=ink)
+    # wi-fi: three arcs
+    cx = right - 80
+    for r in (6, 13, 20):
+        draw.arc((cx - r, mid + 8 - r, cx + r, mid + 8 + r), 225, 315, fill=ink, width=4)
+    # signal bars
+    base = right - 140
+    for i, bar in enumerate((8, 13, 18, 24)):
+        draw.rounded_rectangle((base + i * 9, mid + 12 - bar, base + i * 9 + 6, mid + 12), radius=2, fill=ink)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f'clean_{shot.name}'
+    image.save(out)
+    return out
+
+
 def _keep_hyphenated_words(text: str) -> str:
     # «фото-завдання» must not split at the hyphen; U+2011 is a non-breaking hyphen.
     return re.sub(r'(?<=\w)-(?=\w)', '\u2011', text)
@@ -209,6 +253,7 @@ def phone_html(shot: Path, headline: str, size: tuple[int, int], product: str | 
                brand: str = 'karavan', palette: str = 'karavan') -> str:
     w, h = size
     k = w / 1080  # every length below is designed at 1080 px wide and scaled
+    shot = clean_status_bar(shot)
     with Image.open(shot) as im:
         shot_size = im.size
     tablet = _is_tablet(shot_size)

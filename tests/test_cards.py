@@ -188,3 +188,34 @@ class RenderTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def _samsung_shot(path: Path) -> Path:
+    im = Image.new('RGB', (1080, 2340), (200, 200, 200))
+    im.paste((220, 30, 30), (0, 0, 1080, 90))        # noisy real status bar
+    im.paste((10, 10, 10), (0, 2205, 1080, 2340))     # Android button bar
+    im.save(path)
+    return path
+
+
+class CleanStatusBarTest(unittest.TestCase):
+    def test_samsung_screenshot_should_get_clean_bar_and_lose_button_bar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = cards.clean_status_bar(_samsung_shot(Path(tmp) / 's.png'), Path(tmp))
+            with Image.open(out) as im:
+                rgb = im.convert('RGB')
+                self.assertEqual(rgb.size, (1080, 2205))
+                self.assertEqual(rgb.getpixel((540, 45)), (200, 200, 200))   # app colour, not the red bar
+                self.assertEqual(rgb.getpixel((540, 2200)), (200, 200, 200))  # no button bar
+                dark = [rgb.getpixel((x, 45)) for x in range(40, 200)]
+                self.assertTrue(any(max(px) < 80 for px in dark))             # «9:41» drawn
+
+    def test_other_screenshots_should_stay_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            shot = _make_screenshot(Path(tmp) / 'web.png', (1080, 1920))
+            self.assertEqual(cards.clean_status_bar(shot, Path(tmp)), shot)
+
+    def test_phone_slide_should_use_the_cleaned_screenshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            page = cards.phone_html(_samsung_shot(Path(tmp) / 's.png'), 'Тест', (1080, 1350), None)
+        self.assertIn('clean_s.png', page)
