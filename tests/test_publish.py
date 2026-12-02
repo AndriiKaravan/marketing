@@ -21,6 +21,7 @@ instagram_images: [images/01.png, images/02.png]
 facebook_images: [images/01.png]
 youtube_video: video/short.mp4
 youtube_title: Grain Calculator in 10 seconds
+facebook_reel: video/short.mp4
 approved: {approved}
 ---
 
@@ -35,6 +36,10 @@ Grain Calculator: склад.
 ## Instagram UA
 
 Grain Calculator #зерно
+
+## Facebook Reel UA
+
+Grain Calculator: залікова вага за секунди.
 """
 
 
@@ -62,6 +67,12 @@ class FakeTransport:
         self.calls.append({'method': method, 'url': url, 'headers': headers or {},
                            'json': json, 'data': data, 'params': params or {}})
         n = len(self.calls)
+        if url.endswith('/video_reels') and (params or {}).get('upload_phase') == 'start':
+            return http.Response(200, {}, {'video_id': 'REEL1', 'upload_url': 'https://rupload/REEL1'})
+        if url.startswith('https://rupload.facebook.com/'):
+            return http.Response(200, {}, {'success': True})
+        if url.endswith('/video_reels') and (params or {}).get('upload_phase') == 'finish':
+            return http.Response(200, {}, {'success': True})
         if url.endswith('/v2/userinfo'):
             return http.Response(200, {}, {'sub': 'abc'})
         if 'images?action=initializeUpload' in url:
@@ -311,6 +322,40 @@ class MetaPublishTest(unittest.TestCase):
         feed = transport.calls[-1]
         self.assertTrue(feed['url'].endswith('/1481507348377938/feed'))
         self.assertEqual(feed['params']['access_token'], 'value-of-meta-page-token')
+
+
+class FacebookReelTest(unittest.TestCase):
+    def test_reel_should_start_upload_by_public_url_and_publish_with_caption(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, transport, _ = run_cli(
+                [str(make_post(tmp, approved=True)), '--network', 'facebook_reel', '--publish',
+                 '--confirm-id', '2026-12-01-demo'])
+        self.assertEqual(code, 0, out)
+        reels = [c for c in transport.calls if '/video_reels' in c['url'] or 'rupload' in c['url']]
+        start, upload, finish = reels
+        self.assertTrue(start['url'].endswith('/1481507348377938/video_reels'))
+        self.assertEqual(start['params']['upload_phase'], 'start')
+        self.assertTrue(upload['url'].endswith('/REEL1'))
+        self.assertEqual(upload['headers']['file_url'], 'https://signed/short.mp4')
+        self.assertEqual(upload['headers']['Authorization'], 'OAuth value-of-meta-page-token')
+        self.assertEqual(finish['params']['video_state'], 'PUBLISHED')
+        self.assertEqual(finish['params']['video_id'], 'REEL1')
+        self.assertEqual(finish['params']['description'], 'Grain Calculator: залікова вага за секунди.')
+        self.assertIn('REEL1', out)
+
+    def test_reel_dry_run_should_succeed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, _, _ = run_cli([str(make_post(tmp)), '--network', 'facebook_reel'])
+        self.assertEqual(code, 0, out)
+
+    def test_reel_without_video_should_fail_before_any_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_post(tmp)
+            text = (root / 'post.md').read_text(encoding='utf-8').replace('facebook_reel: video/short.mp4\n', '')
+            (root / 'post.md').write_text(text, encoding='utf-8')
+            code, out, transport, _ = run_cli([str(root), '--network', 'facebook_reel'])
+        self.assertEqual(code, 1)
+        self.assertIn('facebook_reel', out)
 
 
 class YouTubePublishTest(unittest.TestCase):

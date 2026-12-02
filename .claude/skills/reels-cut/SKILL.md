@@ -58,6 +58,6 @@ description: Use whenever a short vertical video for Instagram Reels, YouTube Sh
 - Перегляд без звуку: історію зрозуміло з картинки й тексту.
 
 ## 8. Пакет
-`post.md`: `instagram_reel`, `youtube_video`, `youtube_title` (запит, яким шукають + назва + #Shorts), `youtube_description` (з посиланням на сторінку продукту), `youtube_tags`, `music`, `voice`, секція `## Instagram UA` (правила тексту — скіл `post-package`). `python3 tools/package.py content/<id>` → `OK`, пробні прогони `--network instagram|youtube`, рядок хабу на «так».
+`post.md`: `instagram_reel`, `facebook_reel` (+ секція `## Facebook Reel UA`), `youtube_video`, `youtube_title` (запит, яким шукають + назва + #Shorts), `youtube_description` (з посиланням на сторінку продукту), `youtube_tags`, `music`, `voice`, секція `## Instagram UA` (правила тексту — скіл `post-package`). `python3 tools/package.py content/<id>` → `OK`, пробні прогони `--network instagram|youtube`, рядок хабу на «так».
 
 Публікація — скіл `publish`; YouTube вантажиться одразу публічним (лише з `approved:`).

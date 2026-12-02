@@ -38,6 +38,21 @@ def publish_facebook(transport, page_id: str, token: str, text: str, image_urls:
     return transport.request('POST', f'{GRAPH}/{page_id}/feed', params=params).body['id']
 
 
+def publish_facebook_reel(transport, page_id: str, token: str, description: str, video_url: str) -> str:
+    """Page Reel: start an upload, let Meta fetch the public file, then publish with the caption."""
+    reels = f'{GRAPH}/{page_id}/video_reels'
+    start = transport.request('POST', reels, params={'upload_phase': 'start', 'access_token': token}).body
+    video_id = start['video_id']
+    transport.request('POST', f'https://rupload.facebook.com/video-upload/v23.0/{video_id}',
+                      headers={'Authorization': f'OAuth {token}', 'file_url': video_url}, data=b'')
+    done = transport.request('POST', reels, params={
+        'upload_phase': 'finish', 'video_id': video_id, 'video_state': 'PUBLISHED',
+        'description': description, 'access_token': token}).body
+    if not (done or {}).get('success'):
+        raise RuntimeError(f'facebook reel {video_id} was not published: {done}')
+    return video_id
+
+
 def _wait_ready(transport, container: str, token: str, attempts: int = 30, delay: float = 5) -> None:
     for _ in range(attempts):
         status = transport.request('GET', f'{GRAPH}/{container}',

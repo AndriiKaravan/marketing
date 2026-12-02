@@ -87,6 +87,7 @@ class DryRunTransport:
                                       'instagram_business_account': {'id': INSTAGRAM_ID}})
         return Response(200, {'x-restli-id': fake, 'Location': f'https://dry-run/upload/{fake}'},
                         {'id': fake, 'sub': 'me', 'status_code': 'FINISHED', 'name': 'Karavan Studio',
+                         'video_id': fake, 'success': True,
                          'access_token': 'dry-token',
                          'value': {'uploadUrl': f'https://dry-run/upload/{fake}',
                                    'image': f'urn:li:image:{fake}'},

@@ -216,3 +216,14 @@ class AiTellsTest(unittest.TestCase):
 
     def test_hyphen_in_word_and_numeric_range_should_not_count(self):
         self.assertEqual(package.ai_tells('Опікун-редактор, 15–30 секунд.'), [])
+
+
+class FacebookReelPackageTest(unittest.TestCase):
+    def test_reel_video_should_be_part_of_the_approved_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _make_post(tmp, POST.replace('approved:\n', 'facebook_reel: video/r.mp4\napproved:\n'))
+            (root / 'video').mkdir()
+            (root / 'video' / 'r.mp4').write_bytes(b'one')
+            before = package.content_hash(package.load_post(root))
+            (root / 'video' / 'r.mp4').write_bytes(b'two')
+            self.assertNotEqual(before, package.content_hash(package.load_post(root)))

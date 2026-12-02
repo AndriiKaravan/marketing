@@ -22,6 +22,7 @@ python3 -m tools.publish.cli content/<id> --network <мережа> --publish --c
 ```
 `--confirm-id` повторює id поста — захист від запуску не в тій теці. Коди: 0 ок, 1 пакет невалідний, 2 відмова воріт, 3 нема секрету, 4 помилка API. Після успіху CLI пише `published.json` (для тижневого звіту); повторна публікація в ту саму мережу відмовляється (код 2) — спершу перевір мережу, `--republish` лише якщо поста там справді немає. Код 4 означає, що частина могла вже піти — перевір мережу перед повтором.
 - Instagram/Facebook вантажать картинки в `gs://ks-hub-marketing-tmp/<id>/` (публічне читання, видалення через 1 день) — лише в момент публікації.
+- **Facebook Reels** — мережа `facebook_reel`: у `post.md` поле `facebook_reel: video/<файл>.mp4` і секція `## Facebook Reel UA` (на Facebook посилання клікабельні — прямі посилання на сторі з `utm_source=facebook`). Відео Meta забирає з публічного бакета (`gs://ks-hub-marketing-tmp`).
 - **YouTube** вантажить Shorts **одразу публічними** (рішення власника 01.12) — тому `approved:` перевір особливо уважно: це єдині ворота. Хабу — посилання `https://youtube.com/shorts/<id>`. Запасний шлях, якщо API недоступне: `python3 tools/package.py content/<id> --youtube-upload` → `upload.md`.
 
 ## 4. Після

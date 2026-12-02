@@ -16,7 +16,7 @@ from pathlib import Path
 from tools import package, weekly_report
 from tools.publish import gcs, http, linkedin, meta, secrets, youtube
 
-NETWORKS = ('linkedin_en', 'linkedin_ua', 'facebook', 'instagram', 'youtube')
+NETWORKS = ('linkedin_en', 'linkedin_ua', 'facebook', 'instagram', 'youtube', 'facebook_reel')
 
 EXIT_OK, EXIT_INVALID, EXIT_GATE, EXIT_SECRET, EXIT_API = 0, 1, 2, 3, 4
 
@@ -52,7 +52,9 @@ def _missing_for(post, network) -> str | None:
     if network == 'youtube':
         if not (post.meta.get('youtube_video') and post.meta.get('youtube_title')):
             return 'youtube: needs youtube_video and youtube_title in post.md'
-    elif not post.texts.get(network):
+    elif network == 'facebook_reel' and not post.meta.get('facebook_reel'):
+        return 'facebook_reel: needs facebook_reel (video) in post.md'
+    if network != 'youtube' and not post.texts.get(network):
         return f'{network}: no text section in post.md'
     return None
 
@@ -70,6 +72,9 @@ def _run(network, post, transport, get_secret, host) -> str:
         description = post.meta.get('youtube_description') or post.texts.get('instagram', '')
         return youtube.upload(transport, token, video, post.meta['youtube_title'], description)
     page_id, page_token, ig_id = meta.page_context(transport, get_secret(meta.PAGE_TOKEN_SECRET))
+    if network == 'facebook_reel':
+        video_url = host.url_for(post.root / post.meta['facebook_reel'])
+        return meta.publish_facebook_reel(transport, page_id, page_token, post.texts[network], video_url)
     urls = [host.url_for(p) for p in images]
     if network == 'facebook':
         return meta.publish_facebook(transport, page_id, page_token, post.texts['facebook'], urls)
