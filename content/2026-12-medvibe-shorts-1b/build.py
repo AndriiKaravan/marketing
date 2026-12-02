@@ -20,14 +20,15 @@ HOOK = 'Мама забуває пити ліки?'
 RAW = HERE / 'raw'
 # (kind, source, start, length, duration, crop_top, index of the sentence that starts here or None)
 SEGMENTS = [
-    # Hook on the strongest frame: the dose is marked, «Прийнято 1», progress 33 %.
-    ('clip', 'frame3b_mark_taken.mp4', 8.0, 3.0, 3.0, 90, 0),
+    # Hook on the strongest frame: the dose is marked, «Прийнято 1», progress 33 % (take 02.12).
+    ('clip', 'frame3b_take2.mp4', 8.0, 3.0, 3.0, 90, 0),
     ('clip', 'frame2_add_medicine.mp4', 0.0, 12.0, 4.0, 90, 1),
     ('clip', 'frame2_add_medicine.mp4', 12.0, 16.0, 4.0, 90, None),
     # Status bar kept: the heads-up reminder banner slides over it.
     ('clip', 'frame3a_reminder_arrives.mp4', 13.5, 4.0, 4.0, 0, 2),
-    ('clip', 'frame3b_mark_taken.mp4', 1.0, 4.0, 4.0, 90, 3),
-    ('clip', 'frame3b_mark_taken.mp4', 5.0, 4.0, 3.0, 90, None),
+    # Re-shot 02.12: tapped before the due time, so the card never turns red «Пропущено».
+    ('clip', 'frame3b_take2.mp4', 1.5, 4.5, 4.0, 90, 3),
+    ('clip', 'frame3b_take2.mp4', 6.0, 3.0, 3.0, 90, None),
     ('end', None, 0, 0, 3.2, 0, 4),
 ]
 VOICE_LEAD = 0.15
