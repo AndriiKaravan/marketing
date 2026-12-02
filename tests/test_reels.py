@@ -113,6 +113,36 @@ def duration(path: Path) -> float:
     return float(probe(path)['format']['duration'])
 
 
+class SafeLayoutTest(unittest.TestCase):
+    def test_framed_clip_should_keep_app_inside_the_safe_zone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = synth_video(Path(tmp) / 'raw.mp4', 3, '1080x2340')
+            out = reels.framed_clip(src, Path(tmp) / 'f.mp4', start=0, length=2, duration=2,
+                                    focus=(300, 1400), pad='FBF6EC')
+            video = probe(out)['streams'][0]
+            self.assertEqual((video['width'], video['height']), (1080, 1920))
+            frame = Path(tmp) / 'f.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '1', '-i', str(out),
+                            '-frames:v', '1', str(frame)], check=True)
+            with Image.open(frame) as im:
+                rgb = im.convert('RGB')
+                top, bottom, right = (rgb.getpixel((540, 120)), rgb.getpixel((540, 1700)),
+                                      rgb.getpixel((1040, 900)))
+                inside = rgb.getpixel(((reels.CONTENT_X[0] + reels.CONTENT_X[1]) // 2,
+                                       (reels.CONTENT_Y[0] + reels.CONTENT_Y[1]) // 2))
+            for edge in (top, bottom, right):  # platforms cover these areas
+                self.assertGreater(edge[0] - edge[2], 8)
+            self.assertNotEqual(inside, top)
+
+    def test_top_caption_should_sit_in_its_band_above_the_app(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = reels.render_caption('Розрахунок залікової ваги', Path(tmp) / 'c.png', position='top')
+            with Image.open(out) as im:
+                left, top, right, bottom = im.getchannel('A').getbbox()
+        self.assertGreaterEqual(top, reels.CAPTION_Y[0])
+        self.assertLessEqual(bottom, reels.CONTENT_Y[0])
+
+
 class CaptionChunksTest(unittest.TestCase):
     def test_long_sentence_should_split_into_short_timed_phrases(self):
         chunks = reels.caption_chunks('Grain Calculator одразу рахує залікову вагу за формулою Дюваля.',

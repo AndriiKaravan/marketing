@@ -14,6 +14,12 @@ WIDTH, HEIGHT = 1080, 1920
 MAX_SECONDS = 60
 FONT = '/System/Library/Fonts/Supplemental/Arial Bold.ttf'
 MUSIC_DB = -20
+# Safe zone for 9:16 (checked on iPhone in YouTube Shorts and Instagram Reels, 02.12):
+# the top ~13 % sits under the notch and the platform header, the bottom ~24 % under
+# the account name and caption, the right edge under the action buttons.
+CAPTION_Y = (250, 480)
+CONTENT_Y = (510, 1450)
+CONTENT_X = (120, 960)
 
 
 def _wrap(draw, text: str, font, max_w: int) -> list[str]:
@@ -28,15 +34,18 @@ def _wrap(draw, text: str, font, max_w: int) -> list[str]:
     return lines + [current] if current else lines
 
 
-def render_caption(text: str, out: Path, size: int = 62) -> Path:
-    """Caption block in the lower third, above the Reels UI controls."""
+def render_caption(text: str, out: Path, size: int = 62, position: str = 'lower') -> Path:
+    """Caption block: 'top' = its own band above the app (safe layout), 'lower' = over the video."""
     image = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype(FONT, size)
     lines = _wrap(draw, text, font, WIDTH - 200)
     line_h = round(size * 1.25)
     box_h = line_h * len(lines) + 60
-    top = round(HEIGHT * 0.72) - box_h // 2
+    if position == 'top':
+        top = (CAPTION_Y[0] + CAPTION_Y[1]) // 2 - box_h // 2
+    else:
+        top = round(HEIGHT * 0.72) - box_h // 2
     draw.rounded_rectangle((70, top, WIDTH - 70, top + box_h), radius=28, fill=(19, 27, 46, 200))
     for i, line in enumerate(lines):
         w = draw.textlength(line, font=font)
@@ -46,14 +55,14 @@ def render_caption(text: str, out: Path, size: int = 62) -> Path:
 
 
 def cut(src: Path, out: Path, cues: list[tuple[float, float, str]], voice: Path | None = None,
-        music: Path | None = None, max_s: float = MAX_SECONDS) -> Path:
+        music: Path | None = None, max_s: float = MAX_SECONDS, caption_position: str = 'lower') -> Path:
     if max_s > MAX_SECONDS:
         raise ValueError(f'Reels/Shorts are capped at {MAX_SECONDS} s')
     with tempfile.TemporaryDirectory() as tmp:
         inputs = ['-i', str(src)]
         captions = []
         for i, (_, _, text) in enumerate(cues):
-            captions.append(render_caption(text, Path(tmp) / f'c{i}.png'))
+            captions.append(render_caption(text, Path(tmp) / f'c{i}.png', position=caption_position))
             inputs += ['-i', str(captions[-1])]
         graph = [f'[0:v]scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,'
                  f'pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=0xF4F6FA,setsar=1,fps=30[v0]']
@@ -152,3 +161,16 @@ def caption_chunks(text: str, start: float, end: float,
         cues.append((t, nxt, group))
         t = nxt
     return cues
+
+
+def framed_clip(src: Path, out: Path, start: float, length: float, duration: float,
+                focus: tuple[int, int], pad: str = 'F4F6FA') -> Path:
+    """Rows [focus] of the recording, enlarged into the safe content box; edges stay background."""
+    y0, y1 = focus
+    box_w, box_h = CONTENT_X[1] - CONTENT_X[0], CONTENT_Y[1] - CONTENT_Y[0]
+    graph = (f'fps=30,trim=start={start}:duration={length},setpts=PTS-STARTPTS,'
+             f'setpts={duration / length:.5f}*PTS,crop=iw:{y1 - y0}:0:{y0},'
+             f'scale={box_w}:{box_h}:force_original_aspect_ratio=decrease,'
+             f"pad={WIDTH}:{HEIGHT}:{CONTENT_X[0]}+({box_w}-iw)/2:{CONTENT_Y[0]}+({box_h}-ih)/2:"
+             f'color=0x{pad},setsar=1,fps=30')
+    return _encode(['-i', str(src), '-vf', graph, '-t', str(duration)], out)
