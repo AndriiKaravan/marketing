@@ -20,6 +20,12 @@ MUSIC_DB = -20
 CAPTION_Y = (250, 480)
 CONTENT_Y = (510, 1450)
 CONTENT_X = (120, 960)
+# Phone layout (owner's choice 02.12): chip at the platform header line, headline caption,
+# then the whole app screen in a phone bezel; the bezel matches the screen's aspect so nothing is cut.
+CHIP_Y = 195
+HEADER_Y = (265, 436)
+BEZEL = 16
+PHONE_SCREEN = (202, 456, 676, 1408)   # x, y, w, h; 676/1408 = 1080/2250 (recording minus status bar)
 
 
 def _wrap(draw, text: str, font, max_w: int) -> list[str]:
@@ -42,6 +48,8 @@ def render_caption(text: str, out: Path, size: int = 62, position: str = 'lower'
     lines = _wrap(draw, text, font, WIDTH - 200)
     line_h = round(size * 1.25)
     box_h = line_h * len(lines) + 60
+    if position == 'header':
+        return _header_caption(text, out)
     if position == 'top':
         top = (CAPTION_Y[0] + CAPTION_Y[1]) // 2 - box_h // 2
     else:
@@ -174,3 +182,56 @@ def framed_clip(src: Path, out: Path, start: float, length: float, duration: flo
              f"pad={WIDTH}:{HEIGHT}:{CONTENT_X[0]}+({box_w}-iw)/2:{CONTENT_Y[0]}+({box_h}-ih)/2:"
              f'color=0x{pad},setsar=1,fps=30')
     return _encode(['-i', str(src), '-vf', graph, '-t', str(duration)], out)
+
+
+def _header_caption(text: str, out: Path, size: int = 58) -> Path:
+    """Headline-style caption between the product chip and the phone, like the post cards."""
+    image = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(FONT, size)
+    lines = _wrap(draw, text, font, WIDTH - 140)
+    line_h = round(size * 1.18)
+    top = HEADER_Y[0] + (HEADER_Y[1] - HEADER_Y[0] - line_h * len(lines)) // 2
+    for i, line in enumerate(lines):
+        draw.text((70, top + i * line_h), line, font=font, fill=(19, 27, 46, 255))
+    image.save(out)
+    return Path(out)
+
+
+def phone_layers(product: str, palette: str, out_dir: Path) -> tuple[Path, Path]:
+    """Background (product colours, chip, studio mark, phone shadow) and a bezel with a screen hole."""
+    from tools import cards
+    x, y, w, h = PHONE_SCREEN
+    ox, oy, ow, oh = x - BEZEL, y - BEZEL, w + 2 * BEZEL, h + 2 * BEZEL
+    accent = cards.PALETTES[palette]['accent']
+    bg_body = (f'<div class="chip">{product}</div><img class="mark" src="{cards.LOGO.as_uri()}">'
+               f'<div class="shadow"></div>')
+    bg_css = (f'.chip{{position:absolute;left:70px;top:{CHIP_Y}px;padding:10px 24px;border-radius:999px;'
+              f'background:rgba(255,255,255,.75);color:{accent};font-weight:800;font-size:32px}}'
+              f'.mark{{position:absolute;right:70px;top:{CHIP_Y}px;width:52px;height:52px}}'
+              f'.shadow{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;border-radius:84px;'
+              f'box-shadow:0 30px 80px rgba(19,27,46,.35)}}')
+    bezel_page = ('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;'
+                  'height:1920px;background:transparent;position:relative;overflow:hidden}'
+                  f'.b{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;box-sizing:border-box;'
+                  f'border:{BEZEL}px solid #131B2E;border-radius:84px}}</style></head><body><div class="b"></div>'
+                  '</body></html>')
+    out_dir = Path(out_dir)
+    bg = cards.render_html(cards._page(bg_body, (WIDTH, HEIGHT), bg_css, palette), out_dir / 'phone_bg.png',
+                           (WIDTH, HEIGHT))
+    bezel = cards.render_html(bezel_page, out_dir / 'phone_bezel.png', (WIDTH, HEIGHT), transparent=True)
+    return bg, bezel
+
+
+def phone_clip(src: Path, out: Path, start: float, length: float, duration: float,
+               bg: Path, bezel: Path, crop_top: int = 90) -> Path:
+    """The whole app screen inside the phone bezel over the product background."""
+    x, y, w, h = PHONE_SCREEN
+    crop = f'crop=iw:ih-{crop_top}:0:{crop_top},' if crop_top else ''
+    graph = (f'[1:v]fps=30,trim=start={start}:duration={length},setpts=PTS-STARTPTS,'
+             f'setpts={duration / length:.5f}*PTS,{crop}'
+             f'scale={w}:{h}:force_original_aspect_ratio=decrease,'
+             f'pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1[s];'
+             f'[0:v][s]overlay={x}:{y}[a];[a][2:v]overlay=0:0,fps=30')
+    return _encode(['-loop', '1', '-i', str(bg), '-i', str(src), '-loop', '1', '-i', str(bezel),
+                    '-filter_complex', graph, '-t', str(duration)], out)

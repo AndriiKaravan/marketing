@@ -62,15 +62,17 @@ def build(lang: str = 'uk') -> Path:
         span_end = seg_starts[last] + SEGMENTS[last][4] - 0.15
         # Captions repeat exactly what is said, timed to the speech; the last phrase stays up.
         spoken = (marks[n + 1] if n + 1 < len(marks) else voice_length) - marks[n]
-        chunks = reels.caption_chunks(sentence, voice_starts[n], voice_starts[n] + spoken, max_words=5)
+        chunks = reels.caption_chunks(sentence, voice_starts[n], voice_starts[n] + spoken, max_words=12)
         chunks[-1] = (chunks[-1][0], max(chunks[-1][1], span_end), chunks[-1][2])
         cues += chunks
     with tempfile.TemporaryDirectory() as tmp:
+        bg, bezel = reels.phone_layers('Grain Calculator', PALETTE, Path(tmp))
         parts = []
         for i, (kind, src, start, length, dur, crop, _) in enumerate(SEGMENTS):
             out = Path(tmp) / f'p{i}.mp4'
             if kind == 'clip':
-                parts.append(reels.clip(RAW / src, out, start, length, dur, crop_top=crop, pad=PAD))
+                parts.append(reels.phone_clip(RAW / src, out, start, length, dur, bg, bezel,
+                                              crop_top=crop))
             else:
                 parts.append(reels.still(end, out, dur, pad=PAD))
         video = reels.concat(parts, Path(tmp) / 'video.mp4')
@@ -79,7 +81,7 @@ def build(lang: str = 'uk') -> Path:
         out = HERE / 'video' / f'duval_short1_{lang}.mp4'
         out.parent.mkdir(exist_ok=True)
         return reels.cut(video, out, cues, voice=voice, music=HERE / 'audio' / 'music_pad.m4a',
-                         max_s=total)
+                         max_s=total, caption_position='header')
 
 
 if __name__ == '__main__':

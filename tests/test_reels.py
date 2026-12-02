@@ -143,6 +143,43 @@ class SafeLayoutTest(unittest.TestCase):
         self.assertLessEqual(bottom, reels.CONTENT_Y[0])
 
 
+class PhoneLayoutTest(unittest.TestCase):
+    def test_phone_layers_should_leave_a_screen_hole_in_the_bezel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bg, bezel = reels.phone_layers('Grain Calculator', 'duval', Path(tmp))
+            x, y, w, h = reels.PHONE_SCREEN
+            with Image.open(bg) as b, Image.open(bezel) as z:
+                self.assertEqual(b.size, (1080, 1920))
+                self.assertEqual(z.getpixel((x + w // 2, y + h // 2))[3], 0)
+                self.assertGreater(z.getpixel((x - 8, y + h // 2))[3], 200)
+
+    def test_phone_clip_should_show_the_whole_screen_inside_the_bezel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bg, bezel = reels.phone_layers('Grain Calculator', 'duval', Path(tmp))
+            src = synth_video(Path(tmp) / 'raw.mp4', 3, '1080x2340')
+            out = reels.phone_clip(src, Path(tmp) / 'p.mp4', 0, 2, 2, bg, bezel, crop_top=90)
+            frame = Path(tmp) / 'f.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '1', '-i', str(out),
+                            '-frames:v', '1', str(frame)], check=True)
+            x, y, w, h = reels.PHONE_SCREEN
+            with Image.open(frame) as im:
+                rgb = im.convert('RGB')
+                self.assertEqual(rgb.size, (1080, 1920))
+                top = rgb.getpixel((540, 60))
+                screen = rgb.getpixel((x + w // 2, y + h // 2))
+        self.assertGreater(top[0] - top[2], 8)     # product background above the header
+        self.assertNotEqual(screen, top)
+
+    def test_header_caption_should_sit_between_chip_and_phone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = reels.render_caption('Вводите вагу, вологість і сміттєву домішку.', Path(tmp) / 'c.png',
+                                       position='header')
+            with Image.open(out) as im:
+                _, top, _, bottom = im.getchannel('A').getbbox()
+        self.assertGreaterEqual(top, reels.HEADER_Y[0])
+        self.assertLessEqual(bottom, reels.PHONE_SCREEN[1] - 16)
+
+
 class CaptionChunksTest(unittest.TestCase):
     def test_long_sentence_should_split_into_short_timed_phrases(self):
         chunks = reels.caption_chunks('Grain Calculator одразу рахує залікову вагу за формулою Дюваля.',
