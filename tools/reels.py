@@ -22,10 +22,13 @@ CONTENT_Y = (510, 1450)
 CONTENT_X = (120, 960)
 # Phone layout (owner's choice 02.12): chip at the platform header line, headline caption,
 # then the whole app screen in a phone bezel; the bezel matches the screen's aspect so nothing is cut.
-CHIP_Y = 195
-HEADER_Y = (265, 436)
+# Top margin = iPhone safe area (notch / Dynamic Island + clock, ~130 of 1920), owner 02.12.
+CHIP_Y = 130
+HEADER_Y = (196, 366)
 BEZEL = 16
-PHONE_SCREEN = (202, 456, 676, 1408)   # x, y, w, h; 676/1408 = 1080/2250 (recording minus status bar)
+SCREEN_RADIUS = 64
+# x, y, w, h (even for yuv420p); 756/1482 ≈ 1080/2115 = recording minus status bar (90) and Android button bar (135).
+PHONE_SCREEN = (162, 391, 756, 1482)
 
 
 def _wrap(draw, text: str, font, max_w: int) -> list[str]:
@@ -103,12 +106,19 @@ def _vertical(extra: str = '', pad: str = 'F4F6FA') -> str:
             f'pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2:color=0x{pad},setsar=1,fps=30')
 
 
+_TAGS = 'format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709'
+
+
 def _encode(args: list[str], out: Path) -> Path:
     # Parts must share colour tags: a change at a join re-inits filters and drops still captions.
+    # Tags are set by a filter: the -color_* output options crash ffmpeg 9.0.2 on overlay graphs.
+    args = list(args)
+    for flag in ('-vf', '-filter_complex'):
+        if flag in args:
+            i = args.index(flag) + 1
+            args[i] = f'{args[i]},{_TAGS}'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', *args, '-an', '-c:v', 'libx264',
-                    '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709',
-                    '-color_primaries', 'bt709', '-color_trc', 'bt709',
-                    '-preset', 'medium', '-crf', '18', str(out)],
+                    '-pix_fmt', 'yuv420p', '-preset', 'medium', '-crf', '18', str(out)],
                    check=True, capture_output=True)
     return Path(out)
 
@@ -209,29 +219,38 @@ def phone_layers(product: str, palette: str, out_dir: Path) -> tuple[Path, Path]
     bg_css = (f'.chip{{position:absolute;left:70px;top:{CHIP_Y}px;padding:10px 24px;border-radius:999px;'
               f'background:rgba(255,255,255,.75);color:{accent};font-weight:800;font-size:32px}}'
               f'.mark{{position:absolute;right:70px;top:{CHIP_Y}px;width:52px;height:52px}}'
-              f'.shadow{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;border-radius:84px;'
+              f'.shadow{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;border-radius:{SCREEN_RADIUS + BEZEL}px;'
               f'box-shadow:0 30px 80px rgba(19,27,46,.35)}}')
     bezel_page = ('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;'
                   'height:1920px;background:transparent;position:relative;overflow:hidden}'
                   f'.b{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;box-sizing:border-box;'
-                  f'border:{BEZEL}px solid #131B2E;border-radius:84px}}</style></head><body><div class="b"></div>'
+                  f'border:{BEZEL}px solid #131B2E;border-radius:{SCREEN_RADIUS + BEZEL}px}}</style></head><body><div class="b"></div>'
                   '</body></html>')
     out_dir = Path(out_dir)
     bg = cards.render_html(cards._page(bg_body, (WIDTH, HEIGHT), bg_css, palette), out_dir / 'phone_bg.png',
                            (WIDTH, HEIGHT))
-    bezel = cards.render_html(bezel_page, out_dir / 'phone_bezel.png', (WIDTH, HEIGHT), transparent=True)
+    ring = cards.render_html(bezel_page, out_dir / 'phone_ring.png', (WIDTH, HEIGHT), transparent=True)
+    # Top layer = background + bezel with a rounded screen hole, so the video's square corners never show.
+    top = Image.open(bg).convert('RGBA')
+    top.alpha_composite(Image.open(ring).convert('RGBA'))
+    hole = Image.new('L', (WIDTH, HEIGHT), 255)
+    ImageDraw.Draw(hole).rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=SCREEN_RADIUS, fill=0)
+    top.putalpha(hole)
+    bezel = out_dir / 'phone_top.png'
+    top.save(bezel)
     return bg, bezel
 
 
 def phone_clip(src: Path, out: Path, start: float, length: float, duration: float,
-               bg: Path, bezel: Path, crop_top: int = 90) -> Path:
+               bg: Path, bezel: Path, crop_top: int = 90, crop_bottom: int = 135) -> Path:
     """The whole app screen inside the phone bezel over the product background."""
     x, y, w, h = PHONE_SCREEN
-    crop = f'crop=iw:ih-{crop_top}:0:{crop_top},' if crop_top else ''
+    crop = (f'crop=iw:ih-{crop_top + crop_bottom}:0:{crop_top},'
+            if crop_top or crop_bottom else '')
     graph = (f'[1:v]fps=30,trim=start={start}:duration={length},setpts=PTS-STARTPTS,'
              f'setpts={duration / length:.5f}*PTS,{crop}'
-             f'scale={w}:{h}:force_original_aspect_ratio=decrease,'
-             f'pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=white,setsar=1[s];'
+             # Fill the screen width; a taller recording (status bar kept) loses rows at the bottom.
+             f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}:0:0,setsar=1[s];'
              f'[0:v][s]overlay={x}:{y}[a];[a][2:v]overlay=0:0,fps=30')
     return _encode(['-loop', '1', '-i', str(bg), '-i', str(src), '-loop', '1', '-i', str(bezel),
                     '-filter_complex', graph, '-t', str(duration)], out)

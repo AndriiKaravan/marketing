@@ -143,6 +143,9 @@ class SafeLayoutTest(unittest.TestCase):
         self.assertLessEqual(bottom, reels.CONTENT_Y[0])
 
 
+BEZEL_OUT = 14
+
+
 class PhoneLayoutTest(unittest.TestCase):
     def test_phone_layers_should_leave_a_screen_hole_in_the_bezel(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -152,12 +155,16 @@ class PhoneLayoutTest(unittest.TestCase):
                 self.assertEqual(b.size, (1080, 1920))
                 self.assertEqual(z.getpixel((x + w // 2, y + h // 2))[3], 0)
                 self.assertGreater(z.getpixel((x - 8, y + h // 2))[3], 200)
+                # The screen's rounded corner must hide the video's square corner.
+                self.assertGreater(z.getpixel((x + 3, y + 3))[3], 200)
+                self.assertGreater(z.getpixel((x - BEZEL_OUT, y - BEZEL_OUT))[3], 200)
 
     def test_phone_clip_should_show_the_whole_screen_inside_the_bezel(self):
         with tempfile.TemporaryDirectory() as tmp:
             bg, bezel = reels.phone_layers('Grain Calculator', 'duval', Path(tmp))
             src = synth_video(Path(tmp) / 'raw.mp4', 3, '1080x2340')
-            out = reels.phone_clip(src, Path(tmp) / 'p.mp4', 0, 2, 2, bg, bezel, crop_top=90)
+            out = reels.phone_clip(src, Path(tmp) / 'p.mp4', 0, 2, 2, bg, bezel, crop_top=90,
+                                   crop_bottom=135)
             frame = Path(tmp) / 'f.png'
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '1', '-i', str(out),
                             '-frames:v', '1', str(frame)], check=True)
@@ -279,3 +286,36 @@ class TimelineTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PhoneFillTest(unittest.TestCase):
+    def test_taller_recording_should_fill_screen_width_without_white_strips(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bg, bezel = reels.phone_layers('Grain Calculator', 'duval', Path(tmp))
+            src = Path(tmp) / 'red.mp4'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i',
+                            'color=c=red:s=1080x2340:d=2:r=30', '-pix_fmt', 'yuv420p', str(src)],
+                           check=True)
+            out = reels.phone_clip(src, Path(tmp) / 'p.mp4', 0, 1, 1, bg, bezel, crop_top=0)
+            frame = Path(tmp) / 'f.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.5', '-i', str(out),
+                            '-frames:v', '1', str(frame)], check=True)
+            x, y, w, h = reels.PHONE_SCREEN
+            with Image.open(frame) as im:
+                r, g, b = im.convert('RGB').getpixel((x + 4, y + h // 2))
+        self.assertGreater(r, 150)
+        self.assertLess(g, 90)
+
+
+class PhoneGeometryTest(unittest.TestCase):
+    def test_screen_should_match_recording_without_status_and_nav_bars(self):
+        x, y, w, h = reels.PHONE_SCREEN
+        self.assertAlmostEqual(w / h, 1080 / (2340 - 90 - 135), places=2)
+
+    def test_top_margin_should_be_just_the_iphone_safe_area(self):
+        self.assertLessEqual(reels.CHIP_Y, 140)
+        self.assertLessEqual(reels.PHONE_SCREEN[1], 400)
+
+    def test_phone_should_stay_clear_of_the_action_buttons(self):
+        x, _, w, _ = reels.PHONE_SCREEN
+        self.assertLessEqual(x + w + reels.BEZEL, 960)
