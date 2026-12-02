@@ -208,6 +208,15 @@ class PhoneLayoutTest(unittest.TestCase):
         self.assertGreater(corner[0] - corner[2], 8)
         self.assertNotEqual(screen, corner)
 
+    def test_long_header_caption_should_shrink_to_two_lines_above_the_phone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = reels.render_caption('Grain Calculator одразу рахує за формулою Дюваля.',
+                                       Path(tmp) / 'c.png', position='header')
+            with Image.open(out) as im:
+                _, top, _, bottom = im.getchannel('A').getbbox()
+        self.assertGreaterEqual(top, reels.HEADER_Y[0])
+        self.assertLessEqual(bottom, reels.PHONE_SCREEN[1] - reels.BEZEL)
+
     def test_header_caption_should_be_centred_between_icon_and_mark(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = reels.render_caption('Нагадування прийде вчасно.', Path(tmp) / 'c.png', position='header')

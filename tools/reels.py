@@ -203,8 +203,13 @@ def _header_caption(text: str, out: Path, size: int = 58) -> Path:
     """Headline between the app icon and the studio mark, centred over the phone."""
     image = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype(FONT, size)
-    lines = _wrap(draw, text, font, HEADER_X[1] - HEADER_X[0])
+    # Shrink until the headline fits two lines: a third line would run under the phone.
+    while True:
+        font = ImageFont.truetype(FONT, size)
+        lines = _wrap(draw, text, font, HEADER_X[1] - HEADER_X[0])
+        if len(lines) <= 2 or size <= 40:
+            break
+        size -= 2
     line_h = round(size * 1.16)
     top = HEADER_Y[0] + (HEADER_Y[1] - HEADER_Y[0] - line_h * len(lines)) // 2
     for i, line in enumerate(lines):
