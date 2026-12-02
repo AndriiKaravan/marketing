@@ -1,0 +1,8 @@
+[
+ {"kind": "flow", "title": "Grain Calculator: the warehouse works with no signal", "palette": "duval",
+  "steps": ["Waybill saved on the phone first", "Changes go to the server in batches, with a cursor", "A WebSocket nudge to other devices", "Other phones pull the changes"],
+  "out": "images/en_01.png"},
+ {"kind": "flow", "title": "Grain Calculator: склад працює без зв'язку", "palette": "duval",
+  "steps": ["ТТН спершу зберігається на телефоні", "Зміни йдуть на сервер пакетами, з курсором", "Сигнал іншим пристроям через WebSocket", "Інші телефони підтягують зміни"],
+  "out": "images/ua_01.png"}
+]

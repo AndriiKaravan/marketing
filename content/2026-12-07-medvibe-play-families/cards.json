@@ -1,0 +1,8 @@
+[
+ {"kind": "flow", "title": "Google Play rejected an update under the Families policy: the fix", "palette": "medvibe",
+  "steps": ["Target audience: 18+ only, not appealing to children", "AdMob: sensitive categories blocked, max rating PG", "In the app: the same limits on every ad request"],
+  "out": "images/en_01.png"},
+ {"kind": "flow", "title": "Google Play відхилив оновлення за правилами Families: як виправили", "palette": "medvibe",
+  "steps": ["Цільова аудиторія: лише 18+, не приваблює дітей", "AdMob: чутливі категорії заблоковано, рейтинг PG", "У застосунку: ті самі обмеження в кожному запиті"],
+  "out": "images/ua_01.png"}
+]

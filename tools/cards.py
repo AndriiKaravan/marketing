@@ -183,6 +183,37 @@ def og_card(title: str, subtitle: str, out: Path, icon: Path | None = None,
     return render_html(og_card_html(title, subtitle, icon, palette), out, (1200, 630))
 
 
+def flow_html(title: str, steps: list[str], size: tuple[int, int] = (1200, 627),
+              palette: str = 'karavan') -> str:
+    """A process as numbered glass steps joined by arrows: for technical posts."""
+    w, h = size
+    k = w / 1200
+    accent = PALETTES[palette]['accent']
+    boxes = []
+    for i, step in enumerate(steps):
+        if i:
+            boxes.append('<div class="arrow">→</div>')
+        boxes.append(f'<div class="glass step"><span class="n">{i + 1}</span>{html.escape(step)}</div>')
+    body = (f'<div class="title">{html.escape(title)}</div><div class="row">{"".join(boxes)}</div>'
+            f'<div class="foot">{_brand()}</div>')
+    css = (f'.title{{position:absolute;left:{round(60*k)}px;right:{round(60*k)}px;top:{round(56*k)}px;'
+           f'font-size:{round(52*k)}px;font-weight:800;letter-spacing:-0.5px;line-height:1.1}}'
+           f'.row{{position:absolute;left:{round(50*k)}px;right:{round(50*k)}px;top:{round(200*k)}px;'
+           f'height:{round(260*k)}px;display:flex;align-items:stretch;gap:{round(12*k)}px}}'
+           f'.step{{flex:1;padding:{round(22*k)}px;font-size:{round(27*k)}px;font-weight:700;line-height:1.2;'
+           f'display:flex;flex-direction:column;gap:{round(14*k)}px}}'
+           f'.n{{flex-shrink:0;width:{round(44*k)}px;height:{round(44*k)}px;border-radius:50%;background:{accent};color:#fff;'
+           f'display:flex;align-items:center;justify-content:center;font-size:{round(24*k)}px}}'
+           f'.arrow{{align-self:center;font-size:{round(40*k)}px;color:{accent};font-weight:800}}'
+           f'.foot{{position:absolute;left:{round(60*k)}px;bottom:{round(40*k)}px}}')
+    return _page(body, size, css, palette)
+
+
+def flow_card(title: str, steps: list[str], out: Path, size: tuple[int, int] = (1200, 627),
+              palette: str = 'karavan') -> Path:
+    return render_html(flow_html(title, steps, size, palette), out, size)
+
+
 def _is_tablet(shot_size: tuple[int, int]) -> bool:
     return shot_size[0] / shot_size[1] > 0.6
 
@@ -386,6 +417,9 @@ def render_spec(spec_path: Path) -> list[Path]:
         elif kind == 'before_after':
             outputs.append(before_after(slide['before'], slide['after'], slide['title'], out, size,
                                         tuple(slide.get('labels', ('До', 'Після')))))
+        elif kind == 'flow':
+            outputs.append(flow_card(slide['title'], slide['steps'], out,
+                                     tuple(slide.get('size', (1200, 627))), slide.get('palette', 'karavan')))
         elif kind == 'copy':
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(base / slide['src'], out)

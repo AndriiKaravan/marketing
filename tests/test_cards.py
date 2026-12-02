@@ -218,3 +218,25 @@ class CleanStatusBarTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             page = cards.phone_html(_samsung_shot(Path(tmp) / 's.png'), 'Тест', (1080, 1350), None)
         self.assertIn('clean_s.png', page)
+
+
+class FlowCardTest(unittest.TestCase):
+    def test_flow_card_should_show_every_step_in_order(self):
+        steps = ['ТТН на телефоні', 'Пакети з курсором', 'Сигнал WebSocket', 'Другий телефон']
+        page = cards.flow_html('Як склад працює без зв\'язку', steps, (1200, 627))
+        positions = [page.index(step) for step in steps]
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual(page.count('class="arrow"'), len(steps) - 1)
+
+    def test_flow_card_should_render_linkedin_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = cards.flow_card('Заголовок', ['Один', 'Два', 'Три'], Path(tmp) / 'f.png')
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (1200, 627))
+
+    def test_cards_json_should_support_flow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = Path(tmp) / 'cards.json'
+            spec.write_text('[{"kind": "flow", "title": "T", "steps": ["A", "B"], "out": "f.png"}]',
+                            encoding='utf-8')
+            self.assertTrue(cards.render_spec(spec)[0].exists())
