@@ -17,7 +17,7 @@ PALETTE = 'duval'
 PAD = PALETTES[PALETTE]['background'].lstrip('#')
 HOOK = '25 000 кг ріпаку → 22 892,64 кг залікової'
 RAW = HERE / 'raw'
-# (kind, source, start, length, duration, crop_top, index of the sentence that starts here or None)
+# (kind, source, start, length, duration, unused (was crop_top), index of the sentence that starts here or None)
 SEGMENTS = [
     ('clip', '02_calc_input_result.mp4', 18.0, 3.0, 3.6, 90, 0),
     ('clip', '02_calc_input_result.mp4', 3.0, 2.0, 2.0, 90, 1),
@@ -66,13 +66,15 @@ def build(lang: str = 'uk') -> Path:
         chunks[-1] = (chunks[-1][0], max(chunks[-1][1], span_end), chunks[-1][2])
         cues += chunks
     with tempfile.TemporaryDirectory() as tmp:
-        bg, bezel = reels.phone_layers('Grain Calculator', PALETTE, Path(tmp))
+        icon = ROOT / 'assets' / 'app-icons' / 'duval.png'
+        bg, top = reels.phone_layers(icon, PALETTE, Path(tmp) / 'n', status_bg='#E5E5E5')
+        _, top_air = reels.phone_layers(icon, PALETTE, Path(tmp) / 'a', status_bg='#E5E5E5', airplane=True)
         parts = []
         for i, (kind, src, start, length, dur, crop, _) in enumerate(SEGMENTS):
             out = Path(tmp) / f'p{i}.mp4'
             if kind == 'clip':
-                parts.append(reels.phone_clip(RAW / src, out, start, length, dur, bg, bezel,
-                                              crop_top=crop))
+                # The real status bar is covered by a clean one (airplane icon where it is the proof).
+                parts.append(reels.phone_clip(RAW / src, out, start, length, dur, bg, top_air if src == '03_offline_airplane.mp4' else top))
             else:
                 parts.append(reels.still(end, out, dur, pad=PAD))
         video = reels.concat(parts, Path(tmp) / 'video.mp4')

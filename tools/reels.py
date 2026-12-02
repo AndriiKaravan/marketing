@@ -20,15 +20,20 @@ MUSIC_DB = -20
 CAPTION_Y = (250, 480)
 CONTENT_Y = (510, 1450)
 CONTENT_X = (120, 960)
-# Phone layout (owner's choice 02.12): chip at the platform header line, headline caption,
-# then the whole app screen in a phone bezel; the bezel matches the screen's aspect so nothing is cut.
-# Top margin = iPhone safe area (notch / Dynamic Island + clock, ~130 of 1920), owner 02.12.
-CHIP_Y = 130
-HEADER_Y = (196, 366)
+# Phone layout (owner, 02.12): header = app icon left, headline centred, studio mark right,
+# starting at the iPhone safe area (~130 of 1920); then the app in a phone bezel with a clean
+# status bar (time 9:41, no Samsung/USB icons). The screen keeps the recording's aspect
+# without the Android button bar, so the tab bar fits and nothing is cut.
+HEADER_Y = (130, 270)
+HEADER_X = (136, 944)
+ICON_CENTER = (68, 200)     # app icon 68 px at x 34
+MARK_CENTER = (1012, 200)   # studio mark 56 px
 BEZEL = 16
 SCREEN_RADIUS = 64
-# x, y, w, h (even for yuv420p); 756/1482 ≈ 1080/2115 = recording minus status bar (90) and Android button bar (135).
-PHONE_SCREEN = (162, 391, 756, 1482)
+NAV_BAR = 135               # Android button bar at the bottom of SM-A256B recordings
+# x, y, w, h (even for yuv420p); 770/1572 = 1080/2205 (recording minus the button bar).
+PHONE_SCREEN = (155, 301, 770, 1572)
+STATUS_H = 64               # 90 source px of status bar scaled to the screen width
 
 
 def _wrap(draw, text: str, font, max_w: int) -> list[str]:
@@ -195,12 +200,12 @@ def framed_clip(src: Path, out: Path, start: float, length: float, duration: flo
 
 
 def _header_caption(text: str, out: Path, size: int = 58) -> Path:
-    """Headline-style caption between the product chip and the phone, centred over the phone."""
+    """Headline between the app icon and the studio mark, centred over the phone."""
     image = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype(FONT, size)
-    lines = _wrap(draw, text, font, WIDTH - 140)
-    line_h = round(size * 1.18)
+    lines = _wrap(draw, text, font, HEADER_X[1] - HEADER_X[0])
+    line_h = round(size * 1.16)
     top = HEADER_Y[0] + (HEADER_Y[1] - HEADER_Y[0] - line_h * len(lines)) // 2
     for i, line in enumerate(lines):
         w = draw.textlength(line, font=font)
@@ -209,42 +214,71 @@ def _header_caption(text: str, out: Path, size: int = 58) -> Path:
     return Path(out)
 
 
-def phone_layers(product: str, palette: str, out_dir: Path) -> tuple[Path, Path]:
-    """Background (product colours, chip, studio mark, phone shadow) and a bezel with a screen hole."""
+_SIGNAL = ('<svg width="34" height="22" viewBox="0 0 34 22"><rect x="0" y="14" width="6" height="8" rx="1.5"/>'
+           '<rect x="9" y="10" width="6" height="12" rx="1.5"/><rect x="18" y="5" width="6" height="17" rx="1.5"/>'
+           '<rect x="27" y="0" width="6" height="22" rx="1.5"/></svg>')
+_PLANE = ('<svg width="28" height="28" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2'
+          'l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>')
+_WIFI = ('<svg width="30" height="22" viewBox="0 0 30 22"><path d="M15 21l4.2-5.2a6 6 0 0 0-8.4 0zM15 4a16 16 0 0 0'
+         '-11.3 4.7l3 3a11.8 11.8 0 0 1 16.6 0l3-3A16 16 0 0 0 15 4z"/></svg>')
+_BATTERY = ('<svg width="46" height="22" viewBox="0 0 46 22"><rect x="1" y="1" width="38" height="20" rx="6" '
+            'fill="none" stroke="#131B2E" stroke-width="2" opacity=".45"/><rect x="4" y="4" width="32" height="14" '
+            'rx="3.5"/><rect x="41" y="7" width="3.5" height="8" rx="1.5" opacity=".45"/></svg>')
+
+
+def phone_layers(icon: Path, palette: str, out_dir: Path, status_bg: str = '#F6F9FB',
+                 airplane: bool = False) -> tuple[Path, Path]:
+    """Background (product colours, app icon, studio mark, phone shadow) and the top layer:
+    bezel with a rounded screen hole and a clean status bar ([airplane] shows the plane icon)."""
     from tools import cards
     x, y, w, h = PHONE_SCREEN
     ox, oy, ow, oh = x - BEZEL, y - BEZEL, w + 2 * BEZEL, h + 2 * BEZEL
-    accent = cards.PALETTES[palette]['accent']
-    # Owner 02.12: chip left, studio mark right (only the headline is centred).
-    bg_body = (f'<div class="chip">{product}</div><img class="mark" src="{cards.LOGO.as_uri()}">'
-               f'<div class="shadow"></div>')
-    bg_css = (f'.chip{{position:absolute;left:70px;top:{CHIP_Y}px;padding:10px 24px;border-radius:999px;'
-              f'background:rgba(255,255,255,.75);color:{accent};font-weight:800;font-size:32px}}'
-              f'.mark{{position:absolute;right:70px;top:{CHIP_Y}px;width:52px;height:52px}}'
-              f'.shadow{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;border-radius:{SCREEN_RADIUS + BEZEL}px;'
+    radius = SCREEN_RADIUS + BEZEL
+    (ix, iy), (mx, my) = ICON_CENTER, MARK_CENTER
+    bg_body = (f'<img class="app" src="{Path(icon).resolve().as_uri()}">'
+               f'<img class="mark" src="{cards.LOGO.as_uri()}"><div class="shadow"></div>')
+    bg_css = (f'.app{{position:absolute;left:{ix - 34}px;top:{iy - 34}px;width:68px;height:68px;border-radius:22%;'
+              f'box-shadow:0 4px 14px rgba(19,27,46,.18)}}'
+              f'.mark{{position:absolute;left:{mx - 28}px;top:{my - 28}px;width:56px;height:56px}}'
+              f'.shadow{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;border-radius:{radius}px;'
               f'box-shadow:0 30px 80px rgba(19,27,46,.35)}}')
-    bezel_page = ('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;'
-                  'height:1920px;background:transparent;position:relative;overflow:hidden}'
-                  f'.b{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;box-sizing:border-box;'
-                  f'border:{BEZEL}px solid #131B2E;border-radius:{SCREEN_RADIUS + BEZEL}px}}</style></head><body><div class="b"></div>'
-                  '</body></html>')
+    network = _PLANE if airplane else _SIGNAL + _WIFI
+    ring_page = ('<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1080px;'
+                 'height:1920px;background:transparent;position:relative;overflow:hidden;'
+                 "font-family:-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif}"
+                 f'.b{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;box-sizing:border-box;'
+                 f'border:{BEZEL}px solid #131B2E;border-radius:{radius}px}}'
+                 f'.sb{{position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{STATUS_H}px;background:{status_bg};'
+                 'display:flex;justify-content:space-between;align-items:center;padding:6px 50px 0 62px;'
+                 'box-sizing:border-box;fill:#131B2E}'
+                 '.t{font-size:30px;font-weight:700;color:#131B2E;letter-spacing:-0.3px}'
+                 '.ic{display:flex;gap:10px;align-items:center}</style></head><body><div class="b"></div>'
+                 f'<div class="sb"><span class="t">9:41</span><span class="ic">{network}{_BATTERY}</span></div>'
+                 '</body></html>')
     out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     bg = cards.render_html(cards._page(bg_body, (WIDTH, HEIGHT), bg_css, palette), out_dir / 'phone_bg.png',
                            (WIDTH, HEIGHT))
-    ring = cards.render_html(bezel_page, out_dir / 'phone_ring.png', (WIDTH, HEIGHT), transparent=True)
-    # Top layer = background + bezel with a rounded screen hole, so the video's square corners never show.
+    ring = Image.open(cards.render_html(ring_page, out_dir / 'phone_ring.png', (WIDTH, HEIGHT),
+                                        transparent=True)).convert('RGBA')
+    # Top layer = background + bezel with a rounded screen hole (no square video corners),
+    # plus the status bar clipped to that same rounded screen.
+    screen = Image.new('L', (WIDTH, HEIGHT), 0)
+    ImageDraw.Draw(screen).rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=SCREEN_RADIUS, fill=255)
     top = Image.open(bg).convert('RGBA')
-    top.alpha_composite(Image.open(ring).convert('RGBA'))
-    hole = Image.new('L', (WIDTH, HEIGHT), 255)
-    ImageDraw.Draw(hole).rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=SCREEN_RADIUS, fill=0)
-    top.putalpha(hole)
-    bezel = out_dir / 'phone_top.png'
-    top.save(bezel)
-    return bg, bezel
+    top.alpha_composite(ring)
+    alpha = Image.eval(screen, lambda v: 255 - v)
+    bar = Image.new('L', (WIDTH, HEIGHT), 0)
+    ImageDraw.Draw(bar).rectangle((x, y, x + w - 1, y + STATUS_H - 1), fill=255)
+    top.putalpha(Image.composite(Image.new('L', (WIDTH, HEIGHT), 255), alpha,
+                                 Image.composite(bar, Image.new('L', (WIDTH, HEIGHT), 0), screen)))
+    out = out_dir / ('phone_top_air.png' if airplane else 'phone_top.png')
+    top.save(out)
+    return bg, out
 
 
 def phone_clip(src: Path, out: Path, start: float, length: float, duration: float,
-               bg: Path, bezel: Path, crop_top: int = 90, crop_bottom: int = 135) -> Path:
+               bg: Path, bezel: Path, crop_top: int = 0, crop_bottom: int = NAV_BAR) -> Path:
     """The whole app screen inside the phone bezel over the product background."""
     x, y, w, h = PHONE_SCREEN
     crop = (f'crop=iw:ih-{crop_top + crop_bottom}:0:{crop_top},'

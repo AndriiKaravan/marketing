@@ -18,7 +18,7 @@ NAME = 'MedVibe'
 PAD = PALETTES[PALETTE]['background'].lstrip('#')
 HOOK = 'Мама забуває пити ліки?'
 RAW = HERE / 'raw'
-# (kind, source, start, length, duration, crop_top, index of the sentence that starts here or None)
+# (kind, source, start, length, duration, unused (was crop_top), index of the sentence that starts here or None)
 SEGMENTS = [
     # Hook on the strongest frame: the dose is marked, «Прийнято 1», progress 33 % (take 02.12).
     ('clip', 'frame3b_take3.mp4', 8.0, 3.0, 3.0, 90, 0),
@@ -68,13 +68,14 @@ def build(lang: str = 'uk') -> Path:
         chunks[-1] = (chunks[-1][0], max(chunks[-1][1], span_end), chunks[-1][2])
         cues += chunks
     with tempfile.TemporaryDirectory() as tmp:
-        bg, bezel = reels.phone_layers(NAME, PALETTE, Path(tmp))
+        icon = ROOT / 'assets' / 'app-icons' / 'medvibe.png'
+        bg, top = reels.phone_layers(icon, PALETTE, Path(tmp) / 'n', status_bg='#F6F9FB')
         parts = []
         for i, (kind, src, start, length, dur, crop, _) in enumerate(SEGMENTS):
             out = Path(tmp) / f'p{i}.mp4'
             if kind == 'clip':
-                parts.append(reels.phone_clip(RAW / src, out, start, length, dur, bg, bezel,
-                                              crop_top=crop))
+                # The real status bar is covered by a clean one (airplane icon where it is the proof).
+                parts.append(reels.phone_clip(RAW / src, out, start, length, dur, bg, top))
             else:
                 parts.append(reels.still(end, out, dur, pad=PAD))
         video = reels.concat(parts, Path(tmp) / 'video.mp4')
