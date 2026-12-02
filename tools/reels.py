@@ -249,12 +249,14 @@ def phone_layers(icon: Path, palette: str, out_dir: Path, status_bg: str = '#F6F
                  f'.b{{position:absolute;left:{ox}px;top:{oy}px;width:{ow}px;height:{oh}px;box-sizing:border-box;'
                  f'border:{BEZEL}px solid #131B2E;border-radius:{radius}px}}'
                  f'.sb{{position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{STATUS_H}px;background:{status_bg};'
+                 f'border-radius:{SCREEN_RADIUS}px {SCREEN_RADIUS}px 0 0;'
                  'display:flex;justify-content:space-between;align-items:center;padding:6px 50px 0 62px;'
                  'box-sizing:border-box;fill:#131B2E}'
                  '.t{font-size:30px;font-weight:700;color:#131B2E;letter-spacing:-0.3px}'
-                 '.ic{display:flex;gap:10px;align-items:center}</style></head><body><div class="b"></div>'
+                 '.ic{display:flex;gap:10px;align-items:center}</style></head><body>'
+                 # The bezel is painted after the status bar so its rounded inner edge covers the bar's corners.
                  f'<div class="sb"><span class="t">9:41</span><span class="ic">{network}{_BATTERY}</span></div>'
-                 '</body></html>')
+                 '<div class="b"></div></body></html>')
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     bg = cards.render_html(cards._page(bg_body, (WIDTH, HEIGHT), bg_css, palette), out_dir / 'phone_bg.png',

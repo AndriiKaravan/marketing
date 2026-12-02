@@ -170,6 +170,17 @@ class PhoneLayoutTest(unittest.TestCase):
                 self.assertEqual(z.getpixel((x + w // 2, y + reels.STATUS_H // 2))[3], 255)
                 self.assertEqual(z.getpixel((x + w // 2, y + reels.STATUS_H + 6))[3], 0)
 
+    def test_status_bar_should_keep_the_screen_corners_rounded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, top = reels.phone_layers(_icon(tmp), 'medvibe', Path(tmp), status_bg='#F6F9FB')
+            x, y, w, _ = reels.PHONE_SCREEN
+            with Image.open(top) as z:
+                for dx in (10, w - 11):   # between the bezel's outer and inner curves
+                    r, g, b, _ = z.getpixel((x + dx, y + 10))
+                    self.assertLess(max(r, g, b), 80)
+                for dx in (3, w - 4):     # outside the phone: background, never the status bar
+                    self.assertNotEqual(z.getpixel((x + dx, y + 3))[:3], (246, 249, 251))
+
     def test_airplane_status_bar_should_differ(self):
         with tempfile.TemporaryDirectory() as tmp:
             _, normal = reels.phone_layers(_icon(tmp), 'duval', Path(tmp) / 'a', status_bg='#E8E8E8')
