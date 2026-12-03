@@ -337,10 +337,20 @@ def phone_clip(src: Path, out: Path, start: float, length: float, duration: floa
     x, y, w, h = PHONE_SCREEN
     crop = (f'crop=iw:ih-{crop_top + crop_bottom}:0:{crop_top},'
             if crop_top or crop_bottom else '')
+    src_w, src_h = (int(v) for v in subprocess.run(
+        ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
+         '-of', 'csv=p=0', str(src)], capture_output=True, text=True, check=True).stdout.strip().split(','))
+    fit_h = round(w * (src_h - crop_top - crop_bottom) / src_w / 2) * 2
+    if fit_h >= h:
+        # Fill the screen width; a taller recording (status bar kept) loses rows at the bottom.
+        fit = f'scale={w}:{fit_h},crop={w}:{h}:0:0,setsar=1[s];'
+    else:
+        # A recording shortened by a cut button bar is wider than the screen: fit the width (never
+        # lose the right edge) and stretch its last rows into the gap, like a gesture-nav strip.
+        fit = (f'scale={w}:{fit_h},setsar=1,split[m][e];[e]crop={w}:2:0:{fit_h - 2},'
+               f'scale={w}:{h - fit_h},setsar=1[g];[m][g]vstack[s];')
     graph = (f'[1:v]fps=30,trim=start={start}:duration={length},setpts=PTS-STARTPTS,'
-             f'setpts={duration / length:.5f}*PTS,{crop}'
-             # Fill the screen width; a taller recording (status bar kept) loses rows at the bottom.
-             f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}:0:0,setsar=1[s];'
+             f'setpts={duration / length:.5f}*PTS,{crop}{fit}'
              f'[0:v][s]overlay={x}:{y}[a];[a][2:v]overlay=0:0,fps=30')
     return _encode(['-loop', '1', '-i', str(bg), '-i', str(src), '-loop', '1', '-i', str(bezel),
                     '-filter_complex', graph, '-t', str(duration)], out)

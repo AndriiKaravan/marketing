@@ -72,8 +72,8 @@ def build(lang: str = 'uk') -> Path:
             if kind == 'scene':
                 parts.append(reels.ken_burns(SCENES / src, out, dur, zoom=(a, b), pan=pan, overlay=overlay))
             elif kind == 'clip':
-                # Recorded before the Samsung switched to gestures: cut its 135 px Android button bar.
-                parts.append(reels.phone_clip(RAW / src, out, a, b, dur, bg, top, crop_bottom=135))
+                # Owner 03.12: old recordings keep their Android buttons, so the screen fits exactly.
+                parts.append(reels.phone_clip(RAW / src, out, a, b, dur, bg, top))
             else:
                 parts.append(reels.still(end, out, dur, pad=PAD))
         video = reels.concat(parts, Path(tmp) / 'video.mp4')

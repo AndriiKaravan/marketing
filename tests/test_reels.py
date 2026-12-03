@@ -346,6 +346,32 @@ class PhoneFillTest(unittest.TestCase):
         self.assertLess(g, 90)
 
 
+class OldRecordingTest(unittest.TestCase):
+    """Recordings made before gesture navigation lose their 135 px button bar but not their right edge."""
+
+    def test_cropped_button_bar_should_keep_the_full_width_and_hide_the_bar(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bg, top = reels.phone_layers(_icon(tmp), 'duval', Path(tmp), status_bg='#E8E8E8')
+            src = Path(tmp) / 'old.mp4'
+            # White screen, red right edge, blue Android button bar at the bottom.
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=white:s=1080x2340:d=2:r=30',
+                            '-vf', 'drawbox=x=1050:y=0:w=30:h=2340:color=red:t=fill,'
+                                   'drawbox=x=0:y=2205:w=1080:h=135:color=blue:t=fill',
+                            '-pix_fmt', 'yuv420p', str(src)], check=True)
+            out = reels.phone_clip(src, Path(tmp) / 'p.mp4', 0, 1, 1, bg, top, crop_bottom=135)
+            frame = Path(tmp) / 'f.png'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '0.5', '-i', str(out), '-frames:v', '1',
+                            str(frame)], check=True)
+            x, y, w, h = reels.PHONE_SCREEN
+            with Image.open(frame) as im:
+                im = im.convert('RGB')
+                right = im.getpixel((x + w - 6, y + h // 2))
+                bottom = im.getpixel((x + w // 2, y + h - 30))
+        self.assertGreater(right[0], 150)
+        self.assertLess(right[2], 120)
+        self.assertGreater(bottom[0], 150)
+
+
 class PhoneGeometryTest(unittest.TestCase):
     def test_screen_should_match_the_whole_gesture_nav_recording(self):
         # Owner 02.12: the Samsung now uses gesture navigation; its thin bar stays in frame.
