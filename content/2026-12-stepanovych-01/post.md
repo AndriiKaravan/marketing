@@ -13,6 +13,7 @@ youtube_title: Степанович. Серія 1: Завтра буде | Grain
 youtube_description: Елеватор знову каже: завтра. Степанович рахує сам, а потім відкриває Grain Calculator, і залікова вага вже є. Наступна серія: «Щоденник у кабіні». Google Play і App Store: https://karavanstudio.dev/duval.html #зерно #елеватор #агро
 youtube_tags: [Grain Calculator, залікова вага, Степанович, елеватор, зерно, фермер]
 schedule: instagram, facebook_reel, youtube, tiktok — день за планом хаба (не частіше 1 серії на тиждень)
+approved: 2026-12-03 owner via hub 2026-12-stepanovych-01 sha:84c13def7cbe
 ---
 
 ## Instagram UA
