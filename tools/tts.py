@@ -1,6 +1,7 @@
-"""Voice-over for Reels/Shorts: Google Cloud Text-to-Speech (ks-hub-reports) with sentence timing.
+"""Voice-over for Reels/Shorts with sentence timing.
 
-Final voice — Cloud TTS (uk-UA, en-US); `say -v Lesya` only for drafts.
+Final voice — ElevenLabs (owner, 03.12: one voice per product, model v4); Google Cloud TTS is the
+fallback; `say -v Lesya` only for drafts.
 """
 from __future__ import annotations
 
@@ -14,6 +15,13 @@ from tools.publish.secrets import gcloud_env
 ENDPOINT = 'https://texttospeech.googleapis.com/v1beta1/text:synthesize'
 PROJECT = 'ks-hub-reports'
 VOICES = {'uk': ('uk-UA', 'uk-UA-Standard-A'), 'en': ('en-US', 'en-US-Neural2-F')}
+
+ELEVEN_URL = 'https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps'
+ELEVEN_KEY_SECRET = 'elevenlabs-api-key'
+ELEVEN_MODEL = 'eleven_v4'
+# The product's narrator is also its hero's voice, so how-to videos and stories sound the same.
+ELEVEN_VOICES = {'duval': 'B31Kx7rXmNnYqp1QWHR2',     # Volodymyr — «Степанович»
+                 'medvibe': '2o2uQnlGaNuV3ObRpxXt'}   # Anna Stepanenko — the daughter
 
 
 def build_ssml(sentences: list[str], aliases: dict[str, str] | None = None) -> str:
@@ -75,3 +83,24 @@ def draft_voice(sentences: list[str], out: Path, voice: str = 'Lesya') -> Path:
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(aiff), str(out)], check=True)
     aiff.unlink()
     return Path(out)
+
+
+def eleven_synthesize(transport, sentences: list[str], voice: str, out: Path, key: str,
+                      aliases: dict[str, str] | None = None, lang: str = 'uk',
+                      model: str = ELEVEN_MODEL) -> list[tuple[str, float]]:
+    """Writes an MP3 to [out]; returns (s<i>, start seconds) per sentence from character timing."""
+    spoken = []
+    for sentence in sentences:
+        for word, alias in (aliases or {}).items():
+            sentence = sentence.replace(word, alias)
+        spoken.append(sentence)
+    text = ' '.join(spoken)
+    body = transport.request('POST', ELEVEN_URL.format(voice=voice), headers={'xi-api-key': key},
+                             json={'text': text, 'model_id': model, 'language_code': lang}).body
+    Path(out).write_bytes(base64.b64decode(body['audio_base64']))
+    starts = body['alignment']['character_start_times_seconds']
+    marks, offset = [], 0
+    for i, sentence in enumerate(spoken):
+        marks.append((f's{i}', round(starts[min(offset, len(starts) - 1)], 3)))
+        offset += len(sentence) + 1
+    return marks

@@ -5,7 +5,7 @@ description: Use whenever a short vertical video for Instagram Reels, YouTube Sh
 
 # Shorts / Reels
 
-Ролик 15–30 с з запису екрана нашого застосунку: голос Cloud TTS, вшиті субтитри, тиха музика, кінцевий кадр з іконкою. Більшість дивиться **без звуку** і вирішує за 1–3 с, гортати далі чи ні.
+Ролик 15–30 с з запису екрана нашого застосунку: голос ElevenLabs, вшиті субтитри, тиха музика, кінцевий кадр з іконкою. Більшість дивиться **без звуку** і вирішує за 1–3 с, гортати далі чи ні.
 
 Еталон: `content/2026-12-duval-shorts-1/` (`script.md`, `build.py`, `post.md`).
 
@@ -24,7 +24,7 @@ description: Use whenever a short vertical video for Instagram Reels, YouTube Sh
 - **Фінал:** кінцевий кадр з іконкою (правило власника) і одна дія голосом ≈2 с («Grain Calculator — у Google Play і App Store»). Без «лайк і підписка».
 
 ## 2. Голос (`tools/tts.py`)
-- `tts.synthesize(UrllibTransport(), sentences, 'uk', out, aliases={...})` → MP3 + мітки речень. Платні запити в `ks-hub-reports`: синтезуй один раз, мітки збережи в `audio/marks_<lang>.json`.
+- `tts.eleven_synthesize(UrllibTransport(), sentences, tts.ELEVEN_VOICES['duval'|'medvibe'], out, key=secrets.get_secret(tts.ELEVEN_KEY_SECRET), aliases={...})` → MP3 + мітки речень (модель v4; голос продукту = голос його героя: Grain Calculator — Volodymyr, MedVibe — Anna). Синтезуй один раз, мітки збережи в `audio/marks_<lang>.json`. Абонемент Starter — 75 000 символів на місяць. Емоції — теги в тексті (`[sighs]`, `[relieved]`); на фразі про застосунок лише теплі. Не став «...» для паузи — модель читає це як звук. Запасний голос — `tts.synthesize` (Google).
 - `aliases` — як читати латиницю в UA: `{'MedVibe': 'Медвайб', 'Grain Calculator': 'Грейн Калькулятор'}`. Субтитри лишаються латиницею. Нова назва — спитай хаб, як її вимовляти.
 - UA і EN — окремі ролики; EN лише якщо запис зроблено з англійським інтерфейсом.
 
