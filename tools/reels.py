@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageColor, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 1080, 1920
 MAX_SECONDS = 60
@@ -303,7 +303,9 @@ def scene_overlay(icon: Path, palette: str, out: Path) -> Path:
     app = Image.open(icon).convert('RGBA').resize((68, 68), Image.LANCZOS)
     mask = Image.new('L', (68, 68), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, 67, 67), radius=15, fill=255)
-    image.paste(app, (ICON_CENTER[0] - 34, ICON_CENTER[1] - 34), mask)
+    # Composite, not paste: paste would copy the icon's transparent corners into the opaque band.
+    app.putalpha(ImageChops.multiply(app.getchannel('A'), mask))
+    image.alpha_composite(app, (ICON_CENTER[0] - 34, ICON_CENTER[1] - 34))
     mark = Image.open(cards.LOGO).convert('RGBA').resize((56, 56), Image.LANCZOS)
     image.alpha_composite(mark, (MARK_CENTER[0] - 28, MARK_CENTER[1] - 28))
     image.save(out)

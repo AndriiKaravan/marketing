@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from tools import reels, tts
 
@@ -279,6 +279,17 @@ class SceneTest(unittest.TestCase):
                 self.assertEqual(im.getpixel((540, reels.SCENE_BAND + 20))[3], 0)
                 self.assertEqual(im.getpixel(reels.ICON_CENTER)[:3], (230, 40, 40))
                 self.assertEqual(im.getpixel(reels.MARK_CENTER)[3], 255)
+
+    def test_transparent_icon_corners_should_not_punch_holes_in_the_band(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            icon = Path(tmp) / 'rounded.png'
+            image = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+            ImageDraw.Draw(image).rounded_rectangle((0, 0, 1023, 1023), radius=300, fill=(230, 40, 40, 255))
+            image.save(icon)
+            out = reels.scene_overlay(icon, 'duval', Path(tmp) / 'o.png')
+            with Image.open(out) as im:
+                corner = im.convert('RGBA').getpixel((reels.ICON_CENTER[0] - 34 + 5, reels.ICON_CENTER[1] - 34 + 5))
+        self.assertEqual(corner[3], 255)
 
     def test_ken_burns_should_fill_frame_from_a_square_image_for_the_requested_time(self):
         with tempfile.TemporaryDirectory() as tmp:
