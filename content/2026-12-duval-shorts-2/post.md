@@ -11,8 +11,9 @@ youtube_video: video/duval_short2_uk.mp4
 youtube_title: Скільки ТТН за день? Звіт одним дотиком | Grain Calculator #Shorts
 youtube_description: Кожна ТТН з вагою, якістю й екіпажем у телефоні, залікова вага вже порахована, а звіт за всі ТТН відкривається одним дотиком. Google Play і App Store: https://karavanstudio.dev/duval.html #зерно #елеватор #агро
 youtube_tags: [Grain Calculator, ТТН, залікова вага, облік зерна, елеватор]
-schedule: instagram, facebook_reel, youtube — 2026-12-08 (пн) 09:00 за планом (duval Reels пн зранку)
-approved: 2026-12-03 owner via hub 2026-12-duval-shorts-2 sha:30582d19478c
+schedule: instagram, facebook_reel, youtube, tiktok — 2026-12-08 (пн) 09:00 за планом (duval Reels пн зранку)
+tiktok_video: video/duval_short2_uk.mp4
+approved: 2026-12-03 owner via hub 2026-12-duval-shorts-2 sha:04b399a07400
 ---
 
 ## Instagram UA
@@ -33,3 +34,13 @@ approved: 2026-12-03 owner via hub 2026-12-duval-shorts-2 sha:30582d19478c
 
 iOS: https://apps.apple.com/app/id6504358520
 Android: https://play.google.com/store/apps/details?id=com.amlltd.duval&referrer=utm_source%3Dfacebook%26utm_medium%3Dsocial%26utm_campaign%3D2026-12-duval-shorts-2
+
+## TikTok UA
+
+Скільки ТТН за день? 🌾
+
+У Grain Calculator кожна ТТН з вагою, якістю й екіпажем у телефоні. Відкриваєте будь-яку, і залікова вага вже порахована. А звіт за всі ТТН відкривається одним дотиком.
+
+Grain Calculator є в App Store і Google Play, посилання в профілі.
+
+#зерно #елеватор #агро #фермер #урожай
