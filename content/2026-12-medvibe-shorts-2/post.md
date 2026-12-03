@@ -8,11 +8,12 @@ voice: Google Cloud TTS uk-UA-Standard-A; «MedVibe» читається «Ме�
 instagram_reel: video/medvibe_short2_uk.mp4
 facebook_reel: video/medvibe_short2_uk.mp4
 youtube_video: video/medvibe_short2_uk.mp4
+tiktok_video: video/medvibe_short2_uk.mp4
 youtube_title: Живете окремо від батьків? MedVibe покаже, що ліки прийнято #Shorts
 youtube_description: У MedVibe ви бачите, що мама вже прийняла ліки, а кожен прийом зберігається в історії. Google Play і App Store: https://karavanstudio.dev/medvibe.html #ліки #турбота #батьки
 youtube_tags: [MedVibe, нагадування про ліки, турбота про батьків, опікун, ліки]
-schedule: instagram, facebook_reel, youtube — 2026-12-05 (пт) 19:00 за планом (medvibe Reels вт/пт увечері)
-approved: 2026-12-03 owner via hub 2026-12-medvibe-shorts-2 sha:ad11ea099e78
+schedule: instagram, facebook_reel, youtube, tiktok — 2026-12-05 (пт) 19:00 за планом (medvibe Reels вт/пт увечері)
+approved: 2026-12-03 owner via hub 2026-12-medvibe-shorts-2 sha:ce7209a87d82
 ---
 
 ## Instagram UA
@@ -33,3 +34,13 @@ approved: 2026-12-03 owner via hub 2026-12-medvibe-shorts-2 sha:ad11ea099e78
 
 iOS: https://apps.apple.com/app/id6761715894
 Android: https://play.google.com/store/apps/details?id=com.karavan.medvibe&referrer=utm_source%3Dfacebook%26utm_medium%3Dsocial%26utm_campaign%3D2026-12-medvibe-shorts-2
+
+## TikTok UA
+
+Живете окремо від батьків? 💊
+
+У MedVibe ви бачите зі свого телефона, що мама вже прийняла ліки: «Все виконано» на сьогодні і кожен прийом в історії.
+
+MedVibe є в App Store і Google Play, посилання в профілі.
+
+#турбота #батьки #ліки #нагадування #родина
