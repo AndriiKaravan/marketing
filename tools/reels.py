@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 WIDTH, HEIGHT = 1080, 1920
 MAX_SECONDS = 60
@@ -286,6 +286,47 @@ def phone_layers(icon: Path, palette: str, out_dir: Path, status_bg: str = '#F6F
     out = out_dir / ('phone_top_air.png' if airplane else 'phone_top.png')
     top.save(out)
     return bg, out
+
+
+SCENE_BAND = 300  # product-colour band behind the header on illustrated scenes
+
+
+def scene_overlay(icon: Path, palette: str, out: Path) -> Path:
+    """Header for illustrated scenes: opaque product colour fading out at SCENE_BAND, app icon, studio mark."""
+    from tools import cards
+    colour = ImageColor.getrgb(cards.PALETTES[palette]['background'])
+    image = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
+    fade_from = SCENE_BAND - 80
+    for y in range(SCENE_BAND):
+        alpha = 255 if y < fade_from else round(255 * (SCENE_BAND - y) / (SCENE_BAND - fade_from))
+        ImageDraw.Draw(image).line([(0, y), (WIDTH, y)], fill=(*colour, alpha))
+    app = Image.open(icon).convert('RGBA').resize((68, 68), Image.LANCZOS)
+    mask = Image.new('L', (68, 68), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 67, 67), radius=15, fill=255)
+    image.paste(app, (ICON_CENTER[0] - 34, ICON_CENTER[1] - 34), mask)
+    mark = Image.open(cards.LOGO).convert('RGBA').resize((56, 56), Image.LANCZOS)
+    image.alpha_composite(mark, (MARK_CENTER[0] - 28, MARK_CENTER[1] - 28))
+    image.save(out)
+    return Path(out)
+
+
+def ken_burns(image: Path, out: Path, duration: float, zoom: tuple[float, float] = (1.0, 1.12),
+              pan: tuple[float, float] = (0.0, 0.0), overlay: Path | None = None) -> Path:
+    """A still turned into a moving 1080x1920 clip; [pan] drifts toward an edge (-1..1) as it zooms."""
+    frames = max(1, round(duration * 30))
+    step = f'on/{max(1, frames - 1)}'
+    z = f'{zoom[0]}+({zoom[1] - zoom[0]})*{step}'
+    # Cover-scale at 2x first: zoompan on a frame-sized source jitters by whole pixels.
+    graph = (f'[0:v]scale={2 * WIDTH}:{2 * HEIGHT}:force_original_aspect_ratio=increase,'
+             f'crop={2 * WIDTH}:{2 * HEIGHT},'
+             f"zoompan=z='{z}':x='(iw-iw/zoom)/2*(1+{pan[0]}*{step})':"
+             f"y='(ih-ih/zoom)/2*(1+{pan[1]}*{step})':d={frames}:s={WIDTH}x{HEIGHT}:fps=30")
+    inputs = ['-i', str(image)]
+    if overlay:
+        # The chain ends unlabelled: _encode appends the colour tags to its last filter.
+        inputs += ['-i', str(overlay)]
+        graph = graph.replace(':fps=30', ':fps=30[v];[v][1:v]overlay=0:0', 1)
+    return _encode([*inputs, '-filter_complex', graph, '-t', str(duration)], out)
 
 
 def phone_clip(src: Path, out: Path, start: float, length: float, duration: float,

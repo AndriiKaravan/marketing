@@ -258,6 +258,64 @@ class HeaderIconAlignmentTest(unittest.TestCase):
         self.assertLessEqual(reels.MARK_CENTER[1] + 28, 225)
 
 
+def _frames(video: Path, tmp: str) -> tuple[Image.Image, Image.Image, float]:
+    duration = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of',
+                                     'csv=p=0', str(video)], capture_output=True, text=True, check=True).stdout)
+    first, last = Path(tmp) / 'first.png', Path(tmp) / 'last.png'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(video), '-frames:v', '1', str(first)], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-sseof', '-0.1', '-i', str(video), '-frames:v', '1',
+                    str(last)], check=True)
+    return Image.open(first).convert('RGB'), Image.open(last).convert('RGB'), duration
+
+
+class SceneTest(unittest.TestCase):
+    def test_overlay_should_be_opaque_palette_on_top_and_clear_below(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = reels.scene_overlay(_icon(tmp), 'duval', Path(tmp) / 'o.png')
+            with Image.open(out) as im:
+                im = im.convert('RGBA')
+                self.assertEqual(im.size, (1080, 1920))
+                self.assertEqual(im.getpixel((540, 20))[3], 255)
+                self.assertEqual(im.getpixel((540, reels.SCENE_BAND + 20))[3], 0)
+                self.assertEqual(im.getpixel(reels.ICON_CENTER)[:3], (230, 40, 40))
+                self.assertEqual(im.getpixel(reels.MARK_CENTER)[3], 255)
+
+    def test_ken_burns_should_fill_frame_from_a_square_image_for_the_requested_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            square = Path(tmp) / 'sq.png'
+            Image.new('RGB', (1000, 1000), (220, 30, 30)).save(square)
+            out = reels.ken_burns(square, Path(tmp) / 'k.mp4', 3.0)
+            first, _, duration = _frames(out, tmp)
+        self.assertEqual(first.size, (1080, 1920))
+        self.assertAlmostEqual(duration, 3.0, delta=0.05)
+        self.assertGreater(first.getpixel((5, 5))[0], 150)
+        self.assertGreater(first.getpixel((1074, 1914))[0], 150)
+
+    def test_ken_burns_should_move_between_first_and_last_frame(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'g.png'
+            image = Image.new('RGB', (768, 1344))
+            for x in range(768):
+                for y in range(0, 1344, 8):
+                    image.putpixel((x, y), (x % 256, (x * 3) % 256, 120))
+            image.save(src)
+            out = reels.ken_burns(src, Path(tmp) / 'k.mp4', 2.0, zoom=(1.0, 1.15))
+            first, last, _ = _frames(out, tmp)
+        diff = sum(abs(a - b) for a, b in zip(first.resize((54, 96)).tobytes(), last.resize((54, 96)).tobytes()))
+        self.assertGreater(diff, 1000)
+
+    def test_ken_burns_should_put_the_overlay_on_top(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'sky.png'
+            Image.new('RGB', (768, 1344), (255, 255, 255)).save(src)
+            overlay = reels.scene_overlay(_icon(tmp), 'duval', Path(tmp) / 'o.png')
+            out = reels.ken_burns(src, Path(tmp) / 'k.mp4', 1.0, overlay=overlay)
+            first, _, _ = _frames(out, tmp)
+        r, g, b = first.getpixel(reels.ICON_CENTER)
+        self.assertGreater(r, 180)
+        self.assertLess(g, 90)
+
+
 class PhoneFillTest(unittest.TestCase):
     def test_recording_should_fill_screen_width_without_white_strips(self):
         with tempfile.TemporaryDirectory() as tmp:
