@@ -39,16 +39,17 @@ class ElevenLabsTest(unittest.TestCase):
         self.assertEqual(call['json']['text'], 'Мам, привіт. Медвайб нагадає.')
         self.assertEqual(call['json']['model_id'], 'eleven_v4')
         self.assertEqual(call['json']['language_code'], 'uk')
-        # The second sentence starts after «Мам, привіт. » — 13 characters.
-        self.assertEqual(marks, [('s0', 0.0), ('s1', 1.3)])
+        # Cut in the middle of the pause: «.» ends at 1.2 s, «М» starts at 1.3 s. Cutting at the
+        # first letter's start clipped its onset into the previous sentence («аа», «ггрейн»).
+        self.assertEqual(marks, [('s0', 0.0), ('s1', 1.25)])
 
     def test_audio_tags_should_not_shift_sentence_marks(self):
         transport = FakeEleven()
         with tempfile.TemporaryDirectory() as tmp:
             marks = tts.eleven_synthesize(transport, ['[sighs] Знову завтра.', 'А тут уже є.'], 'V',
                                           Path(tmp) / 'v.mp3', key='K')
-        # Sentence 0 is marked at its tag; sentence 1 after «[sighs] Знову завтра. » — 22 characters.
-        self.assertEqual(marks, [('s0', 0.0), ('s1', 2.2)])
+        # «.» of «[sighs] Знову завтра.» ends at 2.1 s, «А» starts at 2.2 s.
+        self.assertEqual(marks, [('s0', 0.0), ('s1', 2.15)])
 
     def test_cast_should_name_each_product_voice(self):
         self.assertEqual(tts.ELEVEN_VOICES['duval'], 'B31Kx7rXmNnYqp1QWHR2')

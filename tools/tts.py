@@ -99,8 +99,12 @@ def eleven_synthesize(transport, sentences: list[str], voice: str, out: Path, ke
                              json={'text': text, 'model_id': model, 'language_code': lang}).body
     Path(out).write_bytes(base64.b64decode(body['audio_base64']))
     starts = body['alignment']['character_start_times_seconds']
-    marks, offset = [], 0
-    for i, sentence in enumerate(spoken):
-        marks.append((f's{i}', round(starts[min(offset, len(starts) - 1)], 3)))
+    ends = body['alignment']['character_end_times_seconds']
+    marks, offset = [('s0', 0.0)], len(spoken[0]) + 1
+    for i, sentence in enumerate(spoken[1:], start=1):
+        first = min(offset, len(starts) - 1)
+        # The first letter's start lags the real onset by a few hundredths of a second; cutting
+        # there leaves that onset in the previous slice, heard twice («аа», «ггрейн»). Cut mid-pause.
+        marks.append((f's{i}', round((ends[first - 2] + starts[first]) / 2, 3)))
         offset += len(sentence) + 1
     return marks
