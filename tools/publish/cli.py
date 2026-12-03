@@ -30,6 +30,10 @@ def _parse(argv):
     parser.add_argument('--network', required=True, choices=NETWORKS)
     parser.add_argument('--publish', action='store_true')
     parser.add_argument('--confirm-id')
+    parser.add_argument('--tiktok-privacy', choices=('PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS',
+                                                      'FOLLOWER_OF_CREATOR', 'SELF_ONLY'),
+                        help='tiktok: post directly with this visibility instead of sending a draft '
+                             '(public only after TikTok audits the app)')
     parser.add_argument('--republish', action='store_true',
                         help='allow a second post to a network that already has this one')
     return parser.parse_args(argv)
@@ -64,13 +68,16 @@ def _missing_for(post, network) -> str | None:
     return None
 
 
-def _run(network, post, transport, get_secret, host, save_secret=None) -> str:
+def _run(network, post, transport, get_secret, host, save_secret=None, tiktok_privacy=None) -> str:
     images = [post.root / p for p in post.images.get(network, [])]
     if network == 'tiktok':
         token = tiktok.access_token(transport, get_secret(tiktok.CLIENT_KEY_SECRET),
                                     get_secret(tiktok.CLIENT_SECRET_SECRET),
                                     get_secret(tiktok.REFRESH_SECRET), save=save_secret)
-        return tiktok.upload_draft(transport, token, (post.root / post.meta['tiktok_video']).read_bytes())
+        video = (post.root / post.meta['tiktok_video']).read_bytes()
+        if tiktok_privacy:
+            return tiktok.publish_direct(transport, token, video, post.texts['tiktok'], tiktok_privacy)
+        return tiktok.upload_draft(transport, token, video)
     if network in ('linkedin_en', 'linkedin_ua'):
         token = get_secret(linkedin.TOKEN_SECRET)
         return linkedin.publish(transport, token, post.texts[network], images)
@@ -130,7 +137,7 @@ def main(argv=None, transport=None, get_secret=None, host=None, save_secret=None
         host = host or gcs.PublicHost(post.id)
         save_secret = save_secret or secrets.put_secret
     try:
-        result = _run(args.network, post, transport, get_secret, host, save_secret)
+        result = _run(args.network, post, transport, get_secret, host, save_secret, args.tiktok_privacy)
     except secrets.SecretError as error:
         print(error)
         return EXIT_SECRET
@@ -140,7 +147,7 @@ def main(argv=None, transport=None, get_secret=None, host=None, save_secret=None
         return EXIT_API
     if args.publish:
         weekly_report.record(post.root, args.network, result)
-        if args.network == 'tiktok':
+        if args.network == 'tiktok' and not args.tiktok_privacy:
             (clipboard or _pbcopy)(post.texts['tiktok'])
             print('TikTok: the draft is in the inbox; the caption is in the clipboard — paste it, '
                   'choose «Усі» and post from the app.')

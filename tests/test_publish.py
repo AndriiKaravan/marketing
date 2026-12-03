@@ -102,6 +102,12 @@ class FakeTransport:
             return http.Response(200, {}, {'data': {'publish_id': 'v_inbox_9',
                                                     'upload_url': 'https://tt-upload/9'},
                                            'error': {'code': 'ok'}})
+        if url.endswith('/creator_info/query/'):
+            return http.Response(200, {}, {'data': {'privacy_level_options': ['PUBLIC_TO_EVERYONE', 'SELF_ONLY']},
+                                           'error': {'code': 'ok'}})
+        if url.endswith('/post/publish/video/init/'):
+            return http.Response(200, {}, {'data': {'publish_id': 'p_pub_5', 'upload_url': 'https://tt-upload/5'},
+                                           'error': {'code': 'ok'}})
         if url.startswith('https://tt-upload/'):
             return http.Response(201, {}, None)
         if url.endswith('/token'):
@@ -423,6 +429,24 @@ class TikTokPublishTest(unittest.TestCase):
                                 save_secret=lambda k, v: saved.update({k: v}), clipboard=lambda t: None)
         self.assertEqual(code, 0, out.getvalue())
         self.assertEqual(saved, {})
+
+    def test_privacy_flag_should_post_directly_with_caption(self):
+        copied = []
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            transport = FakeTransport()
+            with redirect_stdout(out):
+                code = cli.main([str(make_post(tmp, approved=True)), '--network', 'tiktok', '--publish',
+                                 '--confirm-id', '2026-12-01-demo', '--tiktok-privacy', 'SELF_ONLY'],
+                                transport=transport, get_secret=FakeSecrets(), host=FakeHost(),
+                                save_secret=lambda k, v: None, clipboard=copied.append)
+        self.assertEqual(code, 0, out.getvalue())
+        init = [c for c in transport.calls if c['url'].endswith('/post/publish/video/init/')][0]
+        self.assertEqual(init['json']['post_info'], {'title': 'Залікова вага за секунди #зерно',
+                                                     'privacy_level': 'SELF_ONLY'})
+        self.assertFalse(any('/inbox/' in c['url'] for c in transport.calls))
+        self.assertEqual(copied, [])
+        self.assertIn('p_pub_5', out.getvalue())
 
     def test_without_video_should_fail_before_any_call(self):
         with tempfile.TemporaryDirectory() as tmp:
