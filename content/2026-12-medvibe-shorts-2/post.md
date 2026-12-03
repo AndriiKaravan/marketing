@@ -4,7 +4,7 @@ date: 2026-12
 product: medvibe
 source: script.md; запис 02.12 на Samsung, демо-профіль «Марія»
 music: власний фон (ffmpeg, синтез акордів) — без ліцензійних обмежень
-voice: Google Cloud TTS uk-UA-Standard-A; «MedVibe» читається «Медвайб»
+voice: ElevenLabs eleven_v4 — Anna Stepanenko (власник 03.12); назви кирилицею
 instagram_reel: video/medvibe_short2_uk.mp4
 facebook_reel: video/medvibe_short2_uk.mp4
 youtube_video: video/medvibe_short2_uk.mp4
@@ -13,7 +13,7 @@ youtube_title: Живете окремо від батьків? MedVibe пока
 youtube_description: У MedVibe ви бачите, що мама вже прийняла ліки, а кожен прийом зберігається в історії. Google Play і App Store: https://karavanstudio.dev/medvibe.html #ліки #турбота #батьки
 youtube_tags: [MedVibe, нагадування про ліки, турбота про батьків, опікун, ліки]
 schedule: instagram, facebook_reel, youtube, tiktok — 2026-12-05 (пт) 19:00 за планом (medvibe Reels вт/пт увечері)
-approved: 2026-12-03 owner via hub 2026-12-medvibe-shorts-2 sha:ce7209a87d82
+approved: 2026-12-03 owner via hub 2026-12-medvibe-shorts-2 sha:a1b363d3bfc0
 ---
 
 ## Instagram UA
