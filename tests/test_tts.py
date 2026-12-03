@@ -39,17 +39,24 @@ class ElevenLabsTest(unittest.TestCase):
         self.assertEqual(call['json']['text'], 'Мам, привіт. Медвайб нагадає.')
         self.assertEqual(call['json']['model_id'], 'eleven_v4')
         self.assertEqual(call['json']['language_code'], 'uk')
-        # Cut in the middle of the pause: «.» ends at 1.2 s, «М» starts at 1.3 s. Cutting at the
-        # first letter's start clipped its onset into the previous sentence («аа», «ггрейн»).
-        self.assertEqual(marks, [('s0', 0.0), ('s1', 1.25)])
+        # ElevenLabs stretches the final «.» over the whole pause (here 1.1–1.2 s), so its middle is
+        # the middle of the pause. Cutting at the next letter clipped its onset («аа», «ггрейн»).
+        self.assertEqual(marks, [('s0', 0.0), ('s1', 1.15)])
 
     def test_audio_tags_should_not_shift_sentence_marks(self):
         transport = FakeEleven()
         with tempfile.TemporaryDirectory() as tmp:
             marks = tts.eleven_synthesize(transport, ['[sighs] Знову завтра.', 'А тут уже є.'], 'V',
                                           Path(tmp) / 'v.mp3', key='K')
-        # «.» of «[sighs] Знову завтра.» ends at 2.1 s, «А» starts at 2.2 s.
-        self.assertEqual(marks, [('s0', 0.0), ('s1', 2.15)])
+        # «.» of «[sighs] Знову завтра.» spans 2.0–2.1 s.
+        self.assertEqual(marks, [('s0', 0.0), ('s1', 2.05)])
+
+    def test_sentence_without_final_punctuation_should_cut_between_words(self):
+        transport = FakeEleven()
+        with tempfile.TemporaryDirectory() as tmp:
+            marks = tts.eleven_synthesize(transport, ['Знову завтра', 'А тут є'], 'V', Path(tmp) / 'v.mp3', key='K')
+        # «а» ends at 1.2 s, «А» starts at 1.3 s.
+        self.assertEqual(marks, [('s0', 0.0), ('s1', 1.25)])
 
     def test_cast_should_name_each_product_voice(self):
         self.assertEqual(tts.ELEVEN_VOICES['duval'], 'B31Kx7rXmNnYqp1QWHR2')

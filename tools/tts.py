@@ -103,8 +103,13 @@ def eleven_synthesize(transport, sentences: list[str], voice: str, out: Path, ke
     marks, offset = [('s0', 0.0)], len(spoken[0]) + 1
     for i, sentence in enumerate(spoken[1:], start=1):
         first = min(offset, len(starts) - 1)
-        # The first letter's start lags the real onset by a few hundredths of a second; cutting
-        # there leaves that onset in the previous slice, heard twice («аа», «ггрейн»). Cut mid-pause.
-        marks.append((f's{i}', round((ends[first - 2] + starts[first]) / 2, 3)))
+        last = first - 2  # the previous sentence's final character
+        # ElevenLabs stretches final punctuation over the whole pause, so its middle is the middle
+        # of the pause; cutting at the next letter clipped its onset, heard twice («аа», «ггрейн»).
+        if spoken[i - 1][-1] in '.?!…':
+            cut = (starts[last] + ends[last]) / 2
+        else:
+            cut = (ends[last] + starts[first]) / 2
+        marks.append((f's{i}', round(cut, 3)))
         offset += len(sentence) + 1
     return marks
