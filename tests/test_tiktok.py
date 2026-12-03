@@ -23,6 +23,12 @@ class FakeTikTok:
             return http.Response(200, {}, self.token_body)
         if url == tiktok.INBOX_INIT_URL:
             return http.Response(200, {}, self.init_body)
+        if url == tiktok.CREATOR_INFO_URL:
+            return http.Response(200, {}, {'data': {'creator_username': 'karavanstudio.dev',
+                                                    'privacy_level_options': ['PUBLIC_TO_EVERYONE', 'SELF_ONLY']},
+                                           'error': {'code': 'ok'}})
+        if url == tiktok.DIRECT_INIT_URL:
+            return http.Response(200, {}, self.init_body)
         if url.startswith(tiktok.USER_INFO_URL):
             return http.Response(200, {}, {'data': {'user': {'open_id': 'OPEN',
                                                              'display_name': 'Karavan Studio'}},
@@ -43,7 +49,7 @@ class PkceTest(unittest.TestCase):
         query = urllib.parse.parse_qs(urllib.parse.urlparse(
             tiktok.auth_url('KEY', 'STATE', 'CHAL', setup.REDIRECT_URI)).query)
         self.assertEqual(query['client_key'], ['KEY'])
-        self.assertEqual(query['scope'], ['user.info.basic,video.upload'])
+        self.assertEqual(query['scope'], ['user.info.basic,video.upload,video.publish'])
         self.assertEqual(query['response_type'], ['code'])
         self.assertEqual(query['code_challenge'], ['CHAL'])
         self.assertEqual(query['code_challenge_method'], ['S256'])
@@ -107,6 +113,35 @@ class UploadDraftTest(unittest.TestCase):
     def test_file_over_single_chunk_limit_should_be_refused(self):
         with self.assertRaises(ValueError):
             tiktok.upload_draft(FakeTikTok(), 'AT', b'\x01' * 11, max_single=10)
+
+
+class DirectPostTest(unittest.TestCase):
+    def test_should_post_with_caption_and_privacy_offered_by_creator_info(self):
+        transport = FakeTikTok()
+        publish_id = tiktok.publish_direct(transport, 'AT', b'\x01' * 100, 'Підпис #зерно',
+                                          'PUBLIC_TO_EVERYONE')
+        info, init, put = transport.calls
+        self.assertEqual(info['url'], tiktok.CREATOR_INFO_URL)
+        self.assertEqual(init['url'], tiktok.DIRECT_INIT_URL)
+        self.assertEqual(init['json']['post_info']['title'], 'Підпис #зерно')
+        self.assertEqual(init['json']['post_info']['privacy_level'], 'PUBLIC_TO_EVERYONE')
+        self.assertEqual(init['json']['source_info']['video_size'], 100)
+        self.assertEqual(put['headers']['Content-Range'], 'bytes 0-99/100')
+        self.assertEqual(publish_id, 'v_inbox_1')
+
+    def test_privacy_not_offered_should_be_refused_before_upload(self):
+        transport = FakeTikTok()
+        with self.assertRaises(RuntimeError) as caught:
+            tiktok.publish_direct(transport, 'AT', b'\x01', 'x', 'FOLLOWER_OF_CREATOR')
+        self.assertIn('PUBLIC_TO_EVERYONE', str(caught.exception))
+        self.assertEqual(len(transport.calls), 1)
+
+    def test_init_error_code_should_surface(self):
+        transport = FakeTikTok(init_body={'data': {}, 'error': {
+            'code': 'unaudited_client_can_only_post_to_private_accounts', 'message': 'private only'}})
+        with self.assertRaises(RuntimeError) as caught:
+            tiktok.publish_direct(transport, 'AT', b'\x01', 'x', 'PUBLIC_TO_EVERYONE')
+        self.assertIn('unaudited_client_can_only_post_to_private_accounts', str(caught.exception))
 
 
 class SetupTest(unittest.TestCase):

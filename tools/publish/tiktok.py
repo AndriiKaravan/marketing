@@ -13,7 +13,9 @@ AUTH_URL = 'https://www.tiktok.com/v2/auth/authorize/'
 TOKEN_URL = 'https://open.tiktokapis.com/v2/oauth/token/'
 USER_INFO_URL = 'https://open.tiktokapis.com/v2/user/info/'
 INBOX_INIT_URL = 'https://open.tiktokapis.com/v2/post/publish/inbox/video/init/'
-SCOPES = 'user.info.basic,video.upload'
+CREATOR_INFO_URL = 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/'
+DIRECT_INIT_URL = 'https://open.tiktokapis.com/v2/post/publish/video/init/'
+SCOPES = 'user.info.basic,video.upload,video.publish'
 
 CLIENT_KEY_SECRET = 'tiktok-client-key'
 CLIENT_SECRET_SECRET = 'tiktok-client-secret'
@@ -66,17 +68,42 @@ def user_info(transport, token: str) -> dict:
     return (body.get('data') or {}).get('user') or {}
 
 
-def upload_draft(transport, token: str, video: bytes, max_single: int = MAX_SINGLE_CHUNK) -> str:
-    size = len(video)
+def _json_post(transport, url: str, token: str, body: dict) -> dict:
+    reply = transport.request('POST', url, json=body, headers={
+        'Authorization': f'Bearer {token}', 'Content-Type': 'application/json; charset=UTF-8'}).body or {}
+    error = reply.get('error') or {}
+    if error.get('code') != 'ok':
+        raise RuntimeError(f'tiktok {url.rsplit("/v2/", 1)[-1]}: {error.get("code")}: {error.get("message", "")}')
+    return reply.get('data') or {}
+
+
+def _source(size: int, max_single: int) -> dict:
     if size > max_single:
         raise ValueError(f'video is {size} bytes; files over {max_single} need chunked upload')
-    init = transport.request('POST', INBOX_INIT_URL, headers={
-        'Authorization': f'Bearer {token}', 'Content-Type': 'application/json; charset=UTF-8'},
-        json={'source_info': {'source': 'FILE_UPLOAD', 'video_size': size,
-                              'chunk_size': size, 'total_chunk_count': 1}}).body or {}
-    error = init.get('error') or {}
-    if error.get('code') != 'ok':
-        raise RuntimeError(f'tiktok init: {error.get("code")}: {error.get("message", "")}')
-    transport.request('PUT', init['data']['upload_url'], data=video, headers={
+    return {'source': 'FILE_UPLOAD', 'video_size': size, 'chunk_size': size, 'total_chunk_count': 1}
+
+
+def _put(transport, upload_url: str, video: bytes) -> None:
+    size = len(video)
+    transport.request('PUT', upload_url, data=video, headers={
         'Content-Type': 'video/mp4', 'Content-Range': f'bytes 0-{size - 1}/{size}'})
-    return init['data']['publish_id']
+
+
+def upload_draft(transport, token: str, video: bytes, max_single: int = MAX_SINGLE_CHUNK) -> str:
+    data = _json_post(transport, INBOX_INIT_URL, token,
+                      {'source_info': _source(len(video), max_single)})
+    _put(transport, data['upload_url'], video)
+    return data['publish_id']
+
+
+def publish_direct(transport, token: str, video: bytes, caption: str, privacy: str,
+                   max_single: int = MAX_SINGLE_CHUNK) -> str:
+    """Posts straight to the profile (video.publish); TikTok requires creator_info first."""
+    offered = _json_post(transport, CREATOR_INFO_URL, token, {}).get('privacy_level_options') or []
+    if privacy not in offered:
+        raise RuntimeError(f'tiktok: privacy {privacy} is not offered; TikTok allows {offered}')
+    data = _json_post(transport, DIRECT_INIT_URL, token, {
+        'post_info': {'title': caption, 'privacy_level': privacy},
+        'source_info': _source(len(video), max_single)})
+    _put(transport, data['upload_url'], video)
+    return data['publish_id']
