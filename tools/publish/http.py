@@ -81,6 +81,9 @@ class DryRunTransport:
             line += f' <{len(data)} bytes>'
         print(line, file=self.out)
         fake = f'dry-{self.count}'
+        if 'open.tiktokapis.com' in url:
+            return Response(200, {}, {'access_token': 'dry-token', 'error': {'code': 'ok'},
+                                      'data': {'publish_id': fake, 'upload_url': f'https://dry-run/upload/{fake}'}})
         if url.endswith('/me'):
             from tools.publish.meta import INSTAGRAM_ID, PAGE_ID  # local: meta is the only caller of /me
             return Response(200, {}, {'id': PAGE_ID, 'name': 'Karavan Studio',

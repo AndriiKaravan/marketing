@@ -22,6 +22,7 @@ facebook_images: [images/01.png]
 youtube_video: video/short.mp4
 youtube_title: Grain Calculator in 10 seconds
 facebook_reel: video/short.mp4
+tiktok_video: video/short.mp4
 approved: {approved}
 ---
 
@@ -40,6 +41,10 @@ Grain Calculator #зерно
 ## Facebook Reel UA
 
 Grain Calculator: залікова вага за секунди.
+
+## TikTok UA
+
+Залікова вага за секунди #зерно
 """
 
 
@@ -91,6 +96,14 @@ class FakeTransport:
             return http.Response(200, {}, {'id': 'published-1'})
         if '/media' in url or '/photos' in url:
             return http.Response(200, {}, {'id': f'c{n}'})
+        if url == 'https://open.tiktokapis.com/v2/oauth/token/':
+            return http.Response(200, {}, {'access_token': 'tt-access', 'refresh_token': 'tt-rotated'})
+        if url.endswith('/inbox/video/init/'):
+            return http.Response(200, {}, {'data': {'publish_id': 'v_inbox_9',
+                                                    'upload_url': 'https://tt-upload/9'},
+                                           'error': {'code': 'ok'}})
+        if url.startswith('https://tt-upload/'):
+            return http.Response(201, {}, None)
         if url.endswith('/token'):
             return http.Response(200, {}, {'access_token': 'yt-access'})
         if 'uploadType=resumable' in url:
@@ -381,6 +394,44 @@ class YouTubePublishTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             code, out, _, _ = run_cli([str(make_post(tmp)), '--network', 'youtube'])
         self.assertEqual(code, 0, out)
+
+
+class TikTokPublishTest(unittest.TestCase):
+    def test_approved_publish_should_upload_draft_save_token_and_copy_caption(self):
+        saved, copied = {}, []
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            transport = FakeTransport()
+            with redirect_stdout(out):
+                code = cli.main([str(make_post(tmp, approved=True)), '--network', 'tiktok', '--publish',
+                                 '--confirm-id', '2026-12-01-demo'],
+                                transport=transport, get_secret=FakeSecrets(), host=FakeHost(),
+                                save_secret=lambda k, v: saved.update({k: v}), clipboard=copied.append)
+        self.assertEqual(code, 0, out.getvalue())
+        put = [c for c in transport.calls if c['url'].startswith('https://tt-upload/')][0]
+        self.assertEqual(put['headers']['Content-Range'], 'bytes 0-15/16')
+        self.assertEqual(saved, {'tiktok-refresh-token': 'tt-rotated'})
+        self.assertEqual(copied, ['Залікова вага за секунди #зерно'])
+        self.assertIn('v_inbox_9', out.getvalue())
+
+    def test_dry_run_should_send_nothing_and_save_nothing(self):
+        saved = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = cli.main([str(make_post(tmp)), '--network', 'tiktok'],
+                                save_secret=lambda k, v: saved.update({k: v}), clipboard=lambda t: None)
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertEqual(saved, {})
+
+    def test_without_video_should_fail_before_any_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_post(tmp)
+            text = (root / 'post.md').read_text(encoding='utf-8').replace('tiktok_video: video/short.mp4\n', '')
+            (root / 'post.md').write_text(text, encoding='utf-8')
+            code, out, transport, _ = run_cli([str(root), '--network', 'tiktok'])
+        self.assertEqual(code, 1)
+        self.assertIn('tiktok_video', out)
 
 
 class RobustnessTest(unittest.TestCase):

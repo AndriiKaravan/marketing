@@ -1,0 +1,82 @@
+"""TikTok: uploads a finished video as a draft to the studio account's inbox (Content Posting API).
+
+The owner finishes the post in the TikTok app (caption, who can see it, «Опублікувати»):
+the `video.upload` scope cannot post on its own, which also keeps unaudited-app limits out of the way.
+"""
+from __future__ import annotations
+
+import hashlib
+import secrets as pysecrets
+import urllib.parse
+
+AUTH_URL = 'https://www.tiktok.com/v2/auth/authorize/'
+TOKEN_URL = 'https://open.tiktokapis.com/v2/oauth/token/'
+USER_INFO_URL = 'https://open.tiktokapis.com/v2/user/info/'
+INBOX_INIT_URL = 'https://open.tiktokapis.com/v2/post/publish/inbox/video/init/'
+SCOPES = 'user.info.basic,video.upload'
+
+CLIENT_KEY_SECRET = 'tiktok-client-key'
+CLIENT_SECRET_SECRET = 'tiktok-client-secret'
+REFRESH_SECRET = 'tiktok-refresh-token'
+OPEN_ID_SECRET = 'tiktok-open-id'
+
+# One PUT is enough below 64 MB; our Shorts are far smaller, so chunking is not implemented.
+MAX_SINGLE_CHUNK = 64 * 1024 * 1024
+
+
+def pkce() -> tuple[str, str]:
+    verifier = pysecrets.token_urlsafe(48)  # 64 chars of A-Z a-z 0-9 - _
+    # TikTok's desktop flow wants the SHA-256 as hex, unlike the usual base64url.
+    return verifier, hashlib.sha256(verifier.encode()).hexdigest()
+
+
+def auth_url(client_key: str, state: str, challenge: str, redirect_uri: str) -> str:
+    return AUTH_URL + '?' + urllib.parse.urlencode({
+        'client_key': client_key, 'scope': SCOPES, 'response_type': 'code',
+        'redirect_uri': redirect_uri, 'state': state,
+        'code_challenge': challenge, 'code_challenge_method': 'S256'})
+
+
+def _token(transport, params: dict) -> dict:
+    body = transport.request('POST', TOKEN_URL, params=params).body or {}
+    if 'access_token' not in body:
+        raise RuntimeError(f'tiktok token: {body.get("error", "no access_token")}: '
+                           f'{body.get("error_description", "")}')
+    return body
+
+
+def exchange_code(transport, client_key, client_secret, code, verifier, redirect_uri) -> dict:
+    return _token(transport, {'client_key': client_key, 'client_secret': client_secret, 'code': code,
+                              'grant_type': 'authorization_code', 'redirect_uri': redirect_uri,
+                              'code_verifier': verifier})
+
+
+def access_token(transport, client_key, client_secret, refresh_token, save) -> str:
+    """Refreshes the access token; TikTok rotates refresh tokens, so the new one is saved at once."""
+    body = _token(transport, {'client_key': client_key, 'client_secret': client_secret,
+                              'grant_type': 'refresh_token', 'refresh_token': refresh_token})
+    if body.get('refresh_token') and body['refresh_token'] != refresh_token:
+        save(REFRESH_SECRET, body['refresh_token'])
+    return body['access_token']
+
+
+def user_info(transport, token: str) -> dict:
+    body = transport.request('GET', USER_INFO_URL, headers={'Authorization': f'Bearer {token}'},
+                             params={'fields': 'open_id,display_name'}).body or {}
+    return (body.get('data') or {}).get('user') or {}
+
+
+def upload_draft(transport, token: str, video: bytes, max_single: int = MAX_SINGLE_CHUNK) -> str:
+    size = len(video)
+    if size > max_single:
+        raise ValueError(f'video is {size} bytes; files over {max_single} need chunked upload')
+    init = transport.request('POST', INBOX_INIT_URL, headers={
+        'Authorization': f'Bearer {token}', 'Content-Type': 'application/json; charset=UTF-8'},
+        json={'source_info': {'source': 'FILE_UPLOAD', 'video_size': size,
+                              'chunk_size': size, 'total_chunk_count': 1}}).body or {}
+    error = init.get('error') or {}
+    if error.get('code') != 'ok':
+        raise RuntimeError(f'tiktok init: {error.get("code")}: {error.get("message", "")}')
+    transport.request('PUT', init['data']['upload_url'], data=video, headers={
+        'Content-Type': 'video/mp4', 'Content-Range': f'bytes 0-{size - 1}/{size}'})
+    return init['data']['publish_id']

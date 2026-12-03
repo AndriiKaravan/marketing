@@ -3,6 +3,7 @@
 python3 -m tools.publish.setup linkedin --client-id <id>
 python3 -m tools.publish.setup meta --app-id <id>
 python3 -m tools.publish.setup youtube
+python3 -m tools.publish.setup tiktok
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from tools.publish import http, meta, secrets, youtube
+from tools.publish import http, meta, secrets, tiktok, youtube
 
 REDIRECT_URI = 'http://localhost:8765/callback'
 LINKEDIN_AUTH = 'https://www.linkedin.com/oauth/v2/authorization'
@@ -81,6 +82,16 @@ def save_youtube_token(transport, token_body: dict, save=secrets.put_secret) -> 
     return title
 
 
+def save_tiktok_token(transport, token_body: dict, save=secrets.put_secret) -> str:
+    """Saves the refresh token and open_id once the sign-in granted video.upload."""
+    if 'video.upload' not in token_body.get('scope', '').split(','):
+        raise RuntimeError('TikTok sign-in did not grant video.upload; token NOT saved')
+    name = tiktok.user_info(transport, token_body['access_token']).get('display_name', '?')
+    save(tiktok.REFRESH_SECRET, token_body['refresh_token'])
+    save(tiktok.OPEN_ID_SECRET, token_body['open_id'])
+    return name
+
+
 def _wait_for_code(auth_url: str, state: str) -> str:
     """Opens the browser and returns the ?code= that comes back to localhost:8765."""
     result = {}
@@ -110,7 +121,7 @@ def _wait_for_code(auth_url: str, state: str) -> str:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog='setup')
-    parser.add_argument('network', choices=('linkedin', 'meta', 'youtube'))
+    parser.add_argument('network', choices=('linkedin', 'meta', 'youtube', 'tiktok'))
     parser.add_argument('--client-id')
     parser.add_argument('--app-id')
     parser.add_argument('--check-only', action='store_true',
@@ -124,6 +135,18 @@ def main(argv=None) -> int:
                                         secrets.get_secret('linkedin-client-secret'))
         secrets.put_secret('linkedin-access-token', token)
         print(f'LinkedIn token saved; valid for {days} days — renew before it ends.')
+    elif args.network == 'tiktok':
+        key = secrets.get_secret(tiktok.CLIENT_KEY_SECRET)
+        verifier, challenge = tiktok.pkce()
+        code = _wait_for_code(tiktok.auth_url(key, state, challenge, REDIRECT_URI), state)
+        body = tiktok.exchange_code(transport, key, secrets.get_secret(tiktok.CLIENT_SECRET_SECRET),
+                                    code, verifier, REDIRECT_URI)
+        try:
+            name = save_tiktok_token(transport, body)
+        except RuntimeError as error:
+            print(error)
+            return 2
+        print(f'TikTok: signed in as "{name}"; refresh token saved (rotates on every use).')
     elif args.network == 'meta':
         long_token = meta_long_token(transport, args.app_id, secrets.get_secret('meta-app-secret'),
                                      secrets.get_secret('meta-user-token'))

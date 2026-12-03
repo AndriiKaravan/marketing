@@ -19,9 +19,10 @@ SECTIONS = {
     'Facebook UA': 'facebook',
     'Instagram UA': 'instagram',
     'Facebook Reel UA': 'facebook_reel',
+    'TikTok UA': 'tiktok',
 }
 TEXT_LIMITS = {'linkedin_en': 3000, 'linkedin_ua': 3000, 'facebook': 63206, 'instagram': 2200,
-               'facebook_reel': 2200}
+               'facebook_reel': 2200, 'tiktok': 2200}
 INSTAGRAM_HASHTAGS = 30
 INSTAGRAM_SLIDES = 10
 INSTAGRAM_SIZE = (1080, 1350)
@@ -83,7 +84,7 @@ def content_hash(post: Post) -> str:
     for key in sorted(post.texts):
         digest.update(f'{key}\n{post.texts[key]}\n'.encode('utf-8'))
     media = sorted({rel for paths in post.images.values() for rel in paths}
-                   | {post.meta.get(k) for k in ('youtube_video', 'instagram_reel', 'facebook_reel')
+                   | {post.meta.get(k) for k in ('youtube_video', 'instagram_reel', 'facebook_reel', 'tiktok_video')
                       if post.meta.get(k)})
     for rel in media:
         path = post.root / rel

@@ -1,22 +1,25 @@
 """Publishes one post package to one network. Dry run unless --publish.
 
-python3 -m tools.publish.cli content/<id> --network linkedin_en|linkedin_ua|facebook|instagram|youtube
+python3 -m tools.publish.cli content/<id> --network linkedin_en|linkedin_ua|facebook|instagram|youtube|facebook_reel|tiktok
     [--publish --confirm-id <id>]
 
 --publish works only when post.md has `approved: YYYY-MM-DD owner via hub` (set after the
 owner's «так» passed on by the hub) and --confirm-id repeats the post id.
+tiktok sends the video to the studio account's TikTok inbox as a draft and copies the caption to
+the clipboard; the owner posts it from the TikTok app.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 from tools import package, weekly_report
-from tools.publish import gcs, http, linkedin, meta, secrets, youtube
+from tools.publish import gcs, http, linkedin, meta, secrets, tiktok, youtube
 
-NETWORKS = ('linkedin_en', 'linkedin_ua', 'facebook', 'instagram', 'youtube', 'facebook_reel')
+NETWORKS = ('linkedin_en', 'linkedin_ua', 'facebook', 'instagram', 'youtube', 'facebook_reel', 'tiktok')
 
 EXIT_OK, EXIT_INVALID, EXIT_GATE, EXIT_SECRET, EXIT_API = 0, 1, 2, 3, 4
 
@@ -54,13 +57,20 @@ def _missing_for(post, network) -> str | None:
             return 'youtube: needs youtube_video and youtube_title in post.md'
     elif network == 'facebook_reel' and not post.meta.get('facebook_reel'):
         return 'facebook_reel: needs facebook_reel (video) in post.md'
+    elif network == 'tiktok' and not post.meta.get('tiktok_video'):
+        return 'tiktok: needs tiktok_video in post.md'
     if network != 'youtube' and not post.texts.get(network):
         return f'{network}: no text section in post.md'
     return None
 
 
-def _run(network, post, transport, get_secret, host) -> str:
+def _run(network, post, transport, get_secret, host, save_secret=None) -> str:
     images = [post.root / p for p in post.images.get(network, [])]
+    if network == 'tiktok':
+        token = tiktok.access_token(transport, get_secret(tiktok.CLIENT_KEY_SECRET),
+                                    get_secret(tiktok.CLIENT_SECRET_SECRET),
+                                    get_secret(tiktok.REFRESH_SECRET), save=save_secret)
+        return tiktok.upload_draft(transport, token, (post.root / post.meta['tiktok_video']).read_bytes())
     if network in ('linkedin_en', 'linkedin_ua'):
         token = get_secret(linkedin.TOKEN_SECRET)
         return linkedin.publish(transport, token, post.texts[network], images)
@@ -90,7 +100,11 @@ def _dry_secret(name: str) -> str:
     return f'<{name}>'
 
 
-def main(argv=None, transport=None, get_secret=None, host=None) -> int:
+def _pbcopy(text: str) -> None:
+    subprocess.run(['pbcopy'], input=text, text=True, check=False)
+
+
+def main(argv=None, transport=None, get_secret=None, host=None, save_secret=None, clipboard=None) -> int:
     args = _parse(argv)
     post = package.load_post(args.post)
     problems = package.validate(post)
@@ -109,12 +123,14 @@ def main(argv=None, transport=None, get_secret=None, host=None) -> int:
         transport = http.DryRunTransport(sys.stdout)
         get_secret = _dry_secret
         host = gcs.DryRunHost(post.id)
+        save_secret = lambda name, value: print(f'(dry run: {name} would be saved)')
     else:
         transport = transport or http.UrllibTransport()
         get_secret = get_secret or secrets.get_secret
         host = host or gcs.PublicHost(post.id)
+        save_secret = save_secret or secrets.put_secret
     try:
-        result = _run(args.network, post, transport, get_secret, host)
+        result = _run(args.network, post, transport, get_secret, host, save_secret)
     except secrets.SecretError as error:
         print(error)
         return EXIT_SECRET
@@ -124,6 +140,10 @@ def main(argv=None, transport=None, get_secret=None, host=None) -> int:
         return EXIT_API
     if args.publish:
         weekly_report.record(post.root, args.network, result)
+        if args.network == 'tiktok':
+            (clipboard or _pbcopy)(post.texts['tiktok'])
+            print('TikTok: the draft is in the inbox; the caption is in the clipboard — paste it, '
+                  'choose «Усі» and post from the app.')
     print(f'{"DRY RUN done" if not args.publish else "published"} {args.network}: {result}')
     return EXIT_OK
 
