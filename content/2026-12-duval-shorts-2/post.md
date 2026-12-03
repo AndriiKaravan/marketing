@@ -11,7 +11,8 @@ youtube_video: video/duval_short2_uk.mp4
 youtube_title: Скільки ТТН за день? Звіт одним дотиком | Grain Calculator #Shorts
 youtube_description: Кожна ТТН з вагою, якістю й екіпажем у телефоні, залікова вага вже порахована, а звіт за всі ТТН відкривається одним дотиком. Google Play і App Store: https://karavanstudio.dev/duval.html #зерно #елеватор #агро
 youtube_tags: [Grain Calculator, ТТН, залікова вага, облік зерна, елеватор]
-approved:
+schedule: instagram, facebook_reel, youtube — 2026-12-08 (пн) 09:00 за планом (duval Reels пн зранку)
+approved: 2026-12-03 owner via hub 2026-12-duval-shorts-2 sha:9e9271c694df
 ---
 
 ## Instagram UA

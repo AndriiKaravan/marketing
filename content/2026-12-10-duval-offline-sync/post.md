@@ -7,7 +7,7 @@ facts-checked: 2026-12-02 — номер версії прибрано (у ст�
 schedule: linkedin_en 2026-12-10 10:00; linkedin_ua 2026-12-11 10:00 (технічний пост — лише LinkedIn)
 linkedin_en_images: [images/en_01.png]
 linkedin_ua_images: [images/ua_01.png]
-approved:
+approved: 2026-12-03 owner via hub 2026-12-10-duval-offline-sync sha:6d40f2f0cde1
 ---
 
 ## LinkedIn EN

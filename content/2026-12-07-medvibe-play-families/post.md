@@ -3,11 +3,11 @@ id: 2026-12-07-medvibe-play-families
 date: 2026-12-07
 product: medvibe
 source: mainprojectmanagement/marketing/drafts/2026-11-30-medvibe-1-0-9-play-families.md; tasks/medvibe/2026-11-24-play-families-ads-rejection.md
-facts-checked: 2026-12-02 — обмеження реклами в коді є (ads_init_service.dart: maxAdContentRating PG, злито 28.11); 1.0.9+46 надіслано в Play 30.11. ПЕРЕД ПУБЛІКАЦІЄЮ підтвердити власнику: Play схвалив 1.0.9 і в консолі стоїть аудиторія 18+ та блокування AdMob
+facts-checked: 2026-12-03 — власник: Play схвалив 1.0.9; обмеження реклами в коді є (ads_init_service.dart: maxAdContentRating PG, злито 28.11)
 schedule: linkedin_en 2026-12-07 10:00; linkedin_ua 2026-12-08 10:00 (технічний пост — лише LinkedIn)
 linkedin_en_images: [images/en_01.png]
 linkedin_ua_images: [images/ua_01.png]
-approved:
+approved: 2026-12-03 owner via hub 2026-12-07-medvibe-play-families sha:3065c1596f7e
 ---
 
 ## LinkedIn EN
