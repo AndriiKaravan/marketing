@@ -229,6 +229,35 @@ class PhoneLayoutTest(unittest.TestCase):
         self.assertLessEqual(bottom, reels.PHONE_SCREEN[1] - reels.BEZEL)
 
 
+class HeaderIconAlignmentTest(unittest.TestCase):
+    """Owner 03.12: icons sit level with the headline's first line, clear of TikTok's back/search buttons."""
+
+    @staticmethod
+    def _first_line_centre(path):
+        with Image.open(path) as im:
+            alpha = im.getchannel('A')
+            w, h = alpha.size
+            rows = [y for y in range(h) if alpha.crop((0, y, w, y + 1)).getbbox()]
+        band = [rows[0]]
+        for y in rows[1:]:
+            if y - band[-1] > 3:
+                break
+            band.append(y)
+        return (band[0] + band[-1]) / 2
+
+    def test_icons_should_be_level_with_the_first_line_for_one_and_two_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for text in ('Нагадування прийде вчасно.', 'Розрахунок залікової ваги за кілька секунд.'):
+                out = reels.render_caption(text, Path(tmp) / 'c.png', position='header')
+                self.assertAlmostEqual(self._first_line_centre(out), reels.ICON_CENTER[1], delta=6, msg=text)
+        self.assertEqual(reels.ICON_CENTER[1], reels.MARK_CENTER[1])
+
+    def test_icons_should_sit_above_tiktok_buttons(self):
+        # TikTok's back arrow and search start around y 225 on a 1080x1920 frame (owner's screenshot).
+        self.assertLessEqual(reels.ICON_CENTER[1] + 34, 225)
+        self.assertLessEqual(reels.MARK_CENTER[1] + 28, 225)
+
+
 class PhoneFillTest(unittest.TestCase):
     def test_recording_should_fill_screen_width_without_white_strips(self):
         with tempfile.TemporaryDirectory() as tmp:

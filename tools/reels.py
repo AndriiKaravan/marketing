@@ -26,8 +26,10 @@ CONTENT_X = (120, 960)
 # without the Android button bar, so the tab bar fits and nothing is cut.
 HEADER_Y = (130, 270)
 HEADER_X = (136, 944)
-ICON_CENTER = (68, 200)     # app icon 68 px at x 34
-MARK_CENTER = (1012, 200)   # studio mark 56 px
+# Level with the headline's first line and 10 px further in than before (owner 03.12): this keeps them
+# clear of TikTok's back and search buttons, which sit around y 225–295.
+ICON_CENTER = (78, 171)     # app icon 68 px
+MARK_CENTER = (1002, 171)   # studio mark 56 px
 BEZEL = 16
 SCREEN_RADIUS = 64
 # Owner 02.12: the Samsung switched to gesture navigation; its thin bar stays in frame (was 135 px of buttons).
@@ -201,7 +203,7 @@ def framed_clip(src: Path, out: Path, start: float, length: float, duration: flo
 
 
 def _header_caption(text: str, out: Path, size: int = 58) -> Path:
-    """Headline between the app icon and the studio mark, centred over the phone."""
+    """Headline between the app icon and the studio mark, centred over the phone, top-aligned."""
     image = Image.new('RGBA', (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     # Shrink until the headline fits two lines: a third line would run under the phone.
@@ -212,7 +214,8 @@ def _header_caption(text: str, out: Path, size: int = 58) -> Path:
             break
         size -= 2
     line_h = round(size * 1.16)
-    top = HEADER_Y[0] + (HEADER_Y[1] - HEADER_Y[0] - line_h * len(lines)) // 2
+    # Top-aligned, not centred: the first line must stay level with the icons for one or two lines.
+    top = HEADER_Y[0] + 3
     for i, line in enumerate(lines):
         w = draw.textlength(line, font=font)
         draw.text(((WIDTH - w) / 2, top + i * line_h), line, font=font, fill=(19, 27, 46, 255))
