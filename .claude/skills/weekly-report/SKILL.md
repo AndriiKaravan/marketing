@@ -16,6 +16,7 @@ description: Use every Monday or whenever the hub or owner asks how the posts di
    | Facebook пост | `post_media_view` | `post_total_media_view_unique` (lifetime) | — |
    | Facebook Reel (`video_insights`) | `fb_reels_total_plays` | — | `blue_reels_play_count` (перші), `post_video_avg_time_watched` (мс) |
    | YouTube Shorts (Data API, OAuth) | `viewCount` | — | likes |
+   | TikTok (`video.list`) | `view_count` | — | likes, comments, shares; `publish_id` → `status/fetch` → `publicaly_available_post_id` → `video/query`; поки ролик у «Вхідних» — «ще чернетка» |
    | LinkedIn особистий | — | — | API немає: власник шле скріни «Аналітика» |
 
    Graph v23 відкидає старі `post_impressions*` («must be a valid insights metric») — не повертай їх. Метрика може прийти двічі (lifetime і day) — береться lifetime. Видалений пост дає «помилка»/«відео видалено» — це не збій. Помилка «Any of the pages_read_engagement…» — дозволи сторінки злетіли: власник відкриває Graph API Explorer (застосунок Karavan Studio Publisher, 8 дозволів з `read_insights`, `instagram_manage_insights`) і генерує токен заново.

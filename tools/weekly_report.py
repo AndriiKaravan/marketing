@@ -55,7 +55,8 @@ def _insights(transport, path: str, metrics: str, token: str) -> dict:
         'metric': metrics, 'access_token': token}).body)
 
 
-def _metrics(transport, row: dict, token: str, youtube_token: str = '') -> tuple[str, str, str]:
+def _metrics(transport, row: dict, token: str, youtube_token: str = '',
+             tiktok_token: str = '') -> tuple[str, str, str]:
     """Returns (views, reach, extra) for one published item."""
     network, item = row['network'], row['id']
     if network == 'instagram':
@@ -78,15 +79,24 @@ def _metrics(transport, row: dict, token: str, youtube_token: str = '') -> tuple
             return '—', '—', 'відео видалено'
         stats = items[0]['statistics']
         return stats.get('viewCount', '—'), '—', f'likes {stats.get("likeCount", 0)}'
+    if network == 'tiktok':
+        from tools.publish import tiktok
+        stats = tiktok.video_stats(transport, tiktok_token, item)
+        if not stats:
+            return '—', '—', 'ще чернетка у «Вхідних»'
+        return (str(stats.get('view_count', '—')), '—',
+                f'likes {stats.get("like_count", 0)}, comments {stats.get("comment_count", 0)}, '
+                f'shares {stats.get("share_count", 0)}')
     return '—', '—', 'немає API статистики для особистих постів'
 
 
-def render(monday: date, rows: list[dict], transport, token: str, youtube_token: str = '') -> str:
+def render(monday: date, rows: list[dict], transport, token: str, youtube_token: str = '',
+           tiktok_token: str = '') -> str:
     lines = [f'# Маркетинг: тиждень з {monday.isoformat()}', '',
              '## Охоплення постів', '', '| Пост | Мережа | Перегляди | Охоплення | Інше |', '|---|---|---|---|---|']
     for row in rows:
         try:
-            views, reach, extra = _metrics(transport, row, token, youtube_token)
+            views, reach, extra = _metrics(transport, row, token, youtube_token, tiktok_token)
         except Exception as error:  # one failed metric must not lose the whole report
             views, reach, extra = '—', '—', f'помилка: {error.__class__.__name__}'
         lines.append(f'| {row["post"]} | {row["network"]} | {views} | {reach} | {extra} |')
@@ -115,6 +125,12 @@ if __name__ == '__main__':
         from tools.publish import youtube
         youtube_token = youtube.access_token(transport, secrets.get_secret(youtube.CLIENT_SECRET),
                                              secrets.get_secret(youtube.REFRESH_SECRET))
+    tiktok_token = ''
+    if any(r['network'] == 'tiktok' for r in rows):
+        from tools.publish import tiktok
+        tiktok_token = tiktok.access_token(transport, secrets.get_secret(tiktok.CLIENT_KEY_SECRET),
+                                           secrets.get_secret(tiktok.CLIENT_SECRET_SECRET),
+                                           secrets.get_secret(tiktok.REFRESH_SECRET), save=secrets.put_secret)
     out = ROOT / 'report' / f'weekly_{monday.isoformat()}.md'
-    out.write_text(render(monday, rows, transport, token, youtube_token), encoding='utf-8')
+    out.write_text(render(monday, rows, transport, token, youtube_token, tiktok_token), encoding='utf-8')
     print(out)

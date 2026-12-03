@@ -29,6 +29,15 @@ class FakeTikTok:
                                            'error': {'code': 'ok'}})
         if url == tiktok.DIRECT_INIT_URL:
             return http.Response(200, {}, self.init_body)
+        if url == tiktok.STATUS_URL:
+            return http.Response(200, {}, {'data': {'status': 'PUBLISH_COMPLETE',
+                                                    'publicaly_available_post_id': [77150199]},
+                                           'error': {'code': 'ok'}})
+        if url.startswith(tiktok.VIDEO_QUERY_URL):
+            return http.Response(200, {}, {'data': {'videos': [{'id': '77150199', 'view_count': 412,
+                                                                'like_count': 7, 'comment_count': 1,
+                                                                'share_count': 2}]},
+                                           'error': {'code': 'ok'}})
         if url.startswith(tiktok.USER_INFO_URL):
             return http.Response(200, {}, {'data': {'user': {'open_id': 'OPEN',
                                                              'display_name': 'Karavan Studio'}},
@@ -49,7 +58,7 @@ class PkceTest(unittest.TestCase):
         query = urllib.parse.parse_qs(urllib.parse.urlparse(
             tiktok.auth_url('KEY', 'STATE', 'CHAL', setup.REDIRECT_URI)).query)
         self.assertEqual(query['client_key'], ['KEY'])
-        self.assertEqual(query['scope'], ['user.info.basic,video.upload,video.publish'])
+        self.assertEqual(query['scope'], ['user.info.basic,video.upload,video.publish,video.list'])
         self.assertEqual(query['response_type'], ['code'])
         self.assertEqual(query['code_challenge'], ['CHAL'])
         self.assertEqual(query['code_challenge_method'], ['S256'])
@@ -142,6 +151,24 @@ class DirectPostTest(unittest.TestCase):
         with self.assertRaises(RuntimeError) as caught:
             tiktok.publish_direct(transport, 'AT', b'\x01', 'x', 'PUBLIC_TO_EVERYONE')
         self.assertIn('unaudited_client_can_only_post_to_private_accounts', str(caught.exception))
+
+
+class StatsTest(unittest.TestCase):
+    def test_should_resolve_post_and_read_its_counts(self):
+        transport = FakeTikTok()
+        stats = tiktok.video_stats(transport, 'AT', 'v_inbox_file~1')
+        status, query = transport.calls
+        self.assertEqual(status['json'], {'publish_id': 'v_inbox_file~1'})
+        self.assertEqual(query['json'], {'filters': {'video_ids': ['77150199']}})
+        self.assertIn('view_count', query['url'])
+        self.assertEqual(stats, {'id': '77150199', 'view_count': 412, 'like_count': 7,
+                                 'comment_count': 1, 'share_count': 2})
+
+    def test_draft_not_posted_yet_should_give_none(self):
+        transport = FakeTikTok()
+        transport.request = lambda *a, **k: http.Response(200, {}, {
+            'data': {'status': 'SEND_TO_USER_INBOX'}, 'error': {'code': 'ok'}})
+        self.assertIsNone(tiktok.video_stats(transport, 'AT', 'v_inbox_file~2'))
 
 
 class SetupTest(unittest.TestCase):

@@ -41,9 +41,24 @@ class FakeGraph:
                 raise http.HttpError('400: The value must be a valid insights metric')
             return http.Response(200, {}, _data(fb_reels_total_plays=14, blue_reels_play_count=5,
                                                 post_video_avg_time_watched=27137))
+        if url.endswith('/status/fetch/'):
+            return http.Response(200, {}, {'data': {'status': 'PUBLISH_COMPLETE',
+                                                    'publicaly_available_post_id': [77]},
+                                           'error': {'code': 'ok'}})
+        if '/video/query/' in url:
+            return http.Response(200, {}, {'data': {'videos': [{'id': '77', 'view_count': 412, 'like_count': 7,
+                                                                'comment_count': 1, 'share_count': 2}]},
+                                           'error': {'code': 'ok'}})
         if 'youtube/v3/videos' in url:
             return http.Response(200, {}, {'items': [{'statistics': {'viewCount': '70', 'likeCount': '2'}}]})
         return http.Response(200, {}, {})
+
+
+class TikTokRowTest(unittest.TestCase):
+    def test_tiktok_should_show_views_and_engagement(self):
+        rows = [{'post': 't', 'network': 'tiktok', 'id': 'v_inbox_file~1', 'at': '2026-12-03T18:00'}]
+        text = weekly_report.render(date(2026, 11, 30), rows, FakeGraph(), 'TOKEN', tiktok_token='TT')
+        self.assertIn('| t | tiktok | 412 | — | likes 7, comments 1, shares 2 |', text)
 
 
 class PublishLogTest(unittest.TestCase):

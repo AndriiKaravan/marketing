@@ -15,7 +15,10 @@ USER_INFO_URL = 'https://open.tiktokapis.com/v2/user/info/'
 INBOX_INIT_URL = 'https://open.tiktokapis.com/v2/post/publish/inbox/video/init/'
 CREATOR_INFO_URL = 'https://open.tiktokapis.com/v2/post/publish/creator_info/query/'
 DIRECT_INIT_URL = 'https://open.tiktokapis.com/v2/post/publish/video/init/'
-SCOPES = 'user.info.basic,video.upload,video.publish'
+STATUS_URL = 'https://open.tiktokapis.com/v2/post/publish/status/fetch/'
+VIDEO_QUERY_URL = 'https://open.tiktokapis.com/v2/video/query/'
+STAT_FIELDS = 'id,view_count,like_count,comment_count,share_count'
+SCOPES = 'user.info.basic,video.upload,video.publish,video.list'
 
 CLIENT_KEY_SECRET = 'tiktok-client-key'
 CLIENT_SECRET_SECRET = 'tiktok-client-secret'
@@ -107,3 +110,14 @@ def publish_direct(transport, token: str, video: bytes, caption: str, privacy: s
         'source_info': _source(len(video), max_single)})
     _put(transport, data['upload_url'], video)
     return data['publish_id']
+
+
+def video_stats(transport, token: str, publish_id: str) -> dict | None:
+    """Counts for the post made from this upload; None while it is still a draft in the inbox."""
+    ids = _json_post(transport, STATUS_URL, token, {'publish_id': publish_id}).get(
+        'publicaly_available_post_id') or []  # sic: TikTok's spelling
+    if not ids:
+        return None
+    videos = _json_post(transport, f'{VIDEO_QUERY_URL}?fields={STAT_FIELDS}', token,
+                        {'filters': {'video_ids': [str(i) for i in ids]}}).get('videos') or []
+    return videos[0] if videos else None
