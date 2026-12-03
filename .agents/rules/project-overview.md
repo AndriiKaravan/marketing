@@ -1,6 +1,6 @@
 # Marketing Karavan Studio — Project Overview
-**Дата оновлення:** 2026-12-01
-**Версія документа:** 2.1 (мережа facebook_reel — Reels сторінки Facebook; Shorts: макет «телефон» — іконка застосунку, заголовок по центру, знак студії, чистий рядок стану, без панелі кнопок Android; YouTube Shorts публічні; YouTube Shorts одразу публічні; og:image і тексти нових сторінок сайту; набір скілів: reels-cut переписано — гачок-результат, 5 гачків, короткі субтитри caption_chunks, палітри продуктів cards.PALETTES; post-package — правила тексту й ai_tells; нові aso, studio-posts, site-seo; reels.clip заповнює прогалини кадрів запису телефона; ролики: монтаж за таймлайном reels.clip/still/concat/place_voice, TTS-aliases для назв, кінцевий кадр з іконкою застосунку cards.end_card — правило власника; YouTube знову вантажить автоматично приватним, власник відкриває в Studio; гейт AUDIT_PASSED і прапорець --allow-private-before-audit прибрано; upload.md — запасний шлях)
+**Дата оновлення:** 2026-12-03
+**Версія документа:** 2.2 (тижневий звіт: перегляди й охоплення за метриками Graph v23 — Instagram views/reach, Facebook post_media_view, FB Reels fb_reels_total_plays, YouTube viewCount; lifetime-значення переважає денне; мережа facebook_reel — Reels сторінки Facebook; Shorts: макет «телефон» — іконка застосунку, заголовок по центру, знак студії, чистий рядок стану, без панелі кнопок Android; YouTube Shorts публічні; YouTube Shorts одразу публічні; og:image і тексти нових сторінок сайту; набір скілів: reels-cut переписано — гачок-результат, 5 гачків, короткі субтитри caption_chunks, палітри продуктів cards.PALETTES; post-package — правила тексту й ai_tells; нові aso, studio-posts, site-seo; reels.clip заповнює прогалини кадрів запису телефона; ролики: монтаж за таймлайном reels.clip/still/concat/place_voice, TTS-aliases для назв, кінцевий кадр з іконкою застосунку cards.end_card — правило власника; YouTube знову вантажить автоматично приватним, власник відкриває в Studio; гейт AUDIT_PASSED і прапорець --allow-private-before-audit прибрано; upload.md — запасний шлях)
 
 ## Загальна інформація
 Вікно маркетолога Karavan Studio. Хаб `mainprojectmanagement` веде календар, план і «так» власника; цей проєкт готує пакети постів (тексти під кожну мережу + картки/каруселі/відео) і публікує через API **лише після «так» власника, переданого хабом**.
@@ -13,7 +13,7 @@
 - `tools/package.py` — читання й перевірка `post.md` (ліміти мереж, файли, позначка «так»).
 - `tools/publish/` — клієнти LinkedIn, Meta (Facebook Page, Instagram), YouTube; за замовчуванням dry-run.
 - `tools/tts.py`, `tools/reels.py` — Reels/Shorts: 1080×1920, ≤ 60 с, субтитри PNG-оверлеями (у локальному ffmpeg немає libass), голос Cloud TTS uk-UA/en-US з мітками речень (`say -v Lesya` — лише чернетки), музика −20 dB.
-- `tools/weekly_report.py` — тижневий звіт (пн): `published.json` кожного поста (пише CLI після `--publish`) → охоплення з Graph API; GA4 за `utm_campaign` = id поста — агент через analytics-mcp (`.mcp.json`).
+- `tools/weekly_report.py` — тижневий звіт (пн): `published.json` кожного поста (пише CLI після `--publish`) → перегляди й охоплення: Instagram і Facebook (пости й Reels) — Graph API v23, YouTube — Data API (OAuth), LinkedIn — вручну; GA4 за `utm_campaign` = id поста — агент через analytics-mcp (`.mcp.json`).
 - `assets/` — логотипи Karavan Studio.
 - `report/` — звіти після робіт.
 

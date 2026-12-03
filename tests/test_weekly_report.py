@@ -10,14 +10,39 @@ from tools import weekly_report
 from tools.publish import http
 
 
+def _data(**values):
+    return {'data': [{'name': k, 'values': [{'value': v}]} for k, v in values.items()]}
+
+
 class FakeGraph:
+    """Answers only the metric names Graph v23 still accepts; old names get a 400 like the real API."""
+
+    def __init__(self):
+        self.calls = []
+
     def request(self, method, url, headers=None, json=None, data=None, params=None):
-        if url.endswith('/insights') and 'IGMEDIA' in url:
-            return http.Response(200, {}, {'data': [{'name': 'reach', 'values': [{'value': 120}]},
-                                                    {'name': 'likes', 'values': [{'value': 9}]}]})
-        if url.endswith('/insights'):
-            return http.Response(200, {}, {'data': [
-                {'name': 'post_impressions_unique', 'values': [{'value': 300}]}]})
+        self.calls.append((url, params or {}, headers or {}))
+        metrics = set((params or {}).get('metric', '').split(','))
+        if url.endswith('IGMEDIA/insights'):
+            assert metrics <= {'reach', 'views', 'likes', 'comments', 'saved', 'shares'}, metrics
+            return http.Response(200, {}, _data(reach=120, views=310, likes=9))
+        if url.endswith('FBPOST/insights'):
+            if metrics - {'post_media_view', 'post_total_media_view_unique'}:
+                raise http.HttpError('400: The value must be a valid insights metric')
+            body = _data(post_media_view=14, post_total_media_view_unique=2)
+            for entry in body['data']:
+                entry['period'] = 'lifetime'
+            # The real API appends a daily row for the same metric; it must not replace the lifetime one.
+            body['data'].append({'name': 'post_total_media_view_unique', 'period': 'day',
+                                 'values': [{'value': 0}, {'value': 0}]})
+            return http.Response(200, {}, body)
+        if url.endswith('FBREEL/video_insights'):
+            if metrics - {'fb_reels_total_plays', 'blue_reels_play_count', 'post_video_avg_time_watched'}:
+                raise http.HttpError('400: The value must be a valid insights metric')
+            return http.Response(200, {}, _data(fb_reels_total_plays=14, blue_reels_play_count=5,
+                                                post_video_avg_time_watched=27137))
+        if 'youtube/v3/videos' in url:
+            return http.Response(200, {}, {'items': [{'statistics': {'viewCount': '70', 'likeCount': '2'}}]})
         return http.Response(200, {}, {})
 
 
@@ -50,10 +75,24 @@ class RenderTest(unittest.TestCase):
                 {'post': 'p1', 'network': 'linkedin_en', 'id': 'urn:li:share:1',
                  'at': '2026-12-01T10:00'}]
         text = weekly_report.render(date(2026, 11, 30), rows, FakeGraph(), 'TOKEN')
-        self.assertIn('| p1 | instagram | 120 | likes 9 |', text)
-        self.assertIn('| p1 | facebook | 300 |', text)
-        self.assertIn('| p1 | linkedin_en | — |', text)
+        self.assertIn('| p1 | instagram | 310 | 120 | likes 9 |', text)
+        self.assertIn('| p1 | facebook | 14 | 2 |', text)
+        self.assertIn('| p1 | linkedin_en | — | — |', text)
         self.assertIn('GA4', text)
+
+    def test_facebook_reel_should_show_plays_and_watch_time(self):
+        rows = [{'post': 'r', 'network': 'facebook_reel', 'id': 'FBREEL', 'at': '2026-12-02T10:00'}]
+        text = weekly_report.render(date(2026, 11, 30), rows, FakeGraph(), 'TOKEN')
+        self.assertIn('| r | facebook_reel | 14 | — | перші 5, середній перегляд 27 с |', text)
+
+    def test_youtube_should_show_view_count_with_bearer_token(self):
+        rows = [{'post': 's', 'network': 'youtube', 'id': 'WXHUD2YenzI', 'at': '2026-12-02T10:00'}]
+        graph = FakeGraph()
+        text = weekly_report.render(date(2026, 11, 30), rows, graph, 'TOKEN', youtube_token='YT')
+        self.assertIn('| s | youtube | 70 | — | likes 2 |', text)
+        url, params, headers = graph.calls[-1]
+        self.assertEqual(headers.get('Authorization'), 'Bearer YT')
+        self.assertEqual(params.get('id'), 'WXHUD2YenzI')
 
 
 if __name__ == '__main__':
