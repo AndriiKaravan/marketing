@@ -1,7 +1,7 @@
-Karavan Studio Publisher is an internal desktop (macOS command-line) tool of Karavan Studio, a small app studio. It is used only by the studio owner to share our own short vertical videos about our own apps (MedVibe, Grain Calculator) to the studio's own TikTok account, @karavanstudio.dev. No other users sign in.
+Karavan Studio Publisher is an internal macOS command-line tool of Karavan Studio, a small app studio. Only the studio owner uses it, for the studio's own TikTok account @karavanstudio.dev, to share our own short videos about our own apps (MedVibe, Grain Calculator). No other users sign in.
 
-Login Kit: the owner signs in once with TikTok on the desktop; the tool stores the access and refresh tokens in Google Secret Manager and never shows or logs them.
-
-user.info.basic: after sign-in the tool reads the display name and open_id to confirm it is connected to @karavanstudio.dev before any upload.
-
-video.upload (Content Posting API, Upload to inbox): the tool uploads a finished MP4 (1080x1920, under 60 s) with FILE_UPLOAD. The video arrives as a draft in the TikTok inbox; the owner opens it in the TikTok app, writes or checks the caption, chooses who can see it and posts it. The tool never posts on its own.
+Login Kit: the owner signs in once on the desktop; tokens are kept in Google Cloud Secret Manager and never shown or logged.
+user.info.basic: after sign-in the tool reads open_id and display name to confirm the studio account is connected.
+video.publish: the tool reads creator_info, then posts an approved video with its caption and the privacy level chosen from the offered options.
+video.upload: alternative flow; the video goes to the TikTok inbox as a draft and the owner posts it in the TikTok app.
+video.list: once a week the tool reads view, like, comment and share counts of our own posted videos for an internal report. Nothing else is read.
