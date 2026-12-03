@@ -164,6 +164,14 @@ class StatsTest(unittest.TestCase):
         self.assertEqual(stats, {'id': '77150199', 'view_count': 412, 'like_count': 7,
                                  'comment_count': 1, 'share_count': 2})
 
+    def test_video_posted_by_hand_should_be_read_by_its_video_id(self):
+        # Videos the owner uploads in the app have no publish_id, only the id from their link.
+        transport = FakeTikTok()
+        stats = tiktok.video_stats(transport, 'AT', '77150199')
+        self.assertEqual(len(transport.calls), 1)
+        self.assertEqual(transport.calls[0]['json'], {'filters': {'video_ids': ['77150199']}})
+        self.assertEqual(stats['view_count'], 412)
+
     def test_draft_not_posted_yet_should_give_none(self):
         transport = FakeTikTok()
         transport.request = lambda *a, **k: http.Response(200, {}, {

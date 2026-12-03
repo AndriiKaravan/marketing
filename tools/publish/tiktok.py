@@ -114,8 +114,11 @@ def publish_direct(transport, token: str, video: bytes, caption: str, privacy: s
 
 def video_stats(transport, token: str, publish_id: str) -> dict | None:
     """Counts for the post made from this upload; None while it is still a draft in the inbox."""
-    ids = _json_post(transport, STATUS_URL, token, {'publish_id': publish_id}).get(
-        'publicaly_available_post_id') or []  # sic: TikTok's spelling
+    if publish_id.isdigit():  # a video the owner posted by hand: its link gives the id directly
+        ids = [publish_id]
+    else:
+        ids = _json_post(transport, STATUS_URL, token, {'publish_id': publish_id}).get(
+            'publicaly_available_post_id') or []  # sic: TikTok's spelling
     if not ids:
         return None
     videos = _json_post(transport, f'{VIDEO_QUERY_URL}?fields={STAT_FIELDS}', token,
