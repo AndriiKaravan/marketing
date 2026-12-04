@@ -1,0 +1,422 @@
+[
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_pl_calc_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/01_calculator.png",
+  "headline": "Rozliczenie zboża w sekundę",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_pl_calc_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/01_calculator.png",
+  "headline": "Rozliczenie zboża w sekundę",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_pl_calc_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/01_calculator.png",
+  "headline": "Rozliczenie zboża w sekundę",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_pl_stock_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/04_stock.png",
+  "headline": "Magazyn zboża w telefonie",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_pl_stock_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/04_stock.png",
+  "headline": "Magazyn zboża w telefonie",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_pl_stock_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/04_stock.png",
+  "headline": "Magazyn zboża w telefonie",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_pl_report_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/05_report.png",
+  "headline": "Listy przewozowe w raporcie",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_pl_report_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/05_report.png",
+  "headline": "Listy przewozowe w raporcie",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_pl_report_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/pl/05_report.png",
+  "headline": "Listy przewozowe w raporcie",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_ro_calc_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/01_calculator.png",
+  "headline": "Calculul cerealelor în secunde",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_ro_calc_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/01_calculator.png",
+  "headline": "Calculul cerealelor în secunde",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_ro_calc_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/01_calculator.png",
+  "headline": "Calculul cerealelor în secunde",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_ro_stock_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/04_stock.png",
+  "headline": "Depozitul de cereale în telefon",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_ro_stock_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/04_stock.png",
+  "headline": "Depozitul de cereale în telefon",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_ro_stock_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/04_stock.png",
+  "headline": "Depozitul de cereale în telefon",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_ro_report_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/05_report.png",
+  "headline": "Toate avizele într-un raport",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_ro_report_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/05_report.png",
+  "headline": "Toate avizele într-un raport",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_ro_report_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ro/05_report.png",
+  "headline": "Toate avizele într-un raport",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_kk_calc_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/01_calculator.png",
+  "headline": "Астық есебі бірнеше секундта",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_kk_calc_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/01_calculator.png",
+  "headline": "Астық есебі бірнеше секундта",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_kk_calc_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/01_calculator.png",
+  "headline": "Астық есебі бірнеше секундта",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_kk_stock_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/04_stock.png",
+  "headline": "Астық қоймасы телефонда",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_kk_stock_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/04_stock.png",
+  "headline": "Астық қоймасы телефонда",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_kk_stock_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/04_stock.png",
+  "headline": "Астық қоймасы телефонда",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_kk_report_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/05_report.png",
+  "headline": "Барлық ТТН бір есепте",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_kk_report_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/05_report.png",
+  "headline": "Барлық ТТН бір есепте",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_kk_report_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/kk/05_report.png",
+  "headline": "Барлық ТТН бір есепте",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_ru_calc_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/01_calculator.png",
+  "headline": "Расчёт зерна за секунды",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_ru_calc_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/01_calculator.png",
+  "headline": "Расчёт зерна за секунды",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_ru_calc_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/01_calculator.png",
+  "headline": "Расчёт зерна за секунды",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_ru_stock_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/04_stock.png",
+  "headline": "Склад зерна в телефоне",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_ru_stock_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/04_stock.png",
+  "headline": "Склад зерна в телефоне",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_ru_stock_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/04_stock.png",
+  "headline": "Склад зерна в телефоне",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/duval.png",
+  "out": "images/gc_ru_report_1200x628.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/05_report.png",
+  "headline": "Все ТТН в одном отчёте",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/gc_ru_report_1200x1200.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/05_report.png",
+  "headline": "Все ТТН в одном отчёте",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/gc_ru_report_1200x1500.png",
+  "screenshot": "../../assets/duval/2026-12-ads/ru/05_report.png",
+  "headline": "Все ТТН в одном отчёте",
+  "product": "Grain Calculator",
+  "palette": "duval"
+ }
+]
