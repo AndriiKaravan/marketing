@@ -1,5 +1,22 @@
 {
- "App MedVibe Android": {"daily_budget_usd": 5.0, "target_cpa_usd": 1.5, "approved": "2026-12-04 owner (live values set by the owner, read from Ads API)"},
- "App GC Android": {"daily_budget_usd": 5.0, "target_cpa_usd": 0.2, "approved": "2026-12-04 owner (live values set by the owner, read from Ads API)"},
- "App GC iOS": {"daily_budget_usd": 5.0, "target_cpa_usd": 0.5, "approved": "2026-12-04 owner (live values set by the owner, read from Ads API)"}
+ "App MedVibe Android": {
+  "daily_budget_usd": 5.0,
+  "target_cpa_usd": 1.5,
+  "approved": "2026-12-04 owner (live values set by the owner, read from Ads API)"
+ },
+ "App GC Android": {
+  "daily_budget_usd": 5.0,
+  "target_cpa_usd": 0.2,
+  "approved": "2026-12-04 owner (live values set by the owner, read from Ads API)"
+ },
+ "App GC iOS": {
+  "daily_budget_usd": 5.0,
+  "target_cpa_usd": 0.5,
+  "approved": "2026-12-04 owner (live values set by the owner, read from Ads API)"
+ },
+ "App CommandVibe Android UA": {
+  "daily_budget_usd": 3.0,
+  "target_cpa_usd": 0.5,
+  "approved": "2026-12-04 owner via hub («CommandVibe бюджет — так»: installs, 14-day test, stop if group_created/first_open < 5%)"
+ }
 }

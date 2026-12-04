@@ -1,0 +1,48 @@
+{
+ "operations": [
+  {
+   "type": "create_campaign",
+   "name": "App CommandVibe Android UA",
+   "app_id": "com.karavanstudio.commandvibe",
+   "store": "GOOGLE_APP_STORE",
+   "goal": "installs",
+   "conversion_action": null,
+   "geo": [
+    2804
+   ],
+   "languages": [
+    1036
+   ],
+   "daily_budget_usd": 3.0,
+   "target_cpa_usd": 0.5,
+   "status": "ENABLED",
+   "assets": {
+    "headlines": [
+     "Фотозавдання для команди",
+     "Челендж для команди",
+     "Рейтинг команди наживо",
+     "Гра для команди щодня",
+     "Запросіть команду посиланням"
+    ],
+    "descriptions": [
+     "Створіть групу, поділіться посиланням, і команда щодня отримує нове фото-завдання.",
+     "Фото інших відкриваються, коли виконав сам. Бали й рейтинг оновлюються наживо.",
+     "Челендж на 1–4 тижні для відділу, команди чи всієї компанії.",
+     "Для HR і тимлідів: ви створюєте групу, а завдання команда отримує щодня сама.",
+     "Фото бачать лише учасники групи. Організатор може приховати фото чи видалити учасника."
+    ],
+    "images": [
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_today_1200x628.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_today_1200x1200.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_today_1200x1500.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_rating_1200x628.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_rating_1200x1200.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_rating_1200x1500.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_days_1200x628.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_days_1200x1200.png",
+     "../../content/ads-2026-12-commandvibe-ua/images/cv_days_1200x1500.png"
+    ]
+   }
+  }
+ ]
+}

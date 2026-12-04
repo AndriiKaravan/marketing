@@ -1,0 +1,107 @@
+[
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/commandvibe.png",
+  "out": "images/cv_today_1200x628.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-today.png",
+  "headline": "Щодня нове фотозавдання для вашої команди",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/cv_today_1200x1200.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-today.png",
+  "headline": "Щодня нове фотозавдання для вашої команди",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/cv_today_1200x1500.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-today.png",
+  "headline": "Щодня нове фотозавдання для вашої команди",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/commandvibe.png",
+  "out": "images/cv_rating_1200x628.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-rating.png",
+  "headline": "Бали й рейтинг команди наживо",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/cv_rating_1200x1200.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-rating.png",
+  "headline": "Бали й рейтинг команди наживо",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/cv_rating_1200x1500.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-rating.png",
+  "headline": "Бали й рейтинг команди наживо",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "ad_landscape",
+  "icon": "../../assets/app-icons/commandvibe.png",
+  "out": "images/cv_days_1200x628.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-days.png",
+  "headline": "Челендж для команди на 1–4 тижні",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/cv_days_1200x1200.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-days.png",
+  "headline": "Челендж для команди на 1–4 тижні",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ },
+ {
+  "kind": "phone",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/cv_days_1200x1500.png",
+  "screenshot": "../../../commandvibe/build/store-screenshots/uk-play-phone-days.png",
+  "headline": "Челендж для команди на 1–4 тижні",
+  "product": "CommandVibe",
+  "palette": "commandvibe"
+ }
+]
