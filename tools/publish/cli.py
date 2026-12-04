@@ -87,7 +87,8 @@ def _run(network, post, transport, get_secret, host, save_secret=None, tiktok_pr
         token = youtube.access_token(transport, client, refresh)
         video = post.root / post.meta['youtube_video']
         description = post.meta.get('youtube_description') or post.texts.get('instagram', '')
-        return youtube.upload(transport, token, video, post.meta['youtube_title'], description)
+        return youtube.upload(transport, token, video, post.meta['youtube_title'], description,
+                              privacy=post.meta.get('youtube_privacy', 'public'))
     page_id, page_token, ig_id = meta.page_context(transport, get_secret(meta.PAGE_TOKEN_SECRET))
     if network == 'facebook_reel':
         video_url = host.url_for(post.root / post.meta['facebook_reel'])

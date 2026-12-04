@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image
 
 from tools import package
-from tools.publish import cli, http, linkedin, secrets
+from tools.publish import cli, http, linkedin, secrets, youtube
 
 POST = """---
 id: 2026-12-01-demo
@@ -389,6 +389,22 @@ class YouTubePublishTest(unittest.TestCase):
         self.assertEqual(meta['json']['status']['privacyStatus'], 'public')
         self.assertEqual(meta['json']['snippet']['title'], 'Grain Calculator in 10 seconds')
         self.assertIn('VIDEO1', out)
+
+    def test_youtube_privacy_unlisted_should_reach_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_post(tmp, approved=True)
+            post_md = root / 'post.md'
+            post_md.write_text(post_md.read_text(encoding='utf-8').replace('---\n', '---\nyoutube_privacy: unlisted\n', 1),
+                               encoding='utf-8')
+            code, out, transport, _ = run_cli([str(root), '--network', 'youtube', '--publish',
+                                               '--confirm-id', '2026-12-01-demo'])
+        self.assertEqual(code, 0, out)
+        meta = [c for c in transport.calls if 'uploadType=resumable' in c['url']][0]
+        self.assertEqual(meta['json']['status']['privacyStatus'], 'unlisted')
+
+    def test_youtube_upload_should_refuse_unknown_privacy(self):
+        with self.assertRaises(ValueError):
+            youtube.upload(FakeTransport(), 'tok', Path('x.mp4'), 'T', 'D', privacy='private')
 
     def test_removed_audit_flag_should_be_rejected(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), \

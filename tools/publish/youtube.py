@@ -23,10 +23,15 @@ def access_token(transport, client_json: str, refresh_token: str) -> str:
     return body['access_token']
 
 
-def upload(transport, token: str, video: Path, title: str, description: str) -> str:
+PRIVACY = ('public', 'unlisted')  # unlisted: ad-only videos for Google Ads
+
+
+def upload(transport, token: str, video: Path, title: str, description: str, privacy: str = 'public') -> str:
+    if privacy not in PRIVACY:
+        raise ValueError(f'youtube privacy must be one of {PRIVACY}, got {privacy!r}')
     meta = {
         'snippet': {'title': title[:100], 'description': description, 'categoryId': '28'},
-        'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False},
+        'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': False},
     }
     session = transport.request('POST', UPLOAD_URL, json=meta, headers={
         'Authorization': f'Bearer {token}', 'X-Upload-Content-Type': 'video/mp4'})
