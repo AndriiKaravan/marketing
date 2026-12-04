@@ -27,5 +27,11 @@ description: Use whenever a store listing of our apps (Grain Calculator, MedVibe
 6. **Скріни** — скіл `brand-cards` (у рамці телефона — чистий рядок стану «9:41», без панелі кнопок Android) (`phone`, палітра продукту); перші 3 — головні сценарії з підписом-користю. Порядок = порядок у гачку роликів.
 7. **Перевірка:** ліміти (символи й байти), жодних неперевірених чисел і «№1», мова сторінки = мова скрінів.
 
+## Залити в Google Play (`tools/play`, власник 04.12)
+1. Тексти — `content/play-listings/<app>/<lang>.json` (`title`, `short_description`, `full_description`, необов'язково `phone_screenshots` — замінює всі скріни мови). Коди мов Play: `pl-PL`, `ro`, `kk`, `uk`, `en-US`…
+2. `python3 -m tools.play.cli content/play-listings/<app>` — різниця з живою сторінкою, нічого не змінює.
+3. Після «так» власника (від нього у вікні або переданого хабом): `--approve-line` → `approved.txt`, коміт.
+4. `--apply --confirm-app <package>` → `applied.json`, коміт; повторний пробний запуск має показати `same`.
+
 ## Що показати хабу
 Таблиця «поле → було → стало → символи/байти», чому саме ці запити, і скріни. Сторінку змінює власник у консолях.
