@@ -1,0 +1,98 @@
+[
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-feed.png",
+  "headline": "Фото інших відкриваються, коли виконав сам",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/uk-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-photo.png",
+  "headline": "Лайки й коментарі до кожного фото",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/uk-photo.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-days.png",
+  "headline": "Челендж на 1–4 тижні: календар гри",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/uk-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-rating.png",
+  "headline": "Бали й рейтинг оновлюються наживо",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/uk-rating.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-feed.png",
+  "headline": "See others' photos once you've done yours",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/en-feed.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-photo.png",
+  "headline": "Likes and comments on every photo",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/en-photo.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-days.png",
+  "headline": "A 1–4 week challenge, day by day",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/en-days.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-rating.png",
+  "headline": "Points and a live rating",
+  "size": [
+   1080,
+   1920
+  ],
+  "brand": "commandvibe",
+  "align": "center",
+  "out": "png/en-rating.png"
+ }
+]

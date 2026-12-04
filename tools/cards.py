@@ -281,7 +281,7 @@ def _keep_hyphenated_words(text: str) -> str:
 
 
 def phone_html(shot: Path, headline: str, size: tuple[int, int], product: str | None,
-               brand: str = 'karavan', palette: str = 'karavan') -> str:
+               brand: str = 'karavan', palette: str = 'karavan', align: str = 'left') -> str:
     w, h = size
     k = w / 1080  # every length below is designed at 1080 px wide and scaled
     shot = clean_status_bar(shot)
@@ -298,7 +298,8 @@ def phone_html(shot: Path, headline: str, size: tuple[int, int], product: str | 
 <div class="logo">{_brand(brand)}</div>"""
     css = f"""{_BRAND_CSS}
 .head{{position:absolute;left:{round(70*k)}px;right:{round(70*k)}px;top:{round(64*k)}px}}
-.chip{{transform:scale({k:.3f});transform-origin:left top}}
+.head{{text-align:{align}}}
+.chip{{display:inline-block;transform:scale({k:.3f});transform-origin:{align} top}}
 .headline{{margin-top:{round(22*k)}px;font-size:{font}px;font-weight:800;line-height:1.12;letter-spacing:-0.5px;text-wrap:balance}}
 .phone{{position:absolute;left:50%;transform:translateX(-50%);top:{top}px;width:{sw}px;height:{sh}px;
 padding:{bezel}px;background:#131B2E;border-radius:{outer}px;
@@ -380,8 +381,9 @@ def render_html(page: str, out: Path, size: tuple[int, int], transparent: bool =
 
 
 def phone_slide(shot: Path, headline: str, out: Path, size: tuple[int, int] = (1080, 1350),
-                product: str | None = None, brand: str = 'karavan', palette: str = 'karavan') -> Path:
-    return render_html(phone_html(Path(shot), headline, size, product, brand, palette), out, size)
+                product: str | None = None, brand: str = 'karavan', palette: str = 'karavan',
+                align: str = 'left') -> Path:
+    return render_html(phone_html(Path(shot), headline, size, product, brand, palette, align), out, size)
 
 
 def quote_card(text: str, out: Path, size: tuple[int, int] = (1080, 1080),
@@ -407,7 +409,7 @@ def render_spec(spec_path: Path) -> list[Path]:
         if kind == 'phone':
             outputs.append(phone_slide((base / slide['screenshot']), slide['headline'], out, size,
                                        slide.get('product'), slide.get('brand', 'karavan'),
-                                       slide.get('palette', 'karavan')))
+                                       slide.get('palette', 'karavan'), slide.get('align', 'left')))
         elif kind == 'feature':
             outputs.append(feature_graphic(slide['tagline'], base / slide['screenshot'], out,
                                            slide.get('brand', 'commandvibe')))
