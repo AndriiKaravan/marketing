@@ -9,12 +9,13 @@ Samsung A25, MedVibe 1.0.9+46 (a debug build of the release version, not the sto
 | 03_caregiver_sees_intake_en.png | A caregiver sees the dependant's intake history (Taken) |
 | 04_medicine_list_en.png | Medicine cabinet |
 | 05_schedules_en.png | Dose schedules |
+| 06_reminder_notification_en.png | The reminder notification with the "Taken" button (real, from a debug build of the language fix, commit f9dd8be, merged to main in 0f05dea; cropped to the MedVibe card only) |
 
 Edits to the final PNGs (originals are in `raw/`):
 - the dependant's tab label was repainted from the Ukrainian demo name to "Mary" in all five;
 - the status bar and the gesture bar were cropped off;
 - in 03 the bottom test-ad banner was cropped off.
 
-No English notification screenshot: in 1.0.9 the reminder notification text is Ukrainian in every language. Do not mock it up. The EN campaign waits for the release with the fix.
+06 shows text that is only in the next release: do not run it in ads before that release is out.
 
 Do not publish anything from `raw/`.

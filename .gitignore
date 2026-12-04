@@ -24,3 +24,6 @@ content/youtube-audit/*.pdf
 content/*/raw/
 .cache/
 .claude/worktrees/
+
+# medvibe screen originals: not for publishing (demo names)
+assets/*/*/*/raw/
