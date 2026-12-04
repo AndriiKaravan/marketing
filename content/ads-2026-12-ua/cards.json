@@ -1,0 +1,247 @@
+[
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/01_caregiver_ua.png",
+  "headline": "Бачите, що рідні прийняли ліки",
+  "product": "MedVibe",
+  "icon": "../../assets/app-icons/medvibe.png",
+  "palette": "medvibe",
+  "out": "images/medvibe_care_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/01_caregiver_ua.png",
+  "headline": "Бачите, що рідні прийняли ліки",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/medvibe_care_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/01_caregiver_ua.png",
+  "headline": "Бачите, що рідні прийняли ліки",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/medvibe_care_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/02_schedules_ua.png",
+  "headline": "Кілька ліків без плутанини",
+  "product": "MedVibe",
+  "icon": "../../assets/app-icons/medvibe.png",
+  "palette": "medvibe",
+  "out": "images/medvibe_schedules_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/02_schedules_ua.png",
+  "headline": "Кілька ліків без плутанини",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/medvibe_schedules_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/02_schedules_ua.png",
+  "headline": "Кілька ліків без плутанини",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/medvibe_schedules_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/03_take_sheet_ua.png",
+  "headline": "Ліки для мами й тата вчасно",
+  "product": "MedVibe",
+  "icon": "../../assets/app-icons/medvibe.png",
+  "palette": "medvibe",
+  "out": "images/medvibe_take_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/03_take_sheet_ua.png",
+  "headline": "Ліки для мами й тата вчасно",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/medvibe_take_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../medvibe/marketing/1.0.9/raw/03_take_sheet_ua.png",
+  "headline": "Ліки для мами й тата вчасно",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/medvibe_take_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/02_stock.png",
+  "headline": "Мінісклад зерна в телефоні",
+  "product": "Grain Calculator",
+  "icon": "../../assets/app-icons/duval.png",
+  "palette": "duval",
+  "out": "images/duval_stock_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/02_stock.png",
+  "headline": "Мінісклад зерна в телефоні",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/duval_stock_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/02_stock.png",
+  "headline": "Мінісклад зерна в телефоні",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/duval_stock_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/01_calculator.png",
+  "headline": "Залікова вага за секунди",
+  "product": "Grain Calculator",
+  "icon": "../../assets/app-icons/duval.png",
+  "palette": "duval",
+  "out": "images/duval_calc_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/01_calculator.png",
+  "headline": "Залікова вага за секунди",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/duval_calc_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/01_calculator.png",
+  "headline": "Залікова вага за секунди",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/duval_calc_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/08_offline.png",
+  "headline": "Працює без зв’язку на елеваторі",
+  "product": "Grain Calculator",
+  "icon": "../../assets/app-icons/duval.png",
+  "palette": "duval",
+  "out": "images/duval_offline_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/08_offline.png",
+  "headline": "Працює без зв’язку на елеваторі",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/duval_offline_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/08_offline.png",
+  "headline": "Працює без зв’язку на елеваторі",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/duval_offline_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/07_ttn_list.png",
+  "headline": "ТТН і залишки по складах",
+  "product": "Grain Calculator",
+  "icon": "../../assets/app-icons/duval.png",
+  "palette": "duval",
+  "out": "images/duval_ttn_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/07_ttn_list.png",
+  "headline": "ТТН і залишки по складах",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/duval_ttn_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../duval/marketing/1.1.1/store/raw/uk/07_ttn_list.png",
+  "headline": "ТТН і залишки по складах",
+  "product": "Grain Calculator",
+  "palette": "duval",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/duval_ttn_1200x1500.png"
+ }
+]

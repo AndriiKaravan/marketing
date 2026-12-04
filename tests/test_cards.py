@@ -181,6 +181,26 @@ class RenderTest(unittest.TestCase):
         page = cards.og_card_html('Karavan Studio', 'Застосунки для всіх платформ', None)
         self.assertIn(cards.LOGO.as_uri(), page)
 
+    def test_ad_landscape_should_be_1200_by_628_with_icon_and_phone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            icon = Path(tmp) / 'icon.png'
+            Image.new('RGB', (512, 512), (230, 40, 40)).save(icon)
+            shot = Path(tmp) / 'shot.png'
+            Image.new('RGB', (1080, 2126), (40, 40, 230)).save(shot)
+            out = cards.ad_landscape('Мінісклад зерна в телефоні', shot, Path(tmp) / 'ad.png',
+                                     product='Grain Calculator', icon=icon, palette='duval')
+            with Image.open(out) as im:
+                self.assertEqual(im.size, (1200, 628))
+                phone = im.convert('RGB').getpixel((930, 400))
+        self.assertGreater(phone[2], 180)
+        self.assertLess(phone[0], 90)
+
+    def test_ad_landscape_should_show_product_name_and_icon(self):
+        page = cards.ad_landscape_html('Ліки вчасно', Path('shot.png'), 'MedVibe', Path('icon.png'),
+                                       (1200, 628), 'medvibe', shot_size=(1080, 2340))
+        self.assertIn('MedVibe', page)
+        self.assertIn(Path('icon.png').resolve().as_uri(), page)
+
     def test_html_should_escape_user_text(self):
         html = cards.quote_html('<script>x</script>', 'Karavan Studio', (1080, 1080))
         self.assertNotIn('<script>x', html)

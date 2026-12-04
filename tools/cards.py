@@ -333,6 +333,36 @@ def feature_graphic(tagline: str, shot: Path, out: Path, brand: str = 'commandvi
     return render_html(feature_graphic_html(tagline, Path(shot), brand), out, (1024, 500))
 
 
+def ad_landscape_html(headline: str, shot: Path, product: str, icon: Path, size: tuple[int, int],
+                      palette: str = 'karavan', shot_size: tuple[int, int] | None = None) -> str:
+    """Google Ads landscape image 1.91:1: icon, name and headline left, phone cropped at the bottom right."""
+    w, h = size
+    k = w / 1200
+    if shot_size is None:
+        with Image.open(shot) as im:
+            shot_size = im.size
+    sw, sh = screen_box(shot_size, round(300 * k), 10 ** 6)
+    font = round(fit_font_size(headline, 64, 40, 620, 3) * k)
+    body = f"""<div class="left"><div class="prod"><img class="icon" src="{Path(icon).resolve().as_uri()}">
+<span>{html.escape(product)}</span></div><div class="tag">{html.escape(headline)}</div></div>
+<div class="phone"><img src="{Path(shot).resolve().as_uri()}"></div>"""
+    css = f""".left{{position:absolute;left:{round(70*k)}px;top:0;bottom:0;width:{round(660*k)}px;display:flex;
+flex-direction:column;justify-content:center;gap:{round(30*k)}px}}
+.prod{{display:flex;align-items:center;gap:{round(18*k)}px;font-size:{round(36*k)}px;font-weight:700}}
+.icon{{width:{round(76*k)}px;height:{round(76*k)}px;border-radius:22%;box-shadow:0 8px 24px rgba(19,27,46,.18)}}
+.tag{{font-size:{font}px;font-weight:800;line-height:1.1;letter-spacing:-0.5px;text-wrap:balance}}
+.phone{{position:absolute;right:{round(110*k)}px;top:{round(64*k)}px;width:{sw}px;height:{sh}px;padding:{round(12*k)}px;
+background:#131B2E;border-radius:{round(46*k)}px;box-shadow:0 30px 70px rgba(19,27,46,.3)}}
+.phone img{{width:{sw}px;height:{sh}px;border-radius:{round(34*k)}px;display:block}}"""
+    return _page(body, size, css, palette)
+
+
+def ad_landscape(headline: str, shot: Path, out: Path, product: str, icon: Path,
+                 size: tuple[int, int] = (1200, 628), palette: str = 'karavan') -> Path:
+    shot = clean_status_bar(Path(shot))
+    return render_html(ad_landscape_html(headline, shot, product, icon, size, palette), out, size)
+
+
 def before_after_html(before: str, after: str, title: str, size: tuple[int, int],
                       labels: tuple[str, str] = ('До', 'Після')) -> str:
     w, h = size
@@ -413,6 +443,11 @@ def render_spec(spec_path: Path) -> list[Path]:
         elif kind == 'feature':
             outputs.append(feature_graphic(slide['tagline'], base / slide['screenshot'], out,
                                            slide.get('brand', 'commandvibe')))
+        elif kind == 'ad_landscape':
+            outputs.append(ad_landscape(slide['headline'], base / slide['screenshot'], out,
+                                        slide['product'], base / slide['icon'],
+                                        tuple(slide.get('size', (1200, 628))),
+                                        slide.get('palette', 'karavan')))
         elif kind == 'quote':
             outputs.append(quote_card(slide['text'], out, size, slide.get('byline', ''),
                                       slide.get('palette', 'karavan')))
