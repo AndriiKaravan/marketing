@@ -4,12 +4,12 @@ date: 2026-12-07
 product: commandvibe
 source: хаб 04.12 (серія після релізу 1.0.0 (9), пост 1 — продукт); own/commandvibe/docs/store/listing.md
 facts-checked: 2026-12-04 — хаб: 1.0.0 (9) опубліковано в Google Play 04.12; App Store на рев'ю (у тексті iPhone «скоро»); сторінка Play і karavanstudio.dev/commandvibe.html відповідають 200; усі функції з опису стору; скріни v3 (збірка 9), вигадані люди
-schedule: linkedin_en, facebook, instagram 2026-12-07 14:00; linkedin_ua 2026-12-09 10:00 (пропозиція, чекає «так»)
+schedule: linkedin_en, facebook, instagram 2026-12-07 14:00; linkedin_ua 2026-12-09 10:00 (так власника 04.12)
 linkedin_en_images: [images/en_01.png, images/en_02.png, images/en_03.png, images/en_04.png]
 linkedin_ua_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
 facebook_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
 instagram_images: [images/ua_01.png, images/ua_02.png, images/ua_03.png, images/ua_04.png]
-approved:
+approved: 2026-12-04 owner via hub 2026-12-07-commandvibe-launch sha:5c8cb1a4c28b
 ---
 
 ## LinkedIn EN

@@ -4,10 +4,10 @@ date: 2026-12-15
 product: commandvibe
 source: хаб 04.12 (серія після релізу, пост 3 — процес і цифри); own/commandvibe git log, report_20261204_0958.md, docs/store/listing.md
 facts-checked: 2026-12-04 — перший коміт 26.11 (документація з погодженого дизайну), реліз у Google Play 04.12 (хаб) = 9 календарних днів; 448 комітів станом на 04.12; тести на 04.12: застосунок 1293, сервер unit 1109 + e2e 343, контрактні на емуляторі 211; фінальне рев'ю перед релізом без блокерів (коміт 03.12); перевірки на Samsung (звіти 04.12); 164 завдання UA + EN у каталозі; App Store на рев'ю — перед датою хаб перевіряє, чи статус не змінився
-schedule: linkedin_en 2026-12-15 10:00; linkedin_ua 2026-12-18 10:00 (процес — лише LinkedIn; пропозиція)
+schedule: linkedin_en 2026-12-15 10:00; linkedin_ua 2026-12-18 10:00 (процес — лише LinkedIn; так власника 04.12)
 linkedin_en_images: [images/en_01.png]
 linkedin_ua_images: [images/ua_01.png]
-approved:
+approved: 2026-12-04 owner via hub 2026-12-15-commandvibe-9-days sha:cc4234b37f19
 ---
 
 ## LinkedIn EN

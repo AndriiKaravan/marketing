@@ -5,10 +5,10 @@ product: commandvibe
 source: хаб 04.12 (серія після релізу, пост 2 — технічне рішення); own/commandvibe: docs/store/app-review-2-1.md, report_20261204_0958.md, report_20261204_1015.md, коміти 04.12 feat(server)/feat(app) блокування і скарги на коментар
 facts-checked: 2026-12-04 — блокування й скарга на коментар у збірці 1.0.0 (10) (App Store) і в 1.0.1 (сервер і веб на живому 04.12); у Google Play зараз 9; хаб 04.12: умова — 1.0.0 (10) у Google Play, хаб перевіряє перед датою; скарги на фото і черга організатора були до 04.12
 status: draft — публікувати після того, як 1.0.0 (10) буде в Google Play (хаб 04.12)
-schedule: linkedin_en 2026-12-11 14:00; linkedin_ua 2026-12-14 15:00 (технічний пост — лише LinkedIn; пропозиція)
+schedule: linkedin_en 2026-12-11 14:00; linkedin_ua 2026-12-14 15:00 (технічний пост — лише LinkedIn; так власника 04.12)
 linkedin_en_images: [images/en_01.png]
 linkedin_ua_images: [images/ua_01.png]
-approved:
+approved: 2026-12-04 owner via hub 2026-12-11-commandvibe-ugc-moderation sha:5aaa41387da9
 ---
 
 ## LinkedIn EN
