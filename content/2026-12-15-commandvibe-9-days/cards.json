@@ -1,0 +1,24 @@
+[
+ {
+  "kind": "quote",
+  "text": "9 days from the first commit to Google Play",
+  "byline": "CommandVibe · 26.11 → 04.12",
+  "size": [
+   1200,
+   627
+  ],
+  "palette": "commandvibe",
+  "out": "images/en_01.png"
+ },
+ {
+  "kind": "quote",
+  "text": "9 днів від першого коміту до Google Play",
+  "byline": "CommandVibe · 26.11 → 04.12",
+  "size": [
+   1200,
+   627
+  ],
+  "palette": "commandvibe",
+  "out": "images/ua_01.png"
+ }
+]

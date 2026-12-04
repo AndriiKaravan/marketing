@@ -1,0 +1,24 @@
+[
+ {
+  "kind": "flow",
+  "title": "Apple asked how users are protected: what we added within a day",
+  "palette": "commandvibe",
+  "steps": [
+   "Report a comment, with a reason",
+   "Block the author: their photos and comments disappear for you",
+   "The organizer's queue: delete or dismiss"
+  ],
+  "out": "images/en_01.png"
+ },
+ {
+  "kind": "flow",
+  "title": "Apple запитала, як захищені користувачі: що ми додали за добу",
+  "palette": "commandvibe",
+  "steps": [
+   "Скарга на коментар із причиною",
+   "«Заблокувати автора»: його фото й коментарі зникають у вас",
+   "Черга організатора: видалити або відхилити"
+  ],
+  "out": "images/ua_01.png"
+ }
+]

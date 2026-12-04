@@ -1,0 +1,106 @@
+[
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-feed.png",
+  "headline": "Фото інших відкриваються, коли виконав сам",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/ua_01.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-photo.png",
+  "headline": "Лайки й коментарі до кожного фото",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/ua_02.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-days.png",
+  "headline": "Челендж на 1–4 тижні: календар гри",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/ua_03.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/uk-play-phone-rating.png",
+  "headline": "Бали й рейтинг оновлюються наживо",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/ua_04.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-feed.png",
+  "headline": "See others' photos once you've done yours",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/en_01.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-photo.png",
+  "headline": "Likes and comments on every photo",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/en_02.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-days.png",
+  "headline": "A 1–4 week challenge, day by day",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/en_03.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../../commandvibe/build/store-screenshots-v3/en-play-phone-rating.png",
+  "headline": "Points and a live rating",
+  "size": [
+   1080,
+   1350
+  ],
+  "brand": "commandvibe",
+  "palette": "commandvibe",
+  "align": "center",
+  "out": "images/en_04.png"
+ }
+]
