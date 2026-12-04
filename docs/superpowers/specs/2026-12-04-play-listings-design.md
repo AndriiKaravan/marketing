@@ -36,7 +36,7 @@
 - Коди виходу: 0 ок, 1 файли невалідні, 2 немає або не той «так», 3 облікові дані, 4 помилка API.
 
 ## Доступ
-Сервісний акаунт `hub-reader@ks-hub-reports` (власник додав у Play Console з правами на сторінку й чернетки). Токен — `gcloud auth print-access-token --impersonate-service-account=…`.
+Сервісний акаунт `ads-writer@ks-hub-reports` (власник додав у Play Console для всіх трьох застосунків: сторінка, чернетки, відгуки, перегляд фінансів, доступ лише для читання). Токен — `gcloud auth print-access-token --impersonate-service-account=…`.
 
 ## Що лишено будівельнику
 Розбиття на модулі, тексти помилок, формат друку різниці.
