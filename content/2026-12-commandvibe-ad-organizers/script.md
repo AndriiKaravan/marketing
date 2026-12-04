@@ -1,6 +1,6 @@
 # CommandVibe — ролик для організаторів (реклама + Reels/Shorts), uk, 20,4 с
 
-Записи: `assets/commandvibe/2026-12-ads/uk/` (тестові імена, фото Unsplash). Без голосу: субтитри в шапці + тиха музика (`audio/music_pad.m4a`, синтез ffmpeg). Посилання й QR тестової групи розмито.
+Записи: `assets/commandvibe/2026-12-ads/uk/` (тестові імена, фото Unsplash). Голос — Daryna Holub (ElevenLabs v4, тег `[calm, friendly]`, без крику — власник 04.12), субтитри = дослівно голос; фон — власні акорди (`audio/music_pad.m4a`). Останнє речення голосом: «CommandVibe — у Google Play.» Посилання й QR тестової групи розмито.
 
 | Час | Картинка | Текст на екрані |
 |---|---|---|

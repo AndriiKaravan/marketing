@@ -4,8 +4,8 @@ date: 2026-12-08
 product: commandvibe
 source: content/2026-12-commandvibe-ad-organizers (script.md, build.py); записи екрана 04.12 з тестовими іменами, фото Unsplash
 facts-checked: 2026-12-04 — CommandVibe у Google Play (200), iPhone ще ні; факти з поста запуску 07.12 (схвалений)
-music: власний фон (ffmpeg, синтез акордів) — без ліцензійних обмежень
-voice: без голосу (голос CommandVibe — п.23 у черзі власника)
+music: власний фон (ffmpeg, синтез акордів) — без ліцензійних обмежень (власник 04.12: «залишай свій акорд»)
+voice: ElevenLabs eleven_v4 — Daryna Holub, спокійна подача без крику (власник 04.12); назви кирилицею («Командвайб», «Гугл Плей»)
 instagram_reel: video/commandvibe_organizers_uk.mp4
 facebook_reel: video/commandvibe_organizers_uk.mp4
 youtube_video: video/commandvibe_organizers_uk.mp4

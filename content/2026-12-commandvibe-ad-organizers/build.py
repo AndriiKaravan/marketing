@@ -1,6 +1,7 @@
-"""CommandVibe ad for organizers, 9:16, captions only (see script.md): python3 content/2026-12-commandvibe-ad-organizers/build.py"""
+"""CommandVibe ad for organizers, 9:16, voice Daryna Holub + own chord pad (see script.md): python3 content/2026-12-commandvibe-ad-organizers/build.py"""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,7 @@ PAD = PALETTES[PALETTE]['background'].lstrip('#')
 RAW = ROOT / 'assets' / 'commandvibe' / '2026-12-ads' / 'uk'
 ICON = ROOT / 'assets' / 'app-icons' / 'commandvibe.png'
 APP_BG = 'F0F3F5'
+VOICE_LEAD = 0.15
 # The invite screen shows a live link and QR of the test group: blurred wherever it is on screen.
 BLUR = [(40, 360, 1000, 200), (300, 1100, 500, 500)]
 INVITE_FROM = 7.3  # seconds into the create_group recording when the invite screen appears
@@ -55,7 +57,9 @@ def build() -> Path:
     quote_card(SEGMENTS[0][4], images / 'cover_ua.png', (1080, 1920), NAME, palette=PALETTE)
     end = render_html(end_card_html(NAME, ICON, (1080, 1920), stores='Google Play', palette=PALETTE),
                       images / 'end_ua.png', (1080, 1920))
-    cues, t = [], 0.0
+    data = json.loads((HERE / 'audio' / 'marks_uk.json').read_text())
+    marks, sentences = [m[1] for m in data['marks']], data['sentences']
+    cues, t, starts = [], 0.0, []
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         bg, top = reels.phone_layers(ICON, PALETTE, tmp / 'n', status_bg=f'#{APP_BG}')
@@ -63,6 +67,7 @@ def build() -> Path:
         parts = []
         for i, (src, start, length, dur, caption) in enumerate(SEGMENTS):
             out = tmp / f'p{i}.mp4'
+            starts.append(t + VOICE_LEAD)
             if src is None:
                 parts.append(reels.still(end, out, dur, pad=PAD))
             else:
@@ -70,15 +75,14 @@ def build() -> Path:
                 if key not in fitted:
                     fitted[key] = _fit(RAW / src, tmp / f'f{len(fitted)}.mp4', blur=key[1])
                 parts.append(reels.phone_clip(fitted[key], out, start, length, dur, bg, top))
-                cues.append((t + 0.1, t + dur - 0.1, caption))
+                # Captions are the spoken sentence, shown from when it is said to the end of its shot.
+                cues.append((t + VOICE_LEAD, t + dur - 0.1, sentences[i].rstrip('.')))
             t += dur
         video = reels.concat(parts, tmp / 'video.mp4')
-        music = tmp / 'music.m4a'
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-stream_loop', '-1', '-i', str(HERE / 'audio' / 'music_pad.m4a'),
-                        '-t', str(t), '-af', f'volume=-14dB,afade=t=out:st={t - 1.5}:d=1.5', '-c:a', 'aac', str(music)],
-                       check=True)
+        voice = reels.place_voice(HERE / 'audio' / 'voice_uk.mp3', marks, starts, tmp / 'voice.m4a')
         out = HERE / 'video' / 'commandvibe_organizers_uk.mp4'
-        return reels.cut(video, out, cues, voice=music, max_s=t, caption_position='header')
+        return reels.cut(video, out, cues, voice=voice, music=HERE / 'audio' / 'music_pad.m4a',
+                         max_s=t, caption_position='header')
 
 
 if __name__ == '__main__':
