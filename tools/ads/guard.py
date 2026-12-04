@@ -37,6 +37,10 @@ def check(change: Change, budgets: dict) -> list[str]:
 
 
 def _same(a, b) -> bool:
+    # Compared in micros, the unit Google receives: rounding to cents would let 0.2049 pass as 0.20.
     if a is None or b is None:
         return a is None and b is None
-    return round(float(a), 2) == round(float(b), 2)
+    try:
+        return round(float(a) * 1_000_000) == round(float(b) * 1_000_000)
+    except (TypeError, ValueError):
+        return False

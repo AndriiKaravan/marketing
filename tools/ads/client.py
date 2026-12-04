@@ -86,6 +86,9 @@ def _checked(response: Response):
         errors = [chunk['error'] for chunk in body if isinstance(chunk, dict) and 'error' in chunk]
         if errors:
             raise ApiError(describe(errors[0]), _items(errors[0]))
+    if response.status == 404:
+        # A sunset REST version answers 404 with an HTML page, not the JSON UNSUPPORTED_VERSION error.
+        raise ApiError(f'HTTP 404: API version {API_VERSION} may be sunset — bump API_VERSION in tools/ads/client.py')
     if response.status >= 400 or (isinstance(body, dict) and 'error' in body):
         error = (body or {}).get('error', {'message': f'HTTP {response.status}'})
         raise ApiError(describe(error), _items(error))

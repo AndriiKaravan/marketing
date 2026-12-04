@@ -41,6 +41,16 @@ class GuardTest(unittest.TestCase):
         ops = [_create(), {'type': 'set_target', 'campaign': 'App GC PL', 'target_cpa_usd': 1.50000001}]
         self.assertEqual(guard.check(_change(*ops), BUDGETS), [])
 
+    def test_value_rounding_to_approved_cents_should_still_be_refused(self):
+        refusals = guard.check(_change({'type': 'set_target', 'campaign': 'App GC PL', 'target_cpa_usd': 1.5049}),
+                               BUDGETS)
+        self.assertEqual(len(refusals), 1)
+
+    def test_non_numeric_money_should_be_refused_not_crash(self):
+        refusals = guard.check(_change({'type': 'set_budget', 'campaign': 'App GC PL', 'daily_budget_usd': '5usd'}),
+                               BUDGETS)
+        self.assertEqual(len(refusals), 1)
+
     def test_pause_enable_remove_and_assets_should_pass_without_budgets(self):
         ops = [{'type': t, 'campaign': 'Unknown'} for t in ('pause', 'enable', 'remove_campaign', 'add_assets',
                                                             'remove_assets', 'set_geo', 'set_languages')]

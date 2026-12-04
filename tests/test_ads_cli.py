@@ -139,6 +139,28 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 4)
         self.assertIn('Video is not accessible.', out)
 
+    def test_sunset_version_404_html_should_say_bump_api_version(self):
+        transport = FakeTransport()
+        transport.request = lambda *a, **k: Response(404, {}, {'error': {'message': '<html>404</html>'}})
+        code, out = self._run([str(self._file([{'type': 'pause', 'campaign': 'App GC Android'}]))], transport)
+        self.assertEqual(code, 4)
+        self.assertIn('API_VERSION', out)
+
+    def test_network_failure_during_apply_should_leave_pending_marker_and_block_rerun(self):
+        class Broken(FakeTransport):
+            def request(self, method, url, **kwargs):
+                if url.endswith('googleAds:mutate'):
+                    raise OSError('timed out')
+                return super().request(method, url, **kwargs)
+        path = self._file([{'type': 'pause', 'campaign': 'App GC Android'}])
+        argv = [str(path), '--apply', '--confirm-id', '2026-12-04-x']
+        code, out = self._run(argv, Broken())
+        self.assertEqual(code, 4)
+        self.assertIn('unknown', out)
+        self.assertTrue((self.root / '2026-12-04-x.pending.json').exists())
+        code, _ = self._run(argv)
+        self.assertEqual(code, 2)
+
     def test_success_should_write_applied_json(self):
         path = self._file([{'type': 'pause', 'campaign': 'App GC Android'}])
         code, _ = self._run([str(path), '--apply', '--confirm-id', '2026-12-04-x'])

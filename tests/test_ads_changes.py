@@ -69,6 +69,15 @@ class ChangesTest(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn('odd.png', problems[0])
 
+    def test_empty_geo_should_be_a_problem(self):
+        # An empty location list removes every country: the campaign would run worldwide.
+        problems = self._problems([{'type': 'set_geo', 'campaign': 'A', 'ids': []}])
+        self.assertEqual(len(problems), 1)
+
+    def test_string_ids_should_be_a_problem(self):
+        problems = self._problems([{'type': 'set_languages', 'campaign': 'A', 'ids': ['1036']}])
+        self.assertEqual(len(problems), 1)
+
     def test_valid_file_should_have_no_problems(self):
         wide = _image(self.tmp, 'wide.png', (1200, 628))
         tall = _image(self.tmp, 'tall.png', (1200, 1500))

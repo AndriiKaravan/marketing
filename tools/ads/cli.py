@@ -41,7 +41,14 @@ def _gate(change, args) -> str | None:
         return f'refused: --confirm-id must be {change.id}'
     if args.apply and _applied_path(change).exists() and not args.reapply:
         return f'refused: {change.id} was already applied ({_applied_path(change).name}); --reapply to run again'
+    if args.apply and _pending_path(change).exists() and not args.reapply:
+        return (f'refused: an earlier apply of {change.id} ended with an unknown result '
+                f'({_pending_path(change).name}); check the account, then --reapply or delete the marker')
     return None
+
+
+def _pending_path(change: changes.Change) -> Path:
+    return change.root / f'{change.id}.pending.json'
 
 
 def _results(body: dict) -> list[str]:
@@ -77,6 +84,9 @@ def main(argv=None, transport=None, token=None, token_source=None) -> int:
     except client.ApiError as error:
         print(f'API error while reading the account:\n{error}')
         return EXIT_API
+    except OSError as error:
+        print(f'network error while reading the account, nothing changed: {error}')
+        return EXIT_API
     except ValueError as error:
         print(f'invalid change file: {error}')
         return EXIT_INVALID
@@ -84,22 +94,38 @@ def main(argv=None, transport=None, token=None, token_source=None) -> int:
     print(f'{mode} {change.id}: {len(operations)} operations')
     for op in operations:
         print('  ' + _summary(op))
+    if args.apply:
+        # Written before the request: if the connection drops, Google may still have applied it.
+        _pending_path(change).write_text(json.dumps({'at': _now()}) + '\n', encoding='utf-8')
     try:
         body = client.mutate(transport, token, operations, validate_only=not args.apply)
     except client.ApiError as error:
+        _pending_path(change).unlink(missing_ok=True)
         if not args.apply and error.only_new_asset_references():
             print('Google accepted the request (validateOnly); links from ads to new assets '
                   'cannot be checked until --apply creates them')
             return EXIT_OK
         print(f'API error, nothing applied:\n{error}')
         return EXIT_API
+    except OSError as error:
+        if not args.apply:
+            print(f'network error, nothing changed: {error}')
+            return EXIT_API
+        print(f'network error, result unknown: {error}\nCheck the account before running again; '
+              f'{_pending_path(change).name} blocks a re-run until then.')
+        return EXIT_API
     if args.apply:
-        record = {'at': dt.datetime.now().isoformat(timespec='seconds'), 'results': _results(body)}
+        record = {'at': _now(), 'results': _results(body)}
         _applied_path(change).write_text(json.dumps(record, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+        _pending_path(change).unlink(missing_ok=True)
         print(f'applied: {len(record["results"])} results → {_applied_path(change).name}')
     else:
         print('Google accepted the request (validateOnly)')
     return EXIT_OK
+
+
+def _now() -> str:
+    return dt.datetime.now().isoformat(timespec='seconds')
 
 
 def _summary(op: dict) -> str:

@@ -38,6 +38,11 @@ def validate(change: Change) -> list[str]:
             continue
         if kind != 'create_campaign' and not op.get('campaign'):
             problems.append(f'#{index} {kind}: no campaign')
+        if kind in ('set_geo', 'set_languages'):
+            ids = op.get('ids')
+            if not ids or not all(isinstance(i, int) for i in ids):
+                problems.append(f'#{index} {kind}: ids must be a non-empty list of numbers '
+                                f'(empty geo means worldwide)')
         if kind in ('create_campaign', 'add_assets', 'remove_assets'):
             assets = op.get('assets', {}) if kind == 'create_campaign' else op
             problems += _asset_problems(index, assets, change.root, check_files=kind != 'remove_assets')
