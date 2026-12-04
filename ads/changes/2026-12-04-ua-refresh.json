@@ -1,0 +1,59 @@
+{
+ "source": "content/ads-2026-12-ua/README.md (hub 04.12: applied by marketing)",
+ "operations": [
+  {"type": "remove_assets", "campaign": "App MedVibe Android",
+   "headlines": ["MedVibe: ліки та фітнес", "Синхронізація з Health Connect", "Домашня аптечка в телефоні"],
+   "descriptions": [
+    "Довідник вправ, календар тренувань і готові плани — повністю безкоштовно в MedVibe.",
+    "Нагадування пити воду з денною ціллю. Кожна склянка зберігається в Health Connect.",
+    "Слідкуйте за запасом ліків і терміном придатності — MedVibe підкаже, що закінчується."],
+   "images": ["ad_fitness_real_9x16_1788356982301_1,91:1.jpg", "ad_fitness_real_9x16_1788356982301_1:1.jpg",
+              "ad_fitness_real_9x16_1788356982301_0.8.jpg"]},
+  {"type": "add_assets", "campaign": "App MedVibe Android",
+   "headlines": ["Ліки для мами й тата вчасно", "Бачите, що рідні прийняли ліки", "Кілька ліків без плутанини"],
+   "descriptions": [
+    "Бачте зі свого телефона, що мама вже прийняла ліки, і кожен прийом в історії.",
+    "Розклад для кількох ліків: нагадування в потрібний час і відмітка прийому одним дотиком.",
+    "Мама забуває пити таблетки? MedVibe нагадає їй, а вам покаже, що прийом відмічено."],
+   "images": [
+    "../../content/ads-2026-12-ua/images/medvibe_care_1200x628.png",
+    "../../content/ads-2026-12-ua/images/medvibe_care_1200x1200.png",
+    "../../content/ads-2026-12-ua/images/medvibe_care_1200x1500.png",
+    "../../content/ads-2026-12-ua/images/medvibe_schedules_1200x628.png",
+    "../../content/ads-2026-12-ua/images/medvibe_schedules_1200x1200.png",
+    "../../content/ads-2026-12-ua/images/medvibe_schedules_1200x1500.png",
+    "../../content/ads-2026-12-ua/images/medvibe_take_1200x628.png",
+    "../../content/ads-2026-12-ua/images/medvibe_take_1200x1200.png",
+    "../../content/ads-2026-12-ua/images/medvibe_take_1200x1500.png"],
+   "youtube": ["Ttahdl9cpvs"]},
+  {"type": "remove_assets", "campaign": "App GC Android",
+   "headlines": ["Розрахунок ціни зерна", "Формула Дюваля онлайн", "Точний калькулятор вологості"],
+   "descriptions": [
+    "3 формули розрахунку: Дюваля, USA/Canada, EU. Безкоштовно на Android та iOS.",
+    "Синхронізація між пристроями, історія розрахунків, QR-обмін налаштуваннями.",
+    "Залікова вага пшениці, кукурудзи, сої, соняшника за Дювалем."],
+   "images": ["Безкоштовне стокове зображення - 2024-05-29 16:44:50_1.036 (9)",
+              "Безкоштовне стокове зображення - 2024-05-29 16:44:50_0.8.036 (9)",
+              "Безкоштовне стокове зображення - 2024-05-29 16:44:50_1.9108.036 (9)"]},
+  {"type": "add_assets", "campaign": "App GC Android",
+   "headlines": ["Мінісклад зерна в телефоні", "Працює без зв’язку", "ТТН і залишки по складах"],
+   "descriptions": [
+    "Мінісклад: договори, ТТН і залишки по кожному складу, навіть без зв’язку.",
+    "Без інтернету все працює й зберігається на телефоні, синхронізується, коли є зв’язок.",
+    "Залікова вага й вартість за вологістю та сміттєвою домішкою за формулою Дюваля."],
+   "images": [
+    "../../content/ads-2026-12-ua/images/duval_stock_1200x628.png",
+    "../../content/ads-2026-12-ua/images/duval_stock_1200x1200.png",
+    "../../content/ads-2026-12-ua/images/duval_stock_1200x1500.png",
+    "../../content/ads-2026-12-ua/images/duval_calc_1200x628.png",
+    "../../content/ads-2026-12-ua/images/duval_calc_1200x1200.png",
+    "../../content/ads-2026-12-ua/images/duval_calc_1200x1500.png",
+    "../../content/ads-2026-12-ua/images/duval_offline_1200x628.png",
+    "../../content/ads-2026-12-ua/images/duval_offline_1200x1200.png",
+    "../../content/ads-2026-12-ua/images/duval_offline_1200x1500.png",
+    "../../content/ads-2026-12-ua/images/duval_ttn_1200x628.png",
+    "../../content/ads-2026-12-ua/images/duval_ttn_1200x1200.png",
+    "../../content/ads-2026-12-ua/images/duval_ttn_1200x1500.png"],
+   "youtube": ["WXHUD2YenzI"]}
+ ]
+}

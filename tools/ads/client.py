@@ -20,7 +20,17 @@ class CredentialsError(RuntimeError):
 
 
 class ApiError(RuntimeError):
-    pass
+    def __init__(self, message: str, errors: list | None = None):
+        super().__init__(message)
+        self.errors = errors or []
+
+    def only_new_asset_references(self) -> bool:
+        """Whether every error is validateOnly not seeing assets created earlier in the same request."""
+        def is_reference(item):
+            names = [p.get('fieldName') for p in item.get('location', {}).get('fieldPathElements', [])]
+            return (item.get('errorCode', {}).get('mutateError') == 'RESOURCE_NOT_FOUND'
+                    and 'app_ad' in names and names[-1] in ('images', 'youtube_videos'))
+        return bool(self.errors) and all(is_reference(item) for item in self.errors)
 
 
 class AdsTransport:
@@ -75,10 +85,15 @@ def _checked(response: Response):
     if isinstance(body, list):
         errors = [chunk['error'] for chunk in body if isinstance(chunk, dict) and 'error' in chunk]
         if errors:
-            raise ApiError(describe(errors[0]))
+            raise ApiError(describe(errors[0]), _items(errors[0]))
     if response.status >= 400 or (isinstance(body, dict) and 'error' in body):
-        raise ApiError(describe((body or {}).get('error', {'message': f'HTTP {response.status}'})))
+        error = (body or {}).get('error', {'message': f'HTTP {response.status}'})
+        raise ApiError(describe(error), _items(error))
     return body if body is not None else {}
+
+
+def _items(error: dict) -> list:
+    return [item for detail in error.get('details', []) for item in detail.get('errors', [])]
 
 
 def describe(error: dict) -> str:

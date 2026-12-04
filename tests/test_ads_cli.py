@@ -116,6 +116,29 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 4)
         self.assertIn('API_VERSION', out)
 
+    def test_validate_only_should_accept_not_found_on_new_asset_references(self):
+        # validateOnly creates nothing, so the ad cannot see assets created in the same request.
+        error = {'error': {'message': 'x', 'details': [{'errors': [
+            {'errorCode': {'mutateError': 'RESOURCE_NOT_FOUND'}, 'message': 'Resource was not found.',
+             'location': {'fieldPathElements': [{'fieldName': 'mutate_operations', 'index': 1},
+                                                {'fieldName': 'ad_operation'}, {'fieldName': 'update'},
+                                                {'fieldName': 'app_ad'}, {'fieldName': 'images', 'index': 4}]}}]}]}}
+        transport = FakeTransport(400, error)
+        path = self._file([{'type': 'add_assets', 'campaign': 'App GC Android', 'youtube': ['newvideo123']}])
+        code, out = self._run([str(path)], transport)
+        self.assertEqual(code, 0, out)
+        self.assertIn('new assets', out)
+
+    def test_validate_only_should_still_fail_on_other_errors_next_to_reference_errors(self):
+        error = {'error': {'message': 'x', 'details': [{'errors': [
+            {'errorCode': {'mutateError': 'RESOURCE_NOT_FOUND'}, 'message': 'Resource was not found.',
+             'location': {'fieldPathElements': [{'fieldName': 'app_ad'}, {'fieldName': 'images'}]}},
+            {'errorCode': {'assetError': 'YOUTUBE_VIDEO_NOT_FOUND'}, 'message': 'Video is not accessible.'}]}]}}
+        path = self._file([{'type': 'add_assets', 'campaign': 'App GC Android', 'youtube': ['newvideo123']}])
+        code, out = self._run([str(path)], FakeTransport(400, error))
+        self.assertEqual(code, 4)
+        self.assertIn('Video is not accessible.', out)
+
     def test_success_should_write_applied_json(self):
         path = self._file([{'type': 'pause', 'campaign': 'App GC Android'}])
         code, _ = self._run([str(path), '--apply', '--confirm-id', '2026-12-04-x'])

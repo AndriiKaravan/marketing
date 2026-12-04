@@ -87,6 +87,10 @@ def main(argv=None, transport=None, token=None, token_source=None) -> int:
     try:
         body = client.mutate(transport, token, operations, validate_only=not args.apply)
     except client.ApiError as error:
+        if not args.apply and error.only_new_asset_references():
+            print('Google accepted the request (validateOnly); links from ads to new assets '
+                  'cannot be checked until --apply creates them')
+            return EXIT_OK
         print(f'API error, nothing applied:\n{error}')
         return EXIT_API
     if args.apply:
