@@ -1,0 +1,172 @@
+[{
+  "results": [
+    {
+      "campaign": {
+        "resourceName": "customers/6403449378/campaigns/24126863460",
+        "name": "App MedVibe Android",
+        "campaignBudget": "customers/6403449378/campaignBudgets/15793752676"
+      },
+      "adGroup": {
+        "resourceName": "customers/6403449378/adGroups/200834131084"
+      },
+      "adGroupAd": {
+        "resourceName": "customers/6403449378/adGroupAds/200834131084~820744908462",
+        "ad": {
+          "appAd": {
+            "headlines": [
+              {
+                "text": "Нагадування про ліки й воду"
+              },
+              {
+                "text": "Домашня аптечка в телефоні"
+              },
+              {
+                "text": "Синхронізація з Health Connect"
+              },
+              {
+                "text": "Контроль прийому ліків"
+              },
+              {
+                "text": "MedVibe: ліки та фітнес"
+              }
+            ],
+            "descriptions": [
+              {
+                "text": "Нагадування про прийом ліків, домашня аптечка та турбота про близьких — в одному додатку."
+              },
+              {
+                "text": "Діліться доступом з опікунами, слідкуйте за прийомом ліків родини дистанційно."
+              },
+              {
+                "text": "Довідник вправ, календар тренувань і готові плани — повністю безкоштовно в MedVibe."
+              },
+              {
+                "text": "Слідкуйте за запасом ліків і терміном придатності — MedVibe підкаже, що закінчується."
+              },
+              {
+                "text": "Нагадування пити воду з денною ціллю. Кожна склянка зберігається в Health Connect."
+              }
+            ],
+            "images": [
+              {
+                "asset": "customers/6403449378/assets/416288625655"
+              },
+              {
+                "asset": "customers/6403449378/assets/416288625307"
+              },
+              {
+                "asset": "customers/6403449378/assets/416288625565"
+              },
+              {
+                "asset": "customers/6403449378/assets/416364093288"
+              },
+              {
+                "asset": "customers/6403449378/assets/416258801807"
+              },
+              {
+                "asset": "customers/6403449378/assets/416258805722"
+              },
+              {
+                "asset": "customers/6403449378/assets/416437666704"
+              }
+            ]
+          },
+          "resourceName": "customers/6403449378/ads/820744908462"
+        }
+      }
+    },
+    {
+      "campaign": {
+        "resourceName": "customers/6403449378/campaigns/24130110866",
+        "name": "App GC Android",
+        "campaignBudget": "customers/6403449378/campaignBudgets/15786912411"
+      },
+      "adGroup": {
+        "resourceName": "customers/6403449378/adGroups/199628237976"
+      },
+      "adGroupAd": {
+        "resourceName": "customers/6403449378/adGroupAds/199628237976~820665211329",
+        "ad": {
+          "appAd": {
+            "headlines": [
+              {
+                "text": "Розрахунок ціни зерна"
+              },
+              {
+                "text": "Точний калькулятор вологості"
+              },
+              {
+                "text": "Формула Дюваля онлайн"
+              },
+              {
+                "text": "Для елеваторів та ХПП"
+              },
+              {
+                "text": "Безкоштовний Grain Calculator"
+              }
+            ],
+            "descriptions": [
+              {
+                "text": "Розрахуйте залікову вагу й ціну зерна за вологістю та сміттям за секунди."
+              },
+              {
+                "text": "3 формули розрахунку: Дюваля, USA/Canada, EU. Безкоштовно на Android та iOS."
+              },
+              {
+                "text": "Синхронізація між пристроями, історія розрахунків, QR-обмін налаштуваннями."
+              },
+              {
+                "text": "Залікова вага пшениці, кукурудзи, сої, соняшника за Дювалем."
+              },
+              {
+                "text": "Для фермерів, трейдерів і лабораторій елеваторів. Працює без інтернету."
+              }
+            ],
+            "images": [
+              {
+                "asset": "customers/6403449378/assets/143101456228"
+              },
+              {
+                "asset": "customers/6403449378/assets/143101483645"
+              },
+              {
+                "asset": "customers/6403449378/assets/143143646535"
+              },
+              {
+                "asset": "customers/6403449378/assets/143095284116"
+              },
+              {
+                "asset": "customers/6403449378/assets/143095315043"
+              },
+              {
+                "asset": "customers/6403449378/assets/143145046434"
+              },
+              {
+                "asset": "customers/6403449378/assets/200215599900"
+              },
+              {
+                "asset": "customers/6403449378/assets/200215622604"
+              },
+              {
+                "asset": "customers/6403449378/assets/200247866293"
+              },
+              {
+                "asset": "customers/6403449378/assets/200247372466"
+              }
+            ],
+            "youtubeVideos": [
+              {
+                "asset": "customers/6403449378/assets/143099452877"
+              }
+            ]
+          },
+          "resourceName": "customers/6403449378/ads/820665211329"
+        }
+      }
+    }
+  ],
+  "fieldMask": "campaign.resourceName,campaign.name,campaign.campaignBudget,adGroup.resourceName,adGroupAd.resourceName,adGroupAd.ad.resourceName,adGroupAd.ad.appAd.headlines,adGroupAd.ad.appAd.descriptions,adGroupAd.ad.appAd.images,adGroupAd.ad.appAd.youtubeVideos",
+  "requestId": "lurpmD_NP_F-ThzYKrr6tQ",
+  "queryResourceConsumption": "782"
+}
+]

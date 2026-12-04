@@ -1,0 +1,100 @@
+[
+ {
+  "results": [
+   {
+    "campaign": {
+     "resourceName": "customers/6403449378/campaigns/24126863460",
+     "name": "App MedVibe Android"
+    },
+    "campaignCriterion": {
+     "resourceName": "customers/6403449378/campaignCriteria/24126863460~1031",
+     "type": "LANGUAGE",
+     "language": {
+      "languageConstant": "languageConstants/1031"
+     }
+    }
+   },
+   {
+    "campaign": {
+     "resourceName": "customers/6403449378/campaigns/24126863460",
+     "name": "App MedVibe Android"
+    },
+    "campaignCriterion": {
+     "resourceName": "customers/6403449378/campaignCriteria/24126863460~1036",
+     "type": "LANGUAGE",
+     "language": {
+      "languageConstant": "languageConstants/1036"
+     }
+    }
+   },
+   {
+    "campaign": {
+     "resourceName": "customers/6403449378/campaigns/24126863460",
+     "name": "App MedVibe Android"
+    },
+    "campaignCriterion": {
+     "resourceName": "customers/6403449378/campaignCriteria/24126863460~2804",
+     "type": "LOCATION",
+     "location": {
+      "geoTargetConstant": "geoTargetConstants/2804"
+     }
+    }
+   },
+   {
+    "campaign": {
+     "resourceName": "customers/6403449378/campaigns/24130110866",
+     "name": "App GC Android"
+    },
+    "campaignCriterion": {
+     "resourceName": "customers/6403449378/campaignCriteria/24130110866~1000",
+     "type": "LANGUAGE",
+     "language": {
+      "languageConstant": "languageConstants/1000"
+     }
+    }
+   },
+   {
+    "campaign": {
+     "resourceName": "customers/6403449378/campaigns/24130110866",
+     "name": "App GC Android"
+    },
+    "campaignCriterion": {
+     "resourceName": "customers/6403449378/campaignCriteria/24130110866~1031",
+     "type": "LANGUAGE",
+     "language": {
+      "languageConstant": "languageConstants/1031"
+     }
+    }
+   },
+   {
+    "campaign": {
+     "resourceName": "customers/6403449378/campaigns/24130110866",
+     "name": "App GC Android"
+    },
+    "campaignCriterion": {
+     "resourceName": "customers/6403449378/campaignCriteria/24130110866~1036",
+     "type": "LANGUAGE",
+     "language": {
+      "languageConstant": "languageConstants/1036"
+     }
+    }
+   },
+   {
+    "campaign": {
+     "resourceName": "customers/6403449378/campaigns/24130110866",
+     "name": "App GC Android"
+    },
+    "campaignCriterion": {
+     "resourceName": "customers/6403449378/campaignCriteria/24130110866~2804",
+     "type": "LOCATION",
+     "location": {
+      "geoTargetConstant": "geoTargetConstants/2804"
+     }
+    }
+   }
+  ],
+  "fieldMask": "campaign.name,campaignCriterion.resourceName,campaignCriterion.type,campaignCriterion.location.geoTargetConstant,campaignCriterion.language.languageConstant",
+  "requestId": "lN_x0JVYqA6w7Dc4Kzq0dg",
+  "queryResourceConsumption": "392"
+ }
+]
