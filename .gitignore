@@ -23,3 +23,4 @@ content/youtube-audit/*.png
 content/youtube-audit/*.pdf
 content/*/raw/
 .cache/
+.claude/worktrees/
