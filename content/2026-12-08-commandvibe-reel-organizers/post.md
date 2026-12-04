@@ -14,7 +14,7 @@ youtube_title: Як залучити команду без зайвих зуст
 youtube_description: CommandVibe — щоденне фото-завдання для команди. Створіть групу, надішліть посилання в чат, далі бали й рейтинг наживо. Google Play: https://karavanstudio.dev/commandvibe.html?utm_source=youtube&utm_medium=social&utm_campaign=2026-12-08-commandvibe-reel-organizers #тімбілдинг #команда #HR
 youtube_tags: [CommandVibe, тімбілдинг, залучення команди, HR, фото-челендж, віддалена команда]
 schedule: instagram, facebook_reel, youtube, tiktok — 2026-12-08 (вт), будній день 9:00–18:00
-approved:
+approved: 2026-12-04 owner via hub 2026-12-08-commandvibe-reel-organizers sha:f8f4a2f1b8ac
 ---
 
 ## Instagram UA
