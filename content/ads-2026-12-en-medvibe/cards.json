@@ -1,0 +1,107 @@
+[
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/03_caregiver_sees_intake_en.png",
+  "headline": "See that Mum took her pills",
+  "product": "MedVibe",
+  "icon": "../../assets/app-icons/medvibe.png",
+  "palette": "medvibe",
+  "out": "images/medvibe_en_care_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/03_caregiver_sees_intake_en.png",
+  "headline": "See that Mum took her pills",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/medvibe_en_care_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/03_caregiver_sees_intake_en.png",
+  "headline": "See that Mum took her pills",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/medvibe_en_care_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/05_schedules_en.png",
+  "headline": "Several medicines, no mix-ups",
+  "product": "MedVibe",
+  "icon": "../../assets/app-icons/medvibe.png",
+  "palette": "medvibe",
+  "out": "images/medvibe_en_schedules_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/05_schedules_en.png",
+  "headline": "Several medicines, no mix-ups",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/medvibe_en_schedules_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/05_schedules_en.png",
+  "headline": "Several medicines, no mix-ups",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/medvibe_en_schedules_1200x1500.png"
+ },
+ {
+  "kind": "ad_landscape",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/01_reminder_home_en.png",
+  "headline": "Pill reminders for Mum and Dad",
+  "product": "MedVibe",
+  "icon": "../../assets/app-icons/medvibe.png",
+  "palette": "medvibe",
+  "out": "images/medvibe_en_reminder_1200x628.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/01_reminder_home_en.png",
+  "headline": "Pill reminders for Mum and Dad",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1200
+  ],
+  "out": "images/medvibe_en_reminder_1200x1200.png"
+ },
+ {
+  "kind": "phone",
+  "screenshot": "../../assets/medvibe/2026-12-ads/en/01_reminder_home_en.png",
+  "headline": "Pill reminders for Mum and Dad",
+  "product": "MedVibe",
+  "palette": "medvibe",
+  "align": "center",
+  "size": [
+   1200,
+   1500
+  ],
+  "out": "images/medvibe_en_reminder_1200x1500.png"
+ }
+]
